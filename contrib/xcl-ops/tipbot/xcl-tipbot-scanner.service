@@ -1,0 +1,12 @@
+[Unit]
+Description=XCL tip bot deposit scanner
+After=network-online.target projectxcld.service
+
+[Service]
+WorkingDirectory=/root/tipbot
+ExecStart=/usr/bin/python3 /root/tipbot/scanner.py
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

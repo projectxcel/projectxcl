@@ -11,3 +11,5 @@ and wallet files stay on the servers.
 | `web-community/`, `web-faucet/` | pool server | community.projectxcl.com and faucet.projectxcl.com |
 | `xclnode/reserves.py` | bridge node | Publishes bridge XCL reserve vs wXCL supply at bridgecall.projectxcl.com/reserves.json |
 | `xclnode/founder.py` | explorer server | Publishes founder holdings at explorer.projectxcl.com/founder.json |
+| `tipbot/` | pool server | XCL tip bot for Discord and Telegram (shared ledger in `tipcore.py`, deposit scanner, `tipbot` wallet) |
+| `pay/`, `web-pay/` | pool server | pay.projectxcl.com: XCL invoices with per-invoice addresses, API and signed webhooks (`payments` wallet) |

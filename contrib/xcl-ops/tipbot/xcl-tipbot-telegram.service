@@ -1,0 +1,13 @@
+[Unit]
+Description=XCL tip bot (telegram)
+After=network-online.target projectxcld.service
+
+[Service]
+WorkingDirectory=/root/tipbot
+EnvironmentFile=/root/tipbot/secrets.env
+ExecStart=/root/tipbot/venv/bin/python /root/tipbot/telegram_bot.py
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

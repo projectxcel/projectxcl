@@ -1,0 +1,13 @@
+[Unit]
+Description=XCL tip bot (discord)
+After=network-online.target projectxcld.service
+
+[Service]
+WorkingDirectory=/root/tipbot
+EnvironmentFile=/root/tipbot/secrets.env
+ExecStart=/root/tipbot/venv/bin/python /root/tipbot/discord_bot.py
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target
