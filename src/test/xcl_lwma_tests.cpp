@@ -6,6 +6,7 @@
 #include <chain.h>
 #include <chainparams.h>
 #include <pow.h>
+#include <versionbits.h>
 #include <test/util/setup_common.h>
 
 #include <boost/test/unit_test.hpp>
@@ -133,6 +134,18 @@ BOOST_AUTO_TEST_CASE(lwma_not_used_before_fork_height)
     BuildChain(c, p, 12000, 1, bits, [](size_t) { return 1; });
     // Legacy rule: no retarget between interval boundaries, so nBits is unchanged.
     BOOST_CHECK_EQUAL(c.blocks.back().nBits, bits);
+}
+
+BOOST_AUTO_TEST_CASE(mweb_never_activates_on_mainnet)
+{
+    const auto chainParams = CreateChainParams(*m_node.args, CBaseChainParams::MAIN);
+    const auto& p = chainParams->GetConsensus();
+    BOOST_CHECK(p.vDeployments[Consensus::DEPLOYMENT_MWEB].nStartTime == int64_t{Consensus::BIP9Deployment::NEVER_ACTIVE});
+    // A chain well past the old activation height (17280) still reports MWEB as failed.
+    TestChain c(20000);
+    BuildChain(c, p, 0, 20000, 0x1e0ffff0, [](size_t) { return 60; });
+    VersionBitsCache cache;
+    BOOST_CHECK(VersionBitsState(&c.blocks.back(), p, Consensus::DEPLOYMENT_MWEB, cache) == ThresholdState::FAILED);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -96,8 +96,14 @@ public:
 
         // Deployment of MWEB (LIP-0002, LIP-0003, and LIP-0004)
         consensus.vDeployments[Consensus::DEPLOYMENT_MWEB].bit = 4;
-        consensus.vDeployments[Consensus::DEPLOYMENT_MWEB].nStartHeight = 1; // End Feb 2022
-        consensus.vDeployments[Consensus::DEPLOYMENT_MWEB].nTimeoutHeight = 1; // 364 days later
+        consensus.vDeployments[Consensus::DEPLOYMENT_MWEB].nStartHeight = 1;
+        consensus.vDeployments[Consensus::DEPLOYMENT_MWEB].nTimeoutHeight = 1;
+        // XCL 0.21.6: MWEB never activates on mainnet. It was locked in to switch on at
+        // block 17280 but carries the MWEB validation bugs Litecoin patched in 2026
+        // (v0.21.5.1-v0.21.5.6). No block has been mined under MWEB rules, so marking it
+        // NEVER_ACTIVE invalidates nothing. Re-enable later as a new deployment once the
+        // fixes are ported.
+        consensus.vDeployments[Consensus::DEPLOYMENT_MWEB].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
 
         consensus.nMinimumChainWork = uint256S("0x00000000000000000000000000000000000000000000000000000002ee108341"); // height 12000
         consensus.defaultAssumeValid = uint256S("0xcbab647970779ab6b1b95b211108366b601078bad769ad201fb2685c57b7712c"); // 12000

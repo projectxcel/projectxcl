@@ -728,8 +728,10 @@ static RPCHelpMan getblocktemplate()
         // TODO: Maybe recheck connections/IBD and (if something wrong) send an expires-immediately template to stop miners?
     }
 
-    // GBT must be called with 'segwit' and 'mweb' sets in the rules
-    if (setClientRules.count("segwit") != 1 || setClientRules.count("mweb") != 1) {
+    // GBT must be called with 'segwit' in the rules, and with 'mweb' only while MWEB
+    // can activate (XCL: MWEB is NEVER_ACTIVE on mainnet, so standard pool software works).
+    const bool fMWEBPossible = VersionBitsState(::ChainActive().Tip(), Params().GetConsensus(), Consensus::DEPLOYMENT_MWEB, versionbitscache) != ThresholdState::FAILED;
+    if (setClientRules.count("segwit") != 1 || (fMWEBPossible && setClientRules.count("mweb") != 1)) {
         throw JSONRPCError(RPC_INVALID_PARAMETER, "getblocktemplate must be called with the segwit & mweb rule sets (call with {\"rules\": [\"mweb\", \"segwit\"]})");
     }
 
