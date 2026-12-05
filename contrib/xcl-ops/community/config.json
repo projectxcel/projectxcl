@@ -7,7 +7,8 @@
     "minPayout": 0.01
   },
   "exclude": [
+    "xcl1q7ajvdc3f6cd27uqrau38ymhhwlskmdwr58hhw3",
     "xcl1qnkzmny8nceyfnj4qxvazc7fwwacv9a6hmqgpch"
   ],
-  "note": "exclude: addresses that never receive the miner bonus (the founder's own and the bridge's)."
+  "note": "exclude: the founder's own addresses. They never receive the miner bonus and always count as founder holdings."
 }

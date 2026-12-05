@@ -34,6 +34,7 @@ for e in load(DATA + '/ledger.json', {'entries': []})['entries']:
     known |= {p['address'] for p in e.get('payouts', [])}
     if e.get('address'):
         known.add(e['address'])
+known -= set(load(HOME + '/config.json', {}).get('exclude', []))  # founder's own addresses stay founder
 save(DATA + '/known-addresses.json', {'updatedAt': out['updatedAt'], 'addresses': sorted(known)})
 try:
     out['founder'] = json.load(urllib.request.urlopen('https://explorer.projectxcl.com/founder.json', timeout=20))
