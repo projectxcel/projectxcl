@@ -5,6 +5,8 @@
 
 #include <pow.h>
 
+#include <algorithm>
+
 #include <arith_uint256.h>
 #include <chain.h>
 #include <primitives/block.h>
@@ -14,6 +16,13 @@ unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHead
 {
     assert(pindexLast != nullptr);
     unsigned int nProofOfWorkLimit = UintToArith256(params.powLimit).GetCompact();
+
+    // XCL v2: from the LWMA fork height on, retarget every block.
+    if (pindexLast->nHeight + 1 >= params.nLwmaHeight) {
+        if (params.fPowNoRetargeting)
+            return pindexLast->nBits;
+        return LwmaCalculateNextWorkRequired(pindexLast, params);
+    }
 
     // Only change once per difficulty adjustment interval
     if ((pindexLast->nHeight+1) % params.DifficultyAdjustmentInterval() != 0)
@@ -85,6 +94,50 @@ unsigned int CalculateNextWorkRequired(const CBlockIndex* pindexLast, int64_t nF
         bnNew = bnPowLimit;
 
     return bnNew.GetCompact();
+}
+
+// LWMA-1 by zawy12 (https://github.com/zawy12/difficulty-algorithms/issues/3).
+// Linearly weighted moving average of the last N solve times; recent blocks
+// count more, so difficulty follows hashrate within a few blocks instead of
+// once a day. Solve times are clamped to 6*T and timestamps are forced to
+// increase, which limits timestamp manipulation.
+unsigned int LwmaCalculateNextWorkRequired(const CBlockIndex* pindexLast, const Consensus::Params& params)
+{
+    const int64_t T = params.nPowTargetSpacing;
+    const int64_t N = params.nLwmaAveragingWindow;
+    const int64_t k = N * (N + 1) * T / 2;
+    const int64_t height = pindexLast->nHeight;
+    const arith_uint256 powLimit = UintToArith256(params.powLimit);
+
+    // Not enough history yet: stay at the easiest difficulty.
+    if (height < N)
+        return powLimit.GetCompact();
+
+    arith_uint256 sumTarget;
+    int64_t t = 0, j = 0;
+
+    const CBlockIndex* blockPrevious = pindexLast->GetAncestor(height - N);
+    int64_t previousTimestamp = blockPrevious->GetBlockTime();
+
+    for (int64_t i = height - N + 1; i <= height; i++) {
+        const CBlockIndex* block = pindexLast->GetAncestor(i);
+        const int64_t thisTimestamp = (block->GetBlockTime() > previousTimestamp) ? block->GetBlockTime() : previousTimestamp + 1;
+        const int64_t solvetime = std::min<int64_t>(6 * T, thisTimestamp - previousTimestamp);
+        previousTimestamp = thisTimestamp;
+
+        j++;
+        t += solvetime * j; // weighted solve time sum
+
+        arith_uint256 target;
+        target.SetCompact(block->nBits);
+        sumTarget += target / arith_uint256((uint64_t)(k * N));
+    }
+
+    arith_uint256 nextTarget = sumTarget * arith_uint256((uint64_t)t);
+    if (nextTarget > powLimit)
+        nextTarget = powLimit;
+
+    return nextTarget.GetCompact();
 }
 
 bool CheckProofOfWork(uint256 hash, unsigned int nBits, const Consensus::Params& params)

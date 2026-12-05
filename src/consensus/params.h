@@ -89,6 +89,10 @@ struct Params {
     int64_t nPowTargetSpacing;
     int64_t nPowTargetTimespan;
     int64_t DifficultyAdjustmentInterval() const { return nPowTargetTimespan / nPowTargetSpacing; }
+    /** XCL v2: height from which difficulty is recalculated every block with LWMA-1 */
+    int nLwmaHeight{std::numeric_limits<int>::max()};
+    /** XCL v2: LWMA averaging window (number of blocks) */
+    int64_t nLwmaAveragingWindow{90};
     /** The best chain should have at least this much work */
     uint256 nMinimumChainWork;
     /** By default assume that the signatures in ancestors of this block are valid */

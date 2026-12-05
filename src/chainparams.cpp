@@ -80,6 +80,9 @@ public:
         consensus.nPowTargetSpacing = 1 * 60;
         consensus.fPowAllowMinDifficultyBlocks = false;
         consensus.fPowNoRetargeting = false;
+        // XCL v2: per-block difficulty (LWMA-1, 90-block window) from this height.
+        consensus.nLwmaHeight = 15000;
+        consensus.nLwmaAveragingWindow = 90;
         consensus.nRuleChangeActivationThreshold = 4320; // 75% of 8064
         consensus.nMinerConfirmationWindow = 5760; // nPowTargetTimespan / nPowTargetSpacing * 4
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;
@@ -96,8 +99,8 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_MWEB].nStartHeight = 1; // End Feb 2022
         consensus.vDeployments[Consensus::DEPLOYMENT_MWEB].nTimeoutHeight = 1; // 364 days later
 
-        consensus.nMinimumChainWork = uint256S("0x0000000000000000000000000000000000000000000000000000000000000000");
-        consensus.defaultAssumeValid = uint256S("0x94e01e42b72f879cb8db253ce2d74b749c338e73e428aff2bf6dd75db6ddf316"); // 2186382
+        consensus.nMinimumChainWork = uint256S("0x00000000000000000000000000000000000000000000000000000002ee108341"); // height 12000
+        consensus.defaultAssumeValid = uint256S("0xcbab647970779ab6b1b95b211108366b601078bad769ad201fb2685c57b7712c"); // 12000
 
         /**
          * The message start string is designed to be unlikely to occur in normal data.
@@ -124,11 +127,8 @@ public:
         // This is fine at runtime as we'll fall back to using them as an addrfetch if they don't support the
         // service bits we want, but we should get them updated to support all service bits wanted by any
         // release ASAP to avoid it where possible.
-        // vSeeds.emplace_back("seed-a.projectexcelsior.loshan.co.uk");
-        // vSeeds.emplace_back("dnsseed.thrasher.io");
-        // vSeeds.emplace_back("dnsseed.projectexcelsiortools.com");
-        // vSeeds.emplace_back("dnsseed.projectexcelsiorpool.org");
-        // vSeeds.emplace_back("dnsseed.koin-project.com");
+        // XCL DNS seed: A records pointing at public XCL nodes.
+        vSeeds.emplace_back("seed.projectxcl.com");
 
         base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,75);
         base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1,28);
@@ -149,15 +149,18 @@ public:
 
         checkpointData = {
            {
-              { 0, uint256S("0x94e01e42b72f879cb8db253ce2d74b749c338e73e428aff2bf6dd75db6ddf316")},
+              {     0, uint256S("0x94e01e42b72f879cb8db253ce2d74b749c338e73e428aff2bf6dd75db6ddf316")},
+              {  1000, uint256S("0xb4c9c0305782045548ace09cc834d35001b702ccb5d4f6c6f283389663b0ad66")},
+              {  6000, uint256S("0x958f1cf1c8270a1ac1f1c7a8bd35293e0eaaeba378768f5d63bc4a19cc703434")},
+              { 12000, uint256S("0xcbab647970779ab6b1b95b211108366b601078bad769ad201fb2685c57b7712c")},
             }
         };
 
         chainTxData = ChainTxData{
-            // Data from rpc: getchaintxstats 4096 2cdba8c47858d34cf0e02dfb8733263a3ed8705b1663ec7c158783d77b93e7ee
-            /* nTime    */ 1637710944,
-            /* nTxCount */ 0,
-            /* dTxRate  */ 0
+            // Data from rpc: getchaintxstats at height 12501
+            /* nTime    */ 1796480993,
+            /* nTxCount */ 12661,
+            /* dTxRate  */ 0.000241764346892018
         };
     }
 };
@@ -361,6 +364,15 @@ public:
 
 void CRegTestParams::UpdateActivationParametersFromArgs(const ArgsManager& args)
 {
+    if (args.IsArgSet("-lwmaheight")) {
+        int64_t height = args.GetArg("-lwmaheight", consensus.nLwmaHeight);
+        if (height < 0 || height >= std::numeric_limits<int>::max()) {
+            throw std::runtime_error(strprintf("Activation height %ld for LWMA is out of valid range.", height));
+        }
+        consensus.nLwmaHeight = static_cast<int>(height);
+        consensus.fPowNoRetargeting = false; // so LWMA can be exercised on regtest
+        LogPrintf("LWMA difficulty activation height set to %d (regtest)\n", consensus.nLwmaHeight);
+    }
     if (args.IsArgSet("-segwitheight")) {
         int64_t height = args.GetArg("-segwitheight", consensus.SegwitHeight);
         if (height < -1 || height >= std::numeric_limits<int>::max()) {
