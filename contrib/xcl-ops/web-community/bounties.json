@@ -1,0 +1,9 @@
+{"bounties":[
+ {"title":"Run a public XCL node for 30 days","details":"Keep a node reachable on port 9888 for 30 days straight. Paid once per operator.","reward":500,"status":"open"},
+ {"title":"Run a second XCL mining pool","details":"A public pool in another region (open-source software), with a status page, for at least 30 days.","reward":5000,"status":"open"},
+ {"title":"Mining guide for a specific scrypt ASIC","details":"Step-by-step with screenshots for one ASIC model (L3+, L7, Mini DOGE, etc.) pointed at an XCL pool.","reward":750,"status":"open"},
+ {"title":"Setup video: XCL Core to first mined coin","details":"Under 10 minutes, posted publicly: install XCL Core, get an address, mine on the pool.","reward":1000,"status":"open"},
+ {"title":"Translate the pool or faucet page","details":"Any language, submitted as a pull request. Paid per language.","reward":300,"status":"open"},
+ {"title":"Report a security bug","details":"Responsibly disclosed bug in XCL Core, the bridge, the pool or ChaosSnail. Amount depends on severity.","reward":10000,"status":"open"},
+ {"title":"Find a bug in the website or wallet","details":"Reproducible bug in a site or the Android wallet, reported as a GitHub issue.","reward":100,"status":"open"}
+]}

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XCL Mining Pool · pool.projectxcl.com</title>
+<meta name="description" content="Public mining pool for Project XCL (scrypt). 0% fee, PPLNS payouts, CPU and ASIC ports.">
+<style>
+:root{
+  --bg:#020d2a;--panel:rgba(10,30,78,.55);--panel2:rgba(14,40,100,.6);
+  --line:rgba(90,170,255,.14);--line2:rgba(90,170,255,.28);
+  --text:#e8f1ff;--muted:#8fa6cf;--dim:#5f7aa8;
+  --cyan:#00f0ff;--blue:#12a8ff;--deep:#1a6bff;
+  --grad:linear-gradient(120deg,#00f0ff,#12a8ff,#1a6bff);
+  --green:#2ee6a6;--amber:#ffc35a;--red:#ff5d7a;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 500px at 85% -10%,rgba(18,168,255,.22),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(0,240,255,.10),transparent 60%);background-attachment:fixed}
+a{color:var(--cyan);text-decoration:none}a:hover{color:#7ff7ff}
+code{font-family:var(--mono);font-size:.92em;background:rgba(0,240,255,.07);border:1px solid var(--line);padding:1px 6px;border-radius:6px;word-break:break-all}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.nav{position:sticky;top:0;z-index:20;background:rgba(2,13,42,.75);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.brand{font-weight:800;font-size:18px;letter-spacing:-.02em;color:var(--text)}
+.brand span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.links{display:flex;gap:22px;font-size:14.5px}.links a{color:var(--muted)}.links a:hover{color:var(--text)}
+@media(max-width:720px){.links{display:none}}
+.hero{padding:56px 0 28px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);background:rgba(0,240,255,.07);border:1px solid rgba(0,240,255,.22);padding:6px 13px;border-radius:999px;margin-bottom:18px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}.dot.on{background:var(--green);box-shadow:0 0 10px var(--green)}.dot.off{background:var(--red)}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.08;font-weight:800;letter-spacing:-.03em;margin-bottom:14px}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:17.5px;max-width:680px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:30px 0 8px}
+.stat{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:14px;padding:16px 18px}
+.stat .k{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat .v{font-size:22px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat .s{font-size:12.5px;color:var(--dim)}
+section{padding:34px 0}
+h2{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.sub{color:var(--muted);margin-bottom:20px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:16px;padding:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.steps{counter-reset:s;display:grid;gap:14px}
+.step{display:grid;grid-template-columns:38px 1fr;gap:14px;align-items:start}
+.step::before{counter-increment:s;content:counter(s);width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:#021033;background:var(--grad)}
+.step h3{font-size:16.5px;margin-bottom:3px}.step p{color:var(--muted);font-size:15px}
+.ports{width:100%;border-collapse:collapse;font-size:14.5px}
+.ports th,.ports td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+.ports th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+pre{font-family:var(--mono);font-size:13.5px;background:#010a22;border:1px solid var(--line2);border-radius:12px;padding:14px 16px;overflow-x:auto;color:#cfe6ff;margin:10px 0;position:relative}
+.copy{position:absolute;top:8px;right:8px;font:600 12px Inter,sans-serif;color:var(--muted);background:rgba(18,168,255,.1);border:1px solid var(--line2);border-radius:8px;padding:4px 9px;cursor:pointer}
+.copy:hover{color:var(--text)}
+.lookup{display:flex;gap:10px;flex-wrap:wrap}
+.lookup input{flex:1;min-width:240px;font:500 15px var(--mono);color:var(--text);background:#010a22;border:1px solid var(--line2);border-radius:12px;padding:13px 14px;outline:none}
+.lookup input:focus{border-color:rgba(0,240,255,.6)}
+.btn{font:700 15px Inter,sans-serif;color:#021033;background:var(--grad);border:0;border-radius:12px;padding:13px 20px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}
+.mine{margin-top:16px;display:none}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.tbl td.mono{font-family:var(--mono);font-size:13px}
+.scroll{overflow-x:auto}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid}
+.tag.confirmed{color:var(--green);border-color:rgba(46,230,166,.4)}.tag.pending{color:var(--amber);border-color:rgba(255,195,90,.4)}.tag.orphaned{color:var(--red);border-color:rgba(255,93,122,.4)}
+.empty{color:var(--dim);padding:14px 4px}
+.note{font-size:14px;color:var(--muted);margin-top:12px}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 40px;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="/">XCL <span>Pool</span></a>
+  <div class="links"><a href="#start">Start mining</a><a href="#lookup">My stats</a><a href="#blocks">Blocks</a><a href="#payments">Payments</a><a href="https://explorer.projectxcl.com" target="_blank" rel="noopener">Explorer</a></div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow"><span class="dot" id="live-dot"></span><span id="live-text">Connecting…</span></div>
+  <h1>Mine <span class="grad">Project XCL</span></h1>
+  <p class="lead">A public scrypt pool for XCL with no pool fee and PPLNS payouts. Point any scrypt miner at it, from a laptop CPU to a Litecoin/Dogecoin ASIC, and get paid automatically.</p>
+  <div class="stats">
+    <div class="stat"><div class="k">Pool hashrate</div><div class="v" id="s-phr">–</div><div class="s" id="s-miners">– miners</div></div>
+    <div class="stat"><div class="k">Network hashrate</div><div class="v" id="s-nhr">–</div><div class="s" id="s-share">–</div></div>
+    <div class="stat"><div class="k">Network difficulty</div><div class="v" id="s-diff">–</div><div class="s">adjusts every block</div></div>
+    <div class="stat"><div class="k">Block height</div><div class="v" id="s-height">–</div><div class="s" id="s-last">–</div></div>
+    <div class="stat"><div class="k">Blocks found</div><div class="v" id="s-blocks">–</div><div class="s" id="s-paid">– paid</div></div>
+    <div class="stat"><div class="k">Pool fee</div><div class="v" id="s-fee">0%</div><div class="s" id="s-min">PPLNS · min payout –</div></div>
+  </div>
+</div></header>
+
+<section id="start"><div class="wrap">
+  <h2>Start mining in a few minutes</h2>
+  <p class="sub">Your XCL address is your username. There's no sign-up.</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="steps">
+        <div class="step"><div><h3>Get an XCL address</h3><p>Install <a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">XCL Core</a> (Windows, Linux or Docker), open <b>Receive</b> and copy an address starting with <code>xcl1</code>. The XCL Android wallet works too.</p></div></div>
+        <div class="step"><div><h3>Pick a port</h3><p>Use <b>3333</b> for CPUs and GPUs, <b>3334</b> for scrypt ASICs. Difficulty adjusts to your hardware automatically.</p></div></div>
+        <div class="step"><div><h3>Point your miner at the pool</h3><p>Username: <code>YOUR_XCL_ADDRESS.worker1</code>. Password: <code>x</code>. The worker name after the dot is optional.</p></div></div>
+        <div class="step"><div><h3>Watch your stats</h3><p>Paste your address in <a href="#lookup">My stats</a>. Blocks need 100 confirmations before they pay out; payments run every 10 minutes once you pass the minimum.</p></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <table class="ports">
+        <thead><tr><th>Server</th><th>Port</th><th>For</th></tr></thead>
+        <tbody>
+          <tr><td><code>pool.projectxcl.com</code></td><td><b>3333</b></td><td>CPU / GPU / small miners</td></tr>
+          <tr><td><code>pool.projectxcl.com</code></td><td><b>3334</b></td><td>Scrypt ASICs (L3+, L7, Mini DOGE…)</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:16px"><b>CPU</b> with <a href="https://github.com/JayDDee/cpuminer-opt/releases" target="_blank" rel="noopener">cpuminer-opt</a>:</p>
+      <pre><button class="copy">Copy</button>cpuminer -a scrypt -o stratum+tcp://pool.projectxcl.com:3333 -u YOUR_XCL_ADDRESS.cpu1 -p x</pre>
+      <p class="note"><b>ASIC</b> (pool settings page):</p>
+      <pre><button class="copy">Copy</button>URL:    stratum+tcp://pool.projectxcl.com:3334
+Worker: YOUR_XCL_ADDRESS.asic1
+Pass:   x</pre>
+      <p class="note">Running your own node instead? The network port is <b>9888</b>, and new nodes find peers through <code>seed.projectxcl.com</code>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="lookup"><div class="wrap">
+  <h2>My stats</h2>
+  <p class="sub">Enter the XCL address you mine with.</p>
+  <div class="card">
+    <form class="lookup" id="lookup-form"><input id="addr" placeholder="xcl1…" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Look up</button></form>
+    <div class="mine" id="mine">
+      <div class="stats" style="margin-top:18px">
+        <div class="stat"><div class="k">Your hashrate</div><div class="v" id="m-hr">–</div><div class="s" id="m-workers">–</div></div>
+        <div class="stat"><div class="k">Pending balance</div><div class="v" id="m-pend">–</div><div class="s">waiting for payout</div></div>
+        <div class="stat"><div class="k">Paid today</div><div class="v" id="m-today">–</div><div class="s">XCL</div></div>
+        <div class="stat"><div class="k">Total paid</div><div class="v" id="m-total">–</div><div class="s" id="m-last">–</div></div>
+      </div>
+      <div class="scroll"><table class="tbl" id="m-wtable"></table></div>
+    </div>
+    <p class="note" id="m-msg"></p>
+  </div>
+</div></section>
+
+<section id="blocks"><div class="wrap">
+  <h2>Recent blocks</h2>
+  <p class="sub">Blocks found by the pool. Rewards unlock after 100 confirmations.</p>
+  <div class="card scroll"><table class="tbl" id="b-table"></table></div>
+</div></section>
+
+<section id="payments"><div class="wrap">
+  <h2>Recent payments</h2>
+  <p class="sub">Every payout is an on-chain XCL transaction you can check in the explorer.</p>
+  <div class="card scroll"><table class="tbl" id="p-table"></table></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div>XCL Pool · open-source <a href="https://github.com/oliverw/miningcore" target="_blank" rel="noopener">Miningcore</a></div>
+  <div><a href="https://projectxcl.com">projectxcl.com</a> · <a href="https://explorer.projectxcl.com">Explorer</a> · <a href="https://github.com/projectxcel/projectxcl">GitHub</a></div>
+</div></footer>
+
+<script>
+const API='/api/pools/xcl', EXP='https://explorer.projectxcl.com';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hr(h){if(!h)return '0 H/s';const u=['H/s','kH/s','MH/s','GH/s','TH/s','PH/s'];let i=0;while(h>=1000&&i<u.length-1){h/=1000;i++}return h.toFixed(h<10?2:1)+' '+u[i]}
+function num(n,d=2){return (n==null||isNaN(n))?'–':Number(n).toLocaleString(undefined,{maximumFractionDigits:d})}
+function ago(t){if(!t)return 'never';const s=(Date.now()-new Date(t))/1000;if(s<60)return Math.floor(s)+'s ago';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'}
+function short(x,n=10){x=String(x||'');return x.length>2*n?x.slice(0,n)+'…'+x.slice(-6):x}
+async function j(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+
+async function loadPool(){
+  try{
+    const d=await j(API); const p=d.pool, ps=p.poolStats||{}, ns=p.networkStats||{};
+    $('live-dot').className='dot on'; $('live-text').textContent='Pool online';
+    $('s-phr').textContent=hr(ps.poolHashrate); $('s-miners').textContent=num(ps.connectedMiners,0)+' miners connected';
+    $('s-nhr').textContent=hr(ns.networkHashrate);
+    $('s-share').textContent=ns.networkHashrate?Math.min(100,(ps.poolHashrate||0)/ns.networkHashrate*100).toFixed(1)+'% of network':'–';
+    $('s-diff').textContent=num(ns.networkDifficulty,6); $('s-height').textContent=num(ns.blockHeight,0);
+    $('s-last').textContent='last block '+ago(ns.lastNetworkBlockTime);
+    $('s-blocks').textContent=num(p.totalBlocks,0); $('s-paid').textContent=num(p.totalPaid,2)+' XCL paid';
+    $('s-fee').textContent=(p.poolFeePercent||0)+'%';
+    const pp=p.paymentProcessing||{}; $('s-min').textContent=(pp.payoutScheme||'PPLNS')+' · min payout '+num(pp.minimumPayment,4)+' XCL';
+  }catch(e){$('live-dot').className='dot off';$('live-text').textContent='Pool API unreachable';}
+}
+async function loadBlocks(){
+  const t=$('b-table');
+  try{const b=await j(API+'/blocks?page=0&pageSize=15');
+    if(!b.length){t.innerHTML='<tr><td class="empty">No blocks yet. Be the first to find one.</td></tr>';return}
+    t.innerHTML='<tr><th>Height</th><th>Status</th><th>Reward</th><th>Effort</th><th>Found</th><th>Miner</th></tr>'+b.map(x=>`<tr><td><a href="${EXP}/block/${esc(x.hash)}" target="_blank" rel="noopener">${num(x.blockHeight,0)}</a></td><td><span class="tag ${esc(x.status)}">${esc(x.status)}${x.status==='pending'?' '+Math.round((x.confirmationProgress||0)*100)+'%':''}</span></td><td>${num(x.reward,4)} XCL</td><td>${x.effort!=null?Math.round(x.effort*100)+'%':'–'}</td><td>${ago(x.created)}</td><td class="mono">${esc(short(x.miner))}</td></tr>`).join('');
+  }catch(e){t.innerHTML='<tr><td class="empty">Couldn\'t load blocks.</td></tr>'}
+}
+async function loadPayments(){
+  const t=$('p-table');
+  try{const p=await j(API+'/payments?page=0&pageSize=15');
+    if(!p.length){t.innerHTML='<tr><td class="empty">No payments yet.</td></tr>';return}
+    t.innerHTML='<tr><th>Address</th><th>Amount</th><th>Transaction</th><th>When</th></tr>'+p.map(x=>`<tr><td class="mono"><a href="${EXP}/address/${esc(x.address)}" target="_blank" rel="noopener">${esc(short(x.address))}</a></td><td>${num(x.amount,4)} XCL</td><td class="mono"><a href="${EXP}/tx/${esc(x.transactionConfirmationData)}" target="_blank" rel="noopener">${esc(short(x.transactionConfirmationData,8))}</a></td><td>${ago(x.created)}</td></tr>`).join('');
+  }catch(e){t.innerHTML='<tr><td class="empty">Couldn\'t load payments.</td></tr>'}
+}
+async function lookup(a){
+  a=a.trim(); if(!a)return; $('m-msg').textContent='Loading…';
+  try{const m=await j(API+'/miners/'+encodeURIComponent(a));
+    const w=(m.performance&&m.performance.workers)||{}; const names=Object.keys(w);
+    const tot=names.reduce((s,n)=>s+(w[n].hashrate||0),0);
+    $('m-hr').textContent=hr(tot); $('m-workers').textContent=names.length+' worker'+(names.length===1?'':'s')+' online';
+    $('m-pend').textContent=num(m.pendingBalance,4); $('m-today').textContent=num(m.todayPaid,4);
+    $('m-total').textContent=num(m.totalPaid,4); $('m-last').textContent='last payment '+ago(m.lastPayment);
+    $('m-wtable').innerHTML=names.length?'<tr><th>Worker</th><th>Hashrate</th><th>Shares/s</th></tr>'+names.map(n=>`<tr><td>${esc(n||'(default)')}</td><td>${hr(w[n].hashrate)}</td><td>${num(w[n].sharesPerSecond,3)}</td></tr>`).join(''):'';
+    $('mine').style.display='block'; $('m-msg').textContent='';
+    try{localStorage.setItem('xclpool.addr',a)}catch(e){}
+    history.replaceState(null,'','#lookup?a='+encodeURIComponent(a));
+  }catch(e){$('mine').style.display='none';$('m-msg').textContent='No shares from this address yet. Once your miner submits work, stats show up within a minute.'}
+}
+$('lookup-form').addEventListener('submit',e=>{e.preventDefault();lookup($('addr').value)});
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{const t=b.parentElement.innerText.replace(/^Copy\n?/,'');navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)})}));
+const qa=(location.hash.match(/a=([^&]+)/)||[])[1]; let saved=null; try{saved=localStorage.getItem('xclpool.addr')}catch(e){}
+const start=qa?decodeURIComponent(qa):saved; if(start){$('addr').value=start;lookup(start)}
+function tick(){loadPool();loadBlocks();loadPayments()} tick(); setInterval(tick,30000);
+</script>
+</body>
+</html>

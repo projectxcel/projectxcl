@@ -1,0 +1,13 @@
+{
+  "bonus": {
+    "start": "2026-12-05T00:00:00+00:00",
+    "days": 90,
+    "rate": 0.5,
+    "capPerAddressPerWeek": 2000,
+    "minPayout": 0.01
+  },
+  "exclude": [
+    "xcl1qnkzmny8nceyfnj4qxvazc7fwwacv9a6hmqgpch"
+  ],
+  "note": "exclude: addresses that never receive the miner bonus (the founder's own and the bridge's)."
+}
