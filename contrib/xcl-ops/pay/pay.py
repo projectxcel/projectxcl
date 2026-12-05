@@ -6,9 +6,17 @@ watches pending invoices and marks them seen (in the mempool) and paid (enough
 confirmations). Sites can create invoices through the API and get a signed
 webhook when one is paid.
 
-  POST /api/invoices        (Authorization: Bearer API_KEY)  create an invoice
-  GET  /api/invoices        (Authorization: Bearer API_KEY)  list recent invoices
-  GET  /api/invoices/<id>                                     public status
+  POST /api/invoices        (Bearer key)   create an invoice
+  GET  /api/invoices        (Bearer key)   list your recent invoices
+  GET  /api/invoices/<id>                  public status
+  GET  /api/verify/<address>               is this an official XCL wallet address?
+Owner only (the key in data/apikey):
+  POST /api/merchants                      {"name","payoutAddress"[,"maxInvoice"]} -> new merchant key
+  GET  /api/merchants                      list merchants
+  POST /api/merchants/<id>/disable | /enable
+
+The owner's invoices stay in the payments wallet. A merchant's paid invoices are
+forwarded in full (minus the network fee) to the merchant's payout address.
 Listens on 127.0.0.1:4200 behind nginx.
 """
 import hashlib, hmac, json, os, re, secrets, sqlite3, sys, threading, time, urllib.request
@@ -62,6 +70,12 @@ def db():
     c.execute('''CREATE TABLE IF NOT EXISTS invoices(id TEXT PRIMARY KEY, sats INTEGER, memo TEXT, merchant TEXT,
         address TEXT, status TEXT, received INTEGER DEFAULT 0, txid TEXT, created INTEGER, expires INTEGER,
         paid_at INTEGER, webhook TEXT, redirect TEXT, hooked INTEGER DEFAULT 0)''')
+    c.execute('''CREATE TABLE IF NOT EXISTS merchants(id INTEGER PRIMARY KEY, name TEXT, key_hash TEXT UNIQUE,
+        hook_secret TEXT, payout TEXT, max_sats INTEGER, active INTEGER DEFAULT 1, created INTEGER)''')
+    cols = {r[1] for r in c.execute('PRAGMA table_info(invoices)')}
+    for col, typ in (('merchant_id', 'INTEGER'), ('forward_txid', 'TEXT'), ('forward_error', 'TEXT')):
+        if col not in cols:
+            c.execute('ALTER TABLE invoices ADD COLUMN %s %s' % (col, typ))
     return c
 
 
@@ -72,20 +86,23 @@ def public(r):
     return {'id': r['id'], 'amount': r['sats'] / COIN, 'memo': r['memo'], 'merchant': r['merchant'], 'address': r['address'],
             'status': r['status'], 'received': r['received'] / COIN, 'txid': r['txid'], 'created': r['created'],
             'expires': r['expires'], 'paidAt': r['paid_at'], 'confirmationsRequired': CONFS, 'redirect': r['redirect'],
-            'uri': 'projectxcl:%s?amount=%s' % (r['address'], format(Decimal(r['sats']) / COIN, 'f'))}
+            'uri': 'projectxcl:%s?amount=%s' % (r['address'], format(Decimal(r['sats']) / COIN, 'f')),
+            'forwardTxid': r['forward_txid'] if 'forward_txid' in r.keys() else None}
 
 
 def clean(s, n):
     return re.sub(r'[\x00-\x1f<>]', '', str(s or ''))[:n]
 
 
-def create(body):
+def create(body, merchant=None):
     try:
         amt = Decimal(str(body['amount']))
     except (KeyError, InvalidOperation):
         raise ValueError('amount is required')
     if amt <= 0 or amt > 1_000_000 or amt != amt.quantize(Decimal('0.00000001')):
         raise ValueError('amount must be between 0.00000001 and 1,000,000 XCL')
+    if merchant and amt * COIN > merchant['max_sats']:
+        raise ValueError('amount is over your per-invoice limit of %s XCL' % (Decimal(merchant['max_sats']) / COIN))
     minutes = int(body.get('expiresMinutes', 60))
     if not 5 <= minutes <= 60 * 24 * 7:
         raise ValueError('expiresMinutes must be between 5 and 10080')
@@ -95,9 +112,10 @@ def create(body):
     iid = secrets.token_urlsafe(9)
     addr = rpc('getnewaddress', ['inv:' + iid, 'bech32'], wallet=WALLET)
     now = int(time.time())
-    C.execute('INSERT INTO invoices(id,sats,memo,merchant,address,status,created,expires,webhook,redirect) VALUES(?,?,?,?,?,?,?,?,?,?)',
-              (iid, int(amt * COIN), clean(body.get('memo'), 200), clean(body.get('merchant'), 80), addr, 'pending', now,
-               now + minutes * 60, body.get('webhook'), body.get('redirect')))
+    shown = clean(body.get('merchant'), 80) or (merchant['name'] if merchant else '')
+    C.execute('INSERT INTO invoices(id,sats,memo,merchant,address,status,created,expires,webhook,redirect,merchant_id) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+              (iid, int(amt * COIN), clean(body.get('memo'), 200), shown, addr, 'pending', now,
+               now + minutes * 60, body.get('webhook'), body.get('redirect'), merchant['id'] if merchant else None))
     return public(C.execute('SELECT * FROM invoices WHERE id=?', (iid,)).fetchone())
 
 
@@ -105,7 +123,11 @@ def hook(r):
     if not r['webhook'] or r['hooked']:
         return
     body = json.dumps({'event': 'invoice.' + r['status'], 'invoice': public(r)}).encode()
-    sig = hmac.new(API_KEY.encode(), body, hashlib.sha256).hexdigest()
+    secret = API_KEY
+    if r['merchant_id']:
+        m = C.execute('SELECT hook_secret FROM merchants WHERE id=?', (r['merchant_id'],)).fetchone()
+        secret = m['hook_secret'] if m else API_KEY
+    sig = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
     try:
         urllib.request.urlopen(urllib.request.Request(r['webhook'], data=body, headers={
             'Content-Type': 'application/json', 'X-XCL-Signature': sig}), timeout=10)
@@ -115,10 +137,44 @@ def hook(r):
         print('webhook failed', r['id'], e, flush=True)
 
 
+def _sent_txid(iid):
+    """If a forward for this invoice already went out, return its txid (looks at the wallet's own history)."""
+    for t in rpc('listtransactions', ['*', 500], wallet=WALLET):
+        if t.get('category') == 'send' and t.get('comment') == 'invoice ' + iid:
+            return t['txid']
+    return None
+
+
+def forward(r):
+    """Send a paid merchant invoice's coins on to the merchant (network fee taken from the amount).
+    Exactly once: the invoice is marked 'sending' first, and a lost reply is resolved from wallet history."""
+    m = C.execute('SELECT * FROM merchants WHERE id=?', (r['merchant_id'],)).fetchone()
+    if not m:
+        return
+    prior = _sent_txid(r['id'])
+    if prior:
+        C.execute('UPDATE invoices SET forward_txid=?, forward_error=NULL WHERE id=?', (prior, r['id']))
+        return
+    C.execute("UPDATE invoices SET forward_txid='sending' WHERE id=? AND forward_txid IS NULL", (r['id'],))
+    amount = float(Decimal(r['received']) / COIN)
+    try:
+        txid = rpc('sendtoaddress', [m['payout'], amount, 'invoice ' + r['id'], '', True], wallet=WALLET)
+    except Exception as e:
+        txid = _sent_txid(r['id'])
+        if not txid:
+            C.execute('UPDATE invoices SET forward_txid=NULL, forward_error=? WHERE id=?', (str(e)[:200], r['id']))
+            print('forward failed', r['id'], e, flush=True)
+            return
+    C.execute('UPDATE invoices SET forward_txid=?, forward_error=NULL WHERE id=?', (txid, r['id']))
+    print('forwarded', r['id'], amount, 'to merchant', m['id'], txid, flush=True)
+
+
 def watch():
     while True:
         try:
             now = int(time.time())
+            for r in C.execute("SELECT * FROM invoices WHERE status='paid' AND merchant_id IS NOT NULL AND (forward_txid IS NULL OR forward_txid='sending')").fetchall():
+                forward(r)
             for r in C.execute("SELECT * FROM invoices WHERE status IN ('pending','seen') OR (status='paid' AND hooked=0 AND webhook IS NOT NULL)").fetchall():
                 if r['status'] == 'paid':
                     hook(r)
@@ -163,9 +219,22 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b)
 
-    def authed(self):
+    def who(self):
+        """Returns 'owner', a merchant row, or None."""
         h = self.headers.get('Authorization', '')
-        return h.startswith('Bearer ') and hmac.compare_digest(h[7:].strip(), API_KEY)
+        if not h.startswith('Bearer '):
+            return None
+        key = h[7:].strip()
+        if hmac.compare_digest(key, API_KEY):
+            return 'owner'
+        m = C.execute('SELECT * FROM merchants WHERE key_hash=?', (hashlib.sha256(key.encode()).hexdigest(),)).fetchone()
+        return m if m and m['active'] else None
+
+    def body(self):
+        n = int(self.headers.get('Content-Length', '0'))
+        if n > 4000:
+            raise ValueError('request too large')
+        return json.loads(self.rfile.read(n) or b'{}')
 
     def do_OPTIONS(self):
         self.send_response(204)
@@ -184,24 +253,70 @@ class H(BaseHTTPRequestHandler):
         if m:
             r = C.execute('SELECT * FROM invoices WHERE id=?', (m.group(1),)).fetchone()
             return self.send(200, public(r)) if r else self.send(404, {'error': 'Invoice not found.'})
-        if self.path.startswith('/api/invoices'):
-            if not self.authed():
+        if self.path == '/api/me':
+            w = self.who()
+            if not w:
                 return self.send(401, {'error': 'API key required.'})
-            rows = C.execute('SELECT * FROM invoices ORDER BY created DESC LIMIT 100').fetchall()
+            if w == 'owner':
+                return self.send(200, {'role': 'owner'})
+            return self.send(200, {'role': 'merchant', 'name': w['name'], 'payoutAddress': w['payout'], 'maxInvoice': w['max_sats'] / COIN})
+        if self.path == '/api/merchants':
+            if self.who() != 'owner':
+                return self.send(401, {'error': 'Owner key required.'})
+            rows = C.execute('''SELECT m.*, COUNT(i.id) n, COALESCE(SUM(CASE WHEN i.forward_txid IS NOT NULL THEN i.received END),0) fwd
+                                FROM merchants m LEFT JOIN invoices i ON i.merchant_id=m.id GROUP BY m.id ORDER BY m.id DESC''').fetchall()
+            return self.send(200, {'merchants': [{'id': r['id'], 'name': r['name'], 'payoutAddress': r['payout'], 'maxInvoice': r['max_sats'] / COIN,
+                                                  'active': bool(r['active']), 'created': r['created'], 'invoices': r['n'], 'forwarded': r['fwd'] / COIN} for r in rows]})
+        if self.path.startswith('/api/invoices'):
+            w = self.who()
+            if not w:
+                return self.send(401, {'error': 'API key required.'})
+            if w == 'owner':
+                rows = C.execute('SELECT * FROM invoices ORDER BY created DESC LIMIT 100').fetchall()
+            else:
+                rows = C.execute('SELECT * FROM invoices WHERE merchant_id=? ORDER BY created DESC LIMIT 100', (w['id'],)).fetchall()
             return self.send(200, {'invoices': [public(r) for r in rows]})
         self.send(404, {'error': 'not found'})
 
     def do_POST(self):
+        w = self.who()
+        if not w:
+            return self.send(401, {'error': 'API key required.'})
+        m = re.fullmatch(r'/api/merchants/(\d+)/(disable|enable)', self.path)
+        if m:
+            if w != 'owner':
+                return self.send(401, {'error': 'Owner key required.'})
+            C.execute('UPDATE merchants SET active=? WHERE id=?', (1 if m.group(2) == 'enable' else 0, int(m.group(1))))
+            return self.send(200, {'ok': True})
+        if self.path == '/api/merchants':
+            if w != 'owner':
+                return self.send(401, {'error': 'Owner key required.'})
+            try:
+                b = self.body()
+                name = clean(b.get('name'), 80).strip()
+                payout = str(b.get('payoutAddress', '')).strip()
+                if not name:
+                    raise ValueError('name is required')
+                if not re.fullmatch(r'[A-Za-z0-9]{26,90}', payout) or not rpc('validateaddress', [payout]).get('isvalid'):
+                    raise ValueError('payoutAddress must be a valid XCL address')
+                if verify(payout).get('official'):
+                    raise ValueError('payoutAddress must be the merchant\'s own wallet, not an XCL service address')
+                max_x = Decimal(str(b.get('maxInvoice', 10000)))
+                if not 0 < max_x <= 100000:
+                    raise ValueError('maxInvoice must be between 0 and 100,000 XCL')
+                key = 'xclm_' + secrets.token_urlsafe(24)
+                hook_secret = 'whsec_' + secrets.token_urlsafe(24)
+                C.execute('INSERT INTO merchants(name,key_hash,hook_secret,payout,max_sats,created) VALUES(?,?,?,?,?,?)',
+                          (name, hashlib.sha256(key.encode()).hexdigest(), hook_secret, payout, int(max_x * COIN), int(time.time())))
+                return self.send(201, {'name': name, 'apiKey': key, 'webhookSecret': hook_secret, 'payoutAddress': payout,
+                                       'maxInvoice': float(max_x), 'note': 'Shown once. Send both to the merchant privately.'})
+            except ValueError as e:
+                return self.send(400, {'error': str(e)})
         if self.path != '/api/invoices':
             return self.send(404, {'error': 'not found'})
-        if not self.authed():
-            return self.send(401, {'error': 'API key required.'})
         try:
-            n = int(self.headers.get('Content-Length', '0'))
-            if n > 4000:
-                raise ValueError('request too large')
             with lock:
-                return self.send(201, create(json.loads(self.rfile.read(n) or b'{}')))
+                return self.send(201, create(self.body(), None if w == 'owner' else w))
         except ValueError as e:
             return self.send(400, {'error': str(e)})
         except Exception as e:

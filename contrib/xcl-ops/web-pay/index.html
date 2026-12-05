@@ -93,10 +93,11 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
     <label>Send the customer here after paying (optional, https)</label><input id="redirect" placeholder="https://…">
     <div style="margin-top:16px"><button class="btn" id="create">Create invoice</button></div>
     <p class="msg" id="msg" style="margin-top:12px"></p>
+    <p class="note" id="role"></p>
   </div>
   <div class="card">
     <h3>For developers</h3>
-    <p class="note">Create invoices from any site and get a webhook when they're paid.</p>
+    <p class="note">Create invoices from any site and get a webhook when they're paid. Want a merchant key? <a href="https://github.com/projectxcel/projectxcl/issues/new?title=Merchant%20key%20request" target="_blank" rel="noopener">Request one on GitHub</a>, or <a href="https://github.com/projectxcel/projectxcl/blob/master/contrib/xcl-ops/pay/SELF-HOSTING.md" target="_blank" rel="noopener">run your own</a>.</p>
 <pre>POST https://pay.projectxcl.com/api/invoices
 Authorization: Bearer YOUR_API_KEY
 Content-Type: application/json
@@ -106,7 +107,22 @@ Content-Type: application/json
  "webhook": "https://myshop.example/xcl-hook",
  "redirect": "https://myshop.example/thanks",
  "expiresMinutes": 60}</pre>
-    <p class="note">The response includes the <code>id</code>. Send the customer to <code>https://pay.projectxcl.com/i/ID</code>. The webhook gets <code>invoice.seen</code> and <code>invoice.paid</code> events, signed with HMAC-SHA256 of the body using your API key in the <code>X-XCL-Signature</code> header. Status is public at <code>GET /api/invoices/ID</code>.</p>
+    <p class="note">The response includes the <code>id</code>. Send the customer to <code>https://pay.projectxcl.com/i/ID</code>. The webhook gets <code>invoice.seen</code> and <code>invoice.paid</code> events, signed with HMAC-SHA256 of the body using your webhook secret, in the <code>X-XCL-Signature</code> header. Status is public at <code>GET /api/invoices/ID</code>.</p>
+  </div>
+</div></section>
+<section id="merchants" style="display:none"><div class="wrap">
+  <h2>Merchants</h2>
+  <p class="sub">Give another site its own key. Its paid invoices are forwarded automatically to its payout address (minus the network fee); it only sees its own invoices.</p>
+  <div class="grid2">
+    <div class="card f"><h3>Add a merchant</h3>
+      <label>Name (shown on their invoices)</label><input id="m-name" maxlength="80" placeholder="Example Shop">
+      <label>Their XCL payout address</label><input id="m-addr" placeholder="xcl1…" spellcheck="false">
+      <label>Per-invoice limit (XCL)</label><input id="m-max" value="10000" inputmode="decimal">
+      <div style="margin-top:16px"><button class="btn" id="m-add">Create merchant key</button></div>
+      <p class="msg" id="m-msg" style="margin-top:12px"></p>
+      <pre id="m-out" style="display:none"></pre>
+    </div>
+    <div class="card scroll"><table class="tbl" id="m-list"></table></div>
   </div>
 </div></section>
 <section><div class="wrap"><h2>Recent invoices</h2><div class="card scroll"><table class="tbl" id="list"><tr><td class="empty">Enter your API key to see invoices.</td></tr></table></div></div></section>
@@ -129,5 +145,20 @@ $('create').onclick=async()=>{const m=$('msg');m.className='msg';m.textContent='
   if(!r.ok){m.className='msg err';m.textContent=j.error;return}
   const url=location.origin+'/i/'+j.id;m.className='msg ok';m.innerHTML='Invoice ready: <a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(url)+'</a>';
   navigator.clipboard&&navigator.clipboard.writeText(url).catch(()=>{});list()}catch(e){m.className='msg err';m.textContent='Could not reach the server.'}};
-list();setInterval(list,20000);
+
+async function me(){const k=$('key').value.trim();if(!k)return;try{const r=await fetch('/api/me',{headers:H(),cache:'no-store'});const j=await r.json();
+ if(!r.ok){$('role').textContent='';$('merchants').style.display='none';return}
+ if(j.role==='owner'){$('role').textContent='Signed in with the owner key. Your invoices stay in the XCL payments wallet.';$('merchants').style.display='block';mlist()}
+ else{$('role').innerHTML='Merchant: <b>'+esc(j.name)+'</b>. Paid invoices are forwarded to <code>'+esc(j.payoutAddress)+'</code>. Limit '+num(j.maxInvoice,2)+' XCL per invoice.';$('merchants').style.display='none'}}catch(e){}}
+async function mlist(){try{const j=await (await fetch('/api/merchants',{headers:H(),cache:'no-store'})).json();
+ $('m-list').innerHTML=j.merchants.length?'<tr><th>Merchant</th><th>Invoices</th><th>Forwarded</th><th></th></tr>'+j.merchants.map(m=>`<tr><td style="white-space:normal"><b>${esc(m.name)}</b><br><span class="note mono" style="margin:0">${esc(m.payoutAddress)}</span></td><td>${m.invoices}</td><td>${num(m.forwarded,4)} XCL</td><td><button class="copy" style="position:static" data-id="${m.id}" data-act="${m.active?'disable':'enable'}">${m.active?'Disable':'Enable'}</button></td></tr>`).join(''):'<tr><td class="empty">No merchants yet.</td></tr>';
+ document.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{await fetch('/api/merchants/'+b.dataset.id+'/'+b.dataset.act,{method:'POST',headers:H()});mlist()})}catch(e){}}
+$('m-add').onclick=async()=>{const m=$('m-msg');m.className='msg';m.textContent='Creating…';$('m-out').style.display='none';
+ try{const r=await fetch('/api/merchants',{method:'POST',headers:H(),body:JSON.stringify({name:$('m-name').value,payoutAddress:$('m-addr').value.trim(),maxInvoice:$('m-max').value})});const j=await r.json();
+  if(!r.ok){m.className='msg err';m.textContent=j.error;return}
+  m.className='msg ok';m.textContent='Created. Copy these now and send them to the merchant privately. They are not shown again.';
+  $('m-out').textContent='API key:        '+j.apiKey+'\nWebhook secret: '+j.webhookSecret+'\nPayout address: '+j.payoutAddress+'\nPer-invoice limit: '+j.maxInvoice+' XCL';$('m-out').style.display='block';mlist()}
+ catch(e){m.className='msg err';m.textContent='Could not reach the server.'}};
+$('key').addEventListener('change',()=>{try{localStorage.setItem('xclpay.key',$('key').value.trim())}catch(e){}me();list()});
+me();list();setInterval(list,20000);
 </script></body></html>
