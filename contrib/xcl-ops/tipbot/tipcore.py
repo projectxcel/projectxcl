@@ -4,7 +4,7 @@ Balances are kept in a local SQLite ledger in satoshis (1 XCL = 100,000,000).
 Coins live in the `tipbot` wallet of the pool server's XCL node: deposits arrive at
 a per-user address, tips only move ledger balances, withdrawals send on-chain.
 """
-import os, re, sqlite3, sys, time
+import functools, os, re, sqlite3, sys, threading, time
 from decimal import Decimal, InvalidOperation
 
 sys.path.insert(0, '/root/community')
@@ -21,13 +21,25 @@ DAILY_WITHDRAW_LIMIT = Decimal('5000')  # per account
 DEPOSIT_CONFS = 3
 
 
+# One connection is shared by the bot's threads; this lock keeps their database work apart.
+LOCK = threading.RLock()
+
+
+def locked(fn):
+    @functools.wraps(fn)
+    def wrapper(*a, **k):
+        with LOCK:
+            return fn(*a, **k)
+    return wrapper
+
+
 class TipError(Exception):
     """A user-facing error; the message is shown as-is."""
 
 
 def db():
     os.makedirs(os.path.dirname(DB), exist_ok=True)
-    c = sqlite3.connect(DB, timeout=30, isolation_level=None)
+    c = sqlite3.connect(DB, timeout=30, isolation_level=None, check_same_thread=False)
     c.execute('PRAGMA journal_mode=WAL')
     c.executescript('''
       CREATE TABLE IF NOT EXISTS accounts(id INTEGER PRIMARY KEY, platform TEXT, uid TEXT, name TEXT,
@@ -56,6 +68,7 @@ def fmt(sats):
     return s + ' XCL'
 
 
+@locked
 def account(c, platform, uid, name=None):
     uid = str(uid)
     row = c.execute('SELECT id, name FROM accounts WHERE platform=? AND uid=?', (platform, uid)).fetchone()
@@ -68,15 +81,18 @@ def account(c, platform, uid, name=None):
     return c.execute('SELECT last_insert_rowid()').fetchone()[0]
 
 
+@locked
 def find_by_name(c, platform, name):
     row = c.execute('SELECT id FROM accounts WHERE platform=? AND name=?', (platform, name.lstrip('@').lower())).fetchone()
     return row[0] if row else None
 
 
+@locked
 def balance(c, acct):
     return c.execute('SELECT balance FROM accounts WHERE id=?', (acct,)).fetchone()[0]
 
 
+@locked
 def deposit_address(c, acct):
     row = c.execute('SELECT address FROM accounts WHERE id=?', (acct,)).fetchone()
     if row and row[0]:
@@ -86,6 +102,7 @@ def deposit_address(c, acct):
     return addr
 
 
+@locked
 def tip(c, src, dst, amount_text):
     if src == dst:
         raise TipError("You can't tip yourself.")
@@ -106,6 +123,7 @@ def tip(c, src, dst, amount_text):
     return sats
 
 
+@locked
 def withdraw(c, acct, address, amount_text):
     address = address.strip()
     d, sats = to_sats(amount_text)
@@ -141,6 +159,7 @@ def withdraw(c, acct, address, amount_text):
     return sats, fee, txid
 
 
+@locked
 def scan_deposits(c):
     """Credit confirmed deposits once per output. Returns a list of (account, sats, txid)."""
     addr_map = dict(c.execute('SELECT address, id FROM accounts WHERE address IS NOT NULL').fetchall())
@@ -171,6 +190,7 @@ def scan_deposits(c):
     return credited
 
 
+@locked
 def solvency(c):
     owed = c.execute('SELECT COALESCE(SUM(balance),0) FROM accounts').fetchone()[0]
     held = int(Decimal(str(rpc('getbalances', wallet=WALLET)['mine']['trusted'])) * COIN)
