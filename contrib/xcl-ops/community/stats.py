@@ -46,6 +46,15 @@ try:
 except Exception as e:
     out['bridge'] = {'error': str(e)[:120]}
 
+try:
+    import sqlite3
+    tdb = sqlite3.connect('file:/root/tipbot/data/tipbot.db?mode=ro', uri=True)
+    owed = (tdb.execute('SELECT COALESCE(SUM(balance),0) FROM accounts').fetchone()[0]) / 1e8
+    users = tdb.execute('SELECT COUNT(*) FROM accounts').fetchone()[0]
+    out['tipbot'] = {'owed': owed, 'held': wallet('tipbot')['balance'], 'pending': wallet('tipbot')['pending'], 'users': users}
+except Exception as e:
+    out['tipbot'] = {'error': str(e)[:100]}
+
 fs = load('/root/faucet/data/state.json', {})
 out['faucet'] = {'totalPaid': fs.get('totalPaid', 0), 'claims': fs.get('claims', 0)}
 led = load(DATA + '/ledger.json', {'entries': []})['entries']

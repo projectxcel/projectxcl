@@ -19,6 +19,8 @@ MIN_WITHDRAW = Decimal('1')
 WITHDRAW_FEE = Decimal('0.01')         # covers the network fee
 DAILY_WITHDRAW_LIMIT = Decimal('5000')  # per account
 DEPOSIT_CONFS = 3
+PAUSE_FILE = '/root/tipbot/data/PAUSE'  # create this file to pause tips and withdrawals
+OFFICIAL = {'telegram': '@XCLTIPBOT', 'site': 'community.projectxcl.com/#official'}
 
 
 # One connection is shared by the bot's threads; this lock keeps their database work apart.
@@ -103,7 +105,13 @@ def deposit_address(c, acct):
 
 
 @locked
+def paused():
+    return os.path.exists(PAUSE_FILE)
+
+
 def tip(c, src, dst, amount_text):
+    if paused():
+        raise TipError('The tip bot is paused for maintenance. Balances are safe.')
     if src == dst:
         raise TipError("You can't tip yourself.")
     d, sats = to_sats(amount_text)
@@ -125,6 +133,11 @@ def tip(c, src, dst, amount_text):
 
 @locked
 def withdraw(c, acct, address, amount_text):
+    if paused():
+        raise TipError('Withdrawals are paused for maintenance. Balances are safe.')
+    owed, held = solvency(c)
+    if held < owed:
+        raise TipError('Withdrawals are paused while the bot wallet is checked. Balances are safe.')
     address = address.strip()
     d, sats = to_sats(amount_text)
     if d < MIN_WITHDRAW:
@@ -203,5 +216,10 @@ HELP = (
     '/deposit: your deposit address (credited after %d confirmations)\n'
     '/tip: send XCL to someone (min %s)\n'
     '/withdraw ADDRESS AMOUNT: send XCL to any address (min %s, fee %s)\n'
-    'Balances are held by the bot. Keep only small amounts here.' % (DEPOSIT_CONFS, MIN_TIP, MIN_WITHDRAW, WITHDRAW_FEE)
+    'Balances are held by the bot. Keep only small amounts here.\n\n'
+    'Stay safe: the only official tip bot is %s. It never messages you first, never asks for '
+    'private keys, seed words or passwords, and never asks you to send XCL to anyone. Check any '
+    'address at %s before sending.' % (DEPOSIT_CONFS, MIN_TIP, MIN_WITHDRAW, WITHDRAW_FEE, OFFICIAL['telegram'], OFFICIAL['site'])
 )
+DEPOSIT_NOTE = ('Only send to an address the bot gives you in a private chat. You can confirm it belongs to '
+                'the official bot at %s.' % OFFICIAL['site'])

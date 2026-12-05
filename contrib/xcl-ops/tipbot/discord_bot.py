@@ -33,7 +33,7 @@ async def deposit(inter: discord.Interaction):
     a = acct_of(inter.user)
     addr = await run(tipcore.deposit_address, c, a)
     await inter.response.send_message(
-        f'Send XCL to:\n`{addr}`\nIt shows up after {tipcore.DEPOSIT_CONFS} confirmations (a few minutes).', ephemeral=True)
+        f'Send XCL to:\n`{addr}`\nIt shows up after {tipcore.DEPOSIT_CONFS} confirmations (a few minutes).\n\n{tipcore.DEPOSIT_NOTE}', ephemeral=True)
 
 
 @tree.command(description='Tip XCL to someone')

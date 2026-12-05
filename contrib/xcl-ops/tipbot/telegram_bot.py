@@ -46,7 +46,7 @@ async def deposit(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         return await need_private(update)
     addr = await asyncio.to_thread(tipcore.deposit_address, c, acct_of(update.effective_user))
     await update.effective_message.reply_text(
-        f'Send XCL to:\n{addr}\nIt shows up after {tipcore.DEPOSIT_CONFS} confirmations (a few minutes).')
+        f'Send XCL to:\n{addr}\nIt shows up after {tipcore.DEPOSIT_CONFS} confirmations (a few minutes).\n\n{tipcore.DEPOSIT_NOTE}')
 
 
 async def tip(update: Update, ctx: ContextTypes.DEFAULT_TYPE):

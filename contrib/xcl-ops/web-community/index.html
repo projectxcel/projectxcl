@@ -75,11 +75,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}
 .track{height:12px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
 .track i{display:block;height:100%;border-radius:99px}
 .ok{color:var(--green)}.warn{color:var(--amber)}
+.msg{font-size:15px}.msg.ok{color:var(--green)}.msg.err{color:var(--red)}.msg.warn{color:var(--amber)}
 .rules li{margin:6px 0 6px 18px;color:var(--muted)}
 </style></head><body>
 <nav class="nav"><div class="wrap">
   <a class="brand" href="https://projectxcl.com">Project <span>XCL</span></a>
-  <div class="links"><a href="https://pool.projectxcl.com">Mine</a><a href="https://faucet.projectxcl.com">Faucet</a><a href="https://community.projectxcl.com">Community</a><a href="https://community.projectxcl.com/#bounties">Bounties</a><a href="https://explorer.projectxcl.com" target="_blank" rel="noopener">Explorer</a></div>
+  <div class="links"><a href="https://pool.projectxcl.com">Mine</a><a href="https://faucet.projectxcl.com">Faucet</a><a href="https://community.projectxcl.com">Community</a><a href="https://community.projectxcl.com/#bounties">Bounties</a><a href="https://community.projectxcl.com/#official">Safety</a><a href="https://explorer.projectxcl.com" target="_blank" rel="noopener">Explorer</a></div>
 </div></nav>
 <header class="hero"><div class="wrap">
   <div class="eyebrow"><span class="dot" id="live-dot"></span><span id="live-text">Loading…</span></div>
@@ -107,6 +108,31 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}
     <div class="stat"><div class="k">wXCL in circulation</div><div class="v" id="r-wxcl">–</div></div>
     <div class="stat"><div class="k">Difference</div><div class="v" id="r-diff">–</div><div class="s" id="r-at">–</div></div>
   </div></div>
+</div></section>
+
+<section id="official"><div class="wrap">
+  <h2>Official accounts and staying safe</h2>
+  <p class="sub">Scammers copy names and logos. Use only the accounts and sites listed here, and check any address before you send XCL to it.</p>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-bottom:8px">The only official ones</h3>
+      <table class="tbl">
+        <tr><td>Telegram tip bot</td><td><a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener"><b>@XCLTIPBOT</b></a></td></tr>
+        <tr><td>Websites</td><td style="white-space:normal">projectxcl.com and its subdomains: pool, faucet, community, pay, explorer, bridgecall</td></tr>
+        <tr><td>Code</td><td><a href="https://github.com/projectxcel" target="_blank" rel="noopener">github.com/projectxcel</a></td></tr>
+        <tr><td>Discord</td><td>Coming soon. It will be listed here first.</td></tr>
+      </table>
+      <ul class="rules" style="margin-top:12px">
+        <li>No one from XCL will ever message you first, ask for private keys, seed words or passwords, or ask you to "verify" a wallet.</li>
+        <li>There is no XCL support desk in DMs, no giveaways that need a deposit, and nothing for sale.</li>
+        <li>Keep only small amounts in the tip bot. It holds balances for you, so withdraw anything you want to keep.</li>
+      </ul></div>
+    <div class="card"><h3 style="margin-bottom:8px">Check an address</h3>
+      <p class="note" style="margin-top:0">Paste any XCL address someone gave you. If it belongs to an official XCL wallet (tip bot, faucet, pool, bridge, invoices), it says so here.</p>
+      <form class="lookup" id="vf" style="margin-top:12px"><input id="va" placeholder="xcl1…" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Check</button></form>
+      <p class="msg" id="vm" style="margin-top:12px"></p>
+      <div class="stats" style="margin-top:18px"><div class="stat"><div class="k">Tip bot holds</div><div class="v" id="tb-held">–</div><div class="s" id="tb-owed">–</div></div></div>
+    </div>
+  </div>
 </div></section>
 
 <section id="programs"><div class="wrap">
@@ -170,6 +196,7 @@ async function load(){
   $('dist-note').textContent='Most wXCL on ChaosSnail is also held by the founder today.';
   const p=s.programs,bo=p.bonus||{};const end=new Date(new Date(bo.start).getTime()+bo.days*864e5);
   $('bonus-rules').innerHTML=`<li>Mine on <a href="https://pool.projectxcl.com">the pool</a> and get an extra <b>${Math.round(bo.rate*100)}%</b> of what the pool paid you each week.</li><li>Up to <b>${num(bo.capPerAddressPerWeek,0)} XCL</b> per address per week.</li><li>Runs until <b>${end.toISOString().slice(0,10)}</b>, paid automatically every week.</li>`;
+  if(s.tipbot&&s.tipbot.owed!=null){const ok=s.tipbot.held+1e-8>=s.tipbot.owed;$('tb-held').innerHTML='<span class="'+(ok?'ok':'warn')+'">'+num(s.tipbot.held,2)+' XCL</span>';$('tb-owed').textContent='owes users '+num(s.tipbot.owed,2)+' XCL across '+num(s.tipbot.users,0)+' accounts'}
   $('bonus-paid').textContent=num(p.minerBonusPaid);$('faucet-paid').textContent=num(s.faucet.totalPaid);$('faucet-claims').textContent=num(s.faucet.claims,0);
   const f=s.founder;if(f){$('f-note').innerHTML=esc(f.note)+' <a href="'+esc(f.fullList)+'" target="_blank" rel="noopener">Download all '+num(f.count,0)+' addresses</a>.';
    $('f-table').innerHTML='<tr><th>Address (largest 25)</th><th>Balance</th></tr>'+f.top.map(a=>`<tr><td class="mono"><a href="${EXP}/address/${esc(a.address)}" target="_blank" rel="noopener">${esc(a.address)}</a></td><td>${num(a.balance,2)} XCL</td></tr>`).join('')+`<tr><td><b>All ${num(f.count,0)} founder addresses</b></td><td><b>${num(f.total,2)} XCL</b></td></tr>`}
@@ -179,5 +206,12 @@ async function load(){
  try{const B=await j('/data/bounties.json');
   $('b-table').innerHTML='<tr><th>Task</th><th>Reward</th><th>Status</th></tr>'+B.bounties.map(x=>`<tr><td style="white-space:normal"><b>${esc(x.title)}</b><br><span class="note" style="margin:0">${esc(x.details)}</span></td><td>${num(x.reward,0)} XCL</td><td><span class="tag ${x.status==='open'?'confirmed':'pending'}">${esc(x.status)}</span></td></tr>`).join('')}catch(e){}
 }
+
+$('vf').addEventListener('submit',async e=>{e.preventDefault();const a=$('va').value.trim(),m=$('vm');if(!a)return;m.className='msg';m.textContent='Checking…';
+ try{const r=await (await fetch('https://pay.projectxcl.com/api/verify/'+encodeURIComponent(a),{cache:'no-store'})).json();
+  if(!r.valid){m.className='msg err';m.textContent='That is not a valid XCL address.'}
+  else if(r.official){m.className='msg ok';m.textContent='Official: '+r.owner+'.'}
+  else{m.className='msg warn';m.textContent='Not an official XCL wallet. That is normal for a person\'s own address, but if someone claimed it belongs to the tip bot, faucet, pool or bridge, it is a scam.'}}
+ catch(err){m.className='msg err';m.textContent='Could not check right now. Try again.'}});
 load();setInterval(load,60000);
 </script></body></html>

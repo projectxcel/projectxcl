@@ -31,6 +31,28 @@ if not os.path.exists(KEYFILE):
     os.chmod(KEYFILE, 0o600)
 API_KEY = open(KEYFILE).read().strip()
 lock = threading.Lock()
+OFFICIAL_WALLETS = [('tipbot', 'XCL tip bot (@XCLTIPBOT) deposit address'), ('community', 'Community wallet'),
+                    ('pool', 'Mining pool wallet'), ('payments', 'Pay with XCL invoice address')]
+_bridge = {'at': 0, 'addrs': set()}
+
+
+def verify(address):
+    if not re.fullmatch(r'[A-Za-z0-9]{26,90}', address):
+        return {'address': address, 'valid': False, 'official': False}
+    if not rpc('validateaddress', [address]).get('isvalid'):
+        return {'address': address, 'valid': False, 'official': False}
+    for w, label in OFFICIAL_WALLETS:
+        if rpc('getaddressinfo', [address], wallet=w).get('ismine'):
+            return {'address': address, 'valid': True, 'official': True, 'owner': label}
+    if time.time() - _bridge['at'] > 300:
+        try:
+            _bridge['addrs'] = set(json.load(urllib.request.urlopen('https://bridgecall.projectxcl.com/reserves.json', timeout=10)).get('addresses', []))
+            _bridge['at'] = time.time()
+        except Exception:
+            pass
+    if address in _bridge['addrs']:
+        return {'address': address, 'valid': True, 'official': True, 'owner': 'XCL bridge to ChaosSnail'}
+    return {'address': address, 'valid': True, 'official': False}
 
 
 def db():
@@ -130,9 +152,11 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    def send(self, code, obj):
+    def send(self, code, obj, cors=False):
         b = json.dumps(obj).encode()
         self.send_response(code)
+        if cors:
+            self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Content-Type', 'application/json')
         self.send_header('Cache-Control', 'no-store')
         self.send_header('Content-Length', str(len(b)))
@@ -143,7 +167,19 @@ class H(BaseHTTPRequestHandler):
         h = self.headers.get('Authorization', '')
         return h.startswith('Bearer ') and hmac.compare_digest(h[7:].strip(), API_KEY)
 
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET')
+        self.end_headers()
+
     def do_GET(self):
+        v = re.fullmatch(r'/api/verify/([A-Za-z0-9]{1,100})', self.path)
+        if v:
+            try:
+                return self.send(200, verify(v.group(1)), cors=True)
+            except Exception:
+                return self.send(503, {'error': 'Could not check right now.'}, cors=True)
         m = re.fullmatch(r'/api/invoices/([A-Za-z0-9_-]{6,20})', self.path)
         if m:
             r = C.execute('SELECT * FROM invoices WHERE id=?', (m.group(1),)).fetchone()
