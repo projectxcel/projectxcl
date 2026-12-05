@@ -3,7 +3,7 @@
 funded address except those owned by the bridge, the pool and community wallets, and
 anyone the pool, faucet or community programs have paid. Publishes
 /founder.json (summary) and /founder-addresses.txt (full list) on the explorer."""
-import datetime, json, re, subprocess, urllib.request
+import datetime, json, subprocess, urllib.request
 
 PUB = '/root/explorer/public/'
 NOTE = ('Every address with a balance except the bridge reserve, the pool and community wallets, '
@@ -16,11 +16,8 @@ def get(url):
 exclude = set(get('https://bridgecall.projectxcl.com/reserves.json').get('addresses', []))
 exclude |= set(get('https://community.projectxcl.com/data/known-addresses.json').get('addresses', []))
 
-s = open('/root/explorer/settings.json').read()
-db = json.loads(re.sub(r'(?m)^\s*//.*$', '', s))['dbsettings']
 q = 'db.addresses.find({balance:{$gt:0}},{a_id:1,_id:0}).forEach(function(x){print(x.a_id)})'
-out = subprocess.run(['mongo', '--quiet', '-u', db['user'], '-p', db['password'], '--authenticationDatabase', db['database'],
-                      db['database'], '--eval', q], stdout=subprocess.PIPE, check=True).stdout.decode()
+out = subprocess.run(['mongo', '--quiet', 'explorerdb', '--eval', q], stdout=subprocess.PIPE, check=True).stdout.decode()
 funded = [a for a in out.split() if a.startswith(('xcl1', 'X'))]
 founder = [a for a in funded if a not in exclude]
 
