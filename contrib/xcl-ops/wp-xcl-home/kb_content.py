@@ -272,6 +272,8 @@ Anything else using the XCL name, including look-alike usernames, is not us. Dis
 <tr><td>Coinbase maturity</td><td>100 blocks</td></tr>
 <tr><td>Address prefix</td><td><code>xcl1</code> (bech32), <code>X</code> (legacy)</td></tr>
 <tr><td>P2P / RPC ports</td><td><code>9888</code> / <code>9332</code></td></tr>
+<tr><td>Genesis block hash</td><td><code style="word-break:break-all">94e01e42b72f879cb8db253ce2d74b749c338e73e428aff2bf6dd75db6ddf316</code></td></tr>
+<tr><td>Network magic</td><td><code>c7 c8 c5 ad</code></td></tr>
 <tr><td>DNS seed</td><td><code>seed.projectxcl.com</code></td></tr>
 <tr><td>Current version</td><td><a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">XCL Core 0.21.6</a></td></tr>
 <tr><td>Explorer</td><td><a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">explorer.projectxcl.com</a></td></tr>
@@ -297,6 +299,9 @@ Anything else using the XCL name, including look-alike usernames, is not us. Dis
 <p>The founder mined most of the early supply. Every large holder is listed openly on the <a href="https://community.projectxcl.com/" target="_blank" rel="noopener">transparency page</a>, and 100,000 XCL is set aside in a public community wallet for miners and contributors.</p>
 <h2>Why does the founder have thousands of addresses?</h2>
 <p>Before the pool existed, the founder mined solo with XCL Core's built-in miner. Core pays every block to a new address from its wallet, so each block left its own address holding about 50 XCL. They're all one wallet, and the transparency page adds them up as one holder.</p>
+<h2>I have coins from "XCL V1." Are they still valid?</h2>
+<p>No. V1 was a public test network. It was announced as a test, and its coins were never meant to carry value. When testing finished, that network was shut down, and the current XCL chain started fresh on April 8, 2025. It has its own genesis block and network settings, so V1 coins, blocks and wallets don't work on it, and current nodes reject V1 data automatically. You can check the current chain's identifiers on the <a href="kb:network-facts">Network facts</a> page, and the dated record is on the <a href="https://projectxcel.com/" target="_blank" rel="noopener">project history</a> site.</p>
+<p>If anyone offers "V1 XCL" or says they're reviving it, that isn't Project XCL. The only official channels are projectxcl.com, the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">XCL Telegram group</a>, @Projectxcldev on Telegram and <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a> on X.</p>
 <h2>My balance shows 0 after sending to my wallet.</h2>
 <p>Wait a minute for the next block, then refresh. Look up the transaction on the <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">explorer</a> to see its confirmations.</p>
 <h2>I mined on the pool but haven't been paid.</h2>
