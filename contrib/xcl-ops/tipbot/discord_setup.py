@@ -73,11 +73,19 @@ LAYOUT = [
     ]),
     ('SUPPORT', [
         ('support', TEXT, 'Ask for help here. Never share your seed words or private keys.', False),
+        ('open-a-ticket', TEXT, 'Need private help? Open a ticket with the button below. Only staff will see it.', True),
     ]),
     ('VOICE', [
         ('General', VOICE, None, False),
     ]),
 ]
+# Staff roles, highest first. Permissions the bot can't grant (Administrator, kick, ban,
+# timeout) are set by hand in Server Settings > Roles.
+MANAGE_MSGS = 1 << 13
+ROLES = [('Admin', 0xE74C3C, 0), ('Core Team', 0x9B59B6, MANAGE_MSGS), ('Moderator', 0x3498DB, MANAGE_MSGS),
+         ('Trial Mod', 0x1ABC9C, MANAGE_MSGS)]
+TICKET_TOOL = '557628352828014614'
+STAFF_CATEGORY = '\U0001F3AB TICKETS'
 RENAMES = {'crypto-mining': 'mining-help', 'Voice Channels': 'VOICE'}
 REMOVE_IF_EMPTY = ['Text Channels']
 
@@ -111,6 +119,19 @@ def main():
     by = lambda name, kind: next((c for c in chans if c['name'] == name and c['type'] == kind), None)
     ro = [{'id': GUILD, 'type': 0, 'deny': str(SEND), 'allow': '0'},
           {'id': me['id'], 'type': 1, 'allow': str(SEND | VIEW), 'deny': '0'}]
+    roles = api('GET', f'/guilds/{GUILD}/roles')
+    staff = []
+    for name, color, perms in ROLES:
+        r = next((x for x in roles if x['name'] == name), None)
+        if not r:
+            r = api('POST', f'/guilds/{GUILD}/roles', {'name': name, 'color': color, 'permissions': str(perms),
+                                                     'hoist': True, 'mentionable': False})
+            print('created role', name)
+        staff.append(r['id'])
+    hidden = [{'id': GUILD, 'type': 0, 'deny': str(VIEW), 'allow': '0'},
+              {'id': me['id'], 'type': 1, 'allow': str(VIEW | SEND), 'deny': '0'},
+              {'id': TICKET_TOOL, 'type': 1, 'allow': str(VIEW | SEND), 'deny': '0'}] + \
+             [{'id': rid, 'type': 0, 'allow': str(VIEW | SEND), 'deny': '0'} for rid in staff]
     ids = {}
     for pos, (cat, items) in enumerate(LAYOUT):
         cc = by(cat, CATEGORY) or api('POST', f'/guilds/{GUILD}/channels', {'name': cat, 'type': CATEGORY})
@@ -128,6 +149,9 @@ def main():
                 chans.append(ch)
             ids[name] = ch['id']
             print('ok', cat, '/', name)
+    tc = by(STAFF_CATEGORY, CATEGORY) or api('POST', f'/guilds/{GUILD}/channels', {'name': STAFF_CATEGORY, 'type': CATEGORY})
+    api('PATCH', f"/channels/{tc['id']}", {'position': len(LAYOUT), 'permission_overwrites': hidden})
+    print('ok hidden category', STAFF_CATEGORY, '(staff only)')
     for name in REMOVE_IF_EMPTY:
         cat = by(name, CATEGORY)
         if cat and not any(c.get('parent_id') == cat['id'] for c in api('GET', f'/guilds/{GUILD}/channels')):
