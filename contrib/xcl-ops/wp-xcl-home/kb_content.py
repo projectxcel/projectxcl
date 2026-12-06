@@ -237,9 +237,9 @@ goto loop</pre>
 <ul>
 <li><b>Never share your recovery phrase or private keys.</b> No real XCL service will ever ask for them.</li>
 <li><b>No one from XCL will message you first,</b> not even @Projectxcldev. If you need help, ask in the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram group</a>. There's no giveaway that needs a deposit.</li>
-<li><b>Use official links only:</b>
+<li><b>Use official links only.</b> Note the spellings: <b>projectxcl</b>.com is the main site, and <b>projectxcel</b>.com is the project's original site.
 <table>
-<tr><td>Websites</td><td>projectxcl.com and its subdomains (pool, faucet, community, pay, explorer)</td></tr>
+<tr><td>Websites</td><td>projectxcl.com and its subdomains (pool, faucet, community, pay, explorer), plus projectxcel.com, projectxcl.ai and chaossnail.com</td></tr>
 <tr><td>Telegram group</td><td><a href="https://t.me/projectxcl" target="_blank" rel="noopener">t.me/projectxcl</a></td></tr>
 <tr><td>Team on Telegram</td><td><a href="https://t.me/Projectxcldev" target="_blank" rel="noopener">@Projectxcldev</a></td></tr>
 <tr><td>Tip bot</td><td><a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">@XCLTIPBOT</a></td></tr>

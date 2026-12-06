@@ -587,7 +587,7 @@ body.xclh p{margin:0}
         <div class="xh-safe-card">
           <h3>The only official accounts</h3>
           <table class="xh-safe-tbl">
-            <tr><td>Websites</td><td>projectxcl.com and its subdomains (pool, faucet, community, pay, explorer)</td></tr>
+            <tr><td>Websites</td><td>projectxcl.com and its subdomains (pool, faucet, community, pay, explorer), plus projectxcel.com, projectxcl.ai and chaossnail.com</td></tr>
             <tr><td>Telegram group</td><td><a href="https://t.me/projectxcl" target="_blank" rel="noopener"><b>t.me/projectxcl</b></a></td></tr>
             <tr><td>Team on Telegram</td><td><a href="https://t.me/Projectxcldev" target="_blank" rel="noopener"><b>@Projectxcldev</b></a></td></tr>
             <tr><td>X (Twitter)</td><td><a href="https://x.com/ProjectXCL" target="_blank" rel="noopener"><b>@ProjectXCL</b></a></td></tr>
