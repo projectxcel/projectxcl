@@ -3,6 +3,8 @@
 # Usage: bash upgrade-core.sh 0.21.7
 # Finds the running projectxcld (systemd service or plain process), stops it cleanly,
 # installs the new binaries over the old ones and starts it the same way again.
+# Run it detached so a dropped console cannot stop it halfway:
+#   setsid nohup bash upgrade-core.sh 0.21.7 > /root/upgrade-core.log 2>&1 &
 set -euo pipefail
 V="${1:?version, e.g. 0.21.7}"
 URL="https://github.com/projectxcel/projectxcl/releases/download/v$V/projectxcl-$V-linux-x86_64.tar.gz"
@@ -23,6 +25,7 @@ DEST=$(dirname "$OLD")
 UNIT=$(systemctl list-units --type=service --all --no-legend 2>/dev/null | awk '{print $1}' | grep -E '^projectxcl' | head -1 || true)
 CMD=""
 [ -n "$PID" ] && CMD=$(tr '\0' ' ' < /proc/$PID/cmdline)
+[ -z "$CMD" ] && CMD="$DEST/projectxcld"
 USER_OF=$( [ -n "$PID" ] && ps -o user= -p "$PID" || echo root)
 echo "== current: $OLD (pid ${PID:-none}, unit ${UNIT:-none}, user $USER_OF)"
 "$OLD" -version | head -1 || true
