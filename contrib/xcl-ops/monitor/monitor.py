@@ -98,9 +98,16 @@ CHECKS = [
     ('faucet.projectxcl.com', lambda s: http('https://faucet.projectxcl.com/')),
     ('community.projectxcl.com', lambda s: http('https://community.projectxcl.com/')),
     ('XCL explorer', lambda s: http('https://explorer.projectxcl.com/api/getblockcount')),
-    ('Bridge / wallet API', lambda s: http('https://bridgecall.projectxcl.com/v1/health', contains='true')),
+    ('Bridge / wallet API', lambda s: http('https://bridgecall.projectxcl.com/v1/health', contains='"ok":true')),
+    ('Bridge not paused', bridge_not_paused),
     ('ChaosSnail RPC', lambda s: rpc_chaos()),
 ]
+
+
+def bridge_not_paused(state):
+    h = json.loads(http('https://bridgecall.projectxcl.com/v1/health'))
+    if h.get('bridgePaused'):
+        raise Exception('the bridge paused itself (possible chain reorg). On xclnode: cd /opt/chaos-snail-backend && node approve.js')
 
 
 def rpc_chaos():
