@@ -91,9 +91,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}
     <p class="note">Your browser does a few seconds of work before claiming. That keeps bots out without a captcha. One claim per address and per network every <span id="cool">24</span> hours.</p>
   </div>
   <div class="stats" style="max-width:860px">
-    <div class="stat"><div class="k">Paid today</div><div class="v" id="today">–</div><div class="s" id="cap">–</div></div>
+    <div class="stat"><div class="k">Faucet balance</div><div class="v" id="bal">–</div><div class="s">in the <a href="https://community.projectxcl.com">community wallet</a></div></div>
+    <div class="stat"><div class="k">Left today</div><div class="v" id="left">–</div><div class="s" id="cap">–</div></div>
+    <div class="stat"><div class="k">Per claim</div><div class="v" id="per">–</div><div class="s" id="percool">–</div></div>
     <div class="stat"><div class="k">Total given out</div><div class="v" id="total">–</div><div class="s" id="claims">–</div></div>
-    <div class="stat"><div class="k">Funded by</div><div class="v" style="font-size:17px"><a href="https://community.projectxcl.com">Community wallet</a></div><div class="s" id="bal">–</div></div>
   </div>
 </div></section>
 <section><div class="wrap"><h2>Recent claims</h2><div class="card scroll"><table class="tbl" id="recent"></table></div></div></section>
@@ -110,9 +111,10 @@ function ago(t){if(!t)return '–';const s=(Date.now()-new Date(typeof t==='numb
 function short(x,n=10){x=String(x||'');return x.length>2*n?x.slice(0,n)+'…'+x.slice(-6):x}
 async function info(){try{const i=await (await fetch('/api/info',{cache:'no-store'})).json();
  $('amt').textContent=num(i.amount);$('go').textContent='Claim '+num(i.amount)+' XCL';$('cool').textContent=i.cooldownHours;
- $('today').textContent=num(i.paidToday)+' XCL';$('cap').textContent='of '+num(i.dailyCap)+' XCL daily budget';
+ $('left').textContent=num(Math.max(0,i.dailyCap-i.paidToday))+' XCL';$('cap').textContent=num(i.paidToday)+' of '+num(i.dailyCap)+' XCL given out today';
+ $('per').textContent=num(i.amount)+' XCL';$('percool').textContent='once every '+i.cooldownHours+' hours';
  $('total').textContent=num(i.totalPaid)+' XCL';$('claims').textContent=num(i.claims,0)+' claims';
- $('bal').textContent=i.walletBalance!=null?num(i.walletBalance,0)+' XCL available':'balance unavailable';
+ $('bal').textContent=i.walletBalance!=null?num(i.walletBalance,0)+' XCL':'–';
  const live=i.walletBalance>i.amount&&i.paidToday+i.amount<=i.dailyCap;$('live-dot').className='dot '+(live?'on':'off');$('live-text').textContent=live?'Faucet open':'Faucet paused for today';
  $('recent').innerHTML=i.recent.length?'<tr><th>Address</th><th>Amount</th><th>Transaction</th><th>When</th></tr>'+i.recent.map(r=>`<tr><td class="mono">${esc(r.address)}</td><td>${num(r.amount)} XCL</td><td class="mono"><a href="${EXP}/tx/${esc(r.txid)}" target="_blank" rel="noopener">${esc(short(r.txid,8))}</a></td><td>${ago(r.at)}</td></tr>`).join(''):'<tr><td class="empty">No claims yet.</td></tr>';
 }catch(e){$('live-dot').className='dot off';$('live-text').textContent='Faucet unreachable'}}
