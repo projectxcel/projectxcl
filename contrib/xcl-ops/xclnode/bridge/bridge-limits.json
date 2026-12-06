@@ -1,0 +1,8 @@
+{
+  "tiers": [
+    { "upTo": 250, "confirmations": 6 },
+    { "upTo": 2000, "confirmations": 30 }
+  ],
+  "dailyAutoMintXcl": 5000,
+  "reorgWatchBlocks": 300
+}
