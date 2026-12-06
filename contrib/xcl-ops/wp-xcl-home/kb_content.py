@@ -14,7 +14,7 @@ START = ("Start here", "New to XCL? Follow these five steps from zero to your fi
 </ol>
 
 <div class="xg-note"><b>Before you go further:</b> read <a href="kb:staying-safe">Staying safe</a>. No one from XCL will ever message you first or ask for your recovery phrase.</div>
-<p>Questions along the way? Ask in the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">XCL Telegram group</a>, and follow <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a> on X for news.</p>
+<p>Questions along the way? Ask in the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">XCL Telegram group</a> or the <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord server</a>, and follow <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a> on X for news.</p>
 """)
 
 LEARN = ("Knowledge base", "Guides for every part of XCL: wallets, mining, tipping, payments, the bridge and staying safe.", """
@@ -248,11 +248,12 @@ goto loop</pre>
 <h2>The rules</h2>
 <ul>
 <li><b>Never share your recovery phrase or private keys.</b> No real XCL service will ever ask for them.</li>
-<li><b>No one from XCL will message you first,</b> not even @Projectxcldev. If you need help, ask in the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram group</a>. There's no giveaway that needs a deposit.</li>
+<li><b>No one from XCL will message you first,</b> not even @Projectxcldev. If you need help, ask in the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram group</a> or open a ticket in the <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord server</a>. There's no giveaway that needs a deposit.</li>
 <li><b>Use official links only.</b> Note the spellings: <b>projectxcl</b>.com is the main site, and <b>projectxcel</b>.com is the project's original site.
 <table>
 <tr><td>Websites</td><td>projectxcl.com and its subdomains (pool, faucet, community, pay, explorer), plus projectxcel.com, projectxcl.ai and chaossnail.com</td></tr>
 <tr><td>Telegram group</td><td><a href="https://t.me/projectxcl" target="_blank" rel="noopener">t.me/projectxcl</a></td></tr>
+<tr><td>Discord server</td><td><a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">discord.gg/yc9zTTuB73</a></td></tr>
 <tr><td>Team on Telegram</td><td><a href="https://t.me/Projectxcldev" target="_blank" rel="noopener">@Projectxcldev</a></td></tr>
 <tr><td>Tip bot</td><td><a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">@XCLTIPBOT</a></td></tr>
 <tr><td>X (Twitter)</td><td><a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a></td></tr>
@@ -305,7 +306,7 @@ Anything else using the XCL name, including look-alike usernames, is not us. Dis
 <p>Before the pool existed, the founder mined solo with XCL Core's built-in miner. Core pays every block to a new address from its wallet, so each block left its own address holding about 50 XCL. They're all one wallet, and the transparency page adds them up as one holder.</p>
 <h2>I have coins from "XCL V1." Are they still valid?</h2>
 <p>No. V1 was a public test network. It was announced as a test, and its coins were never meant to carry value. When testing finished, that network was shut down, and the current XCL chain started fresh on April 8, 2025. It has its own genesis block and network settings, so V1 coins, blocks and wallets don't work on it, and current nodes reject V1 data automatically. You can check the current chain's identifiers on the <a href="kb:network-facts">Network facts</a> page, and the dated record is on the <a href="https://projectxcel.com/" target="_blank" rel="noopener">project history</a> site.</p>
-<p>If anyone offers "V1 XCL" or says they're reviving it, that isn't Project XCL. The only official channels are projectxcl.com, the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">XCL Telegram group</a>, @Projectxcldev on Telegram and <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a> on X.</p>
+<p>If anyone offers "V1 XCL" or says they're reviving it, that isn't Project XCL. The only official channels are projectxcl.com, the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">XCL Telegram group</a>, the <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord server</a>, @Projectxcldev on Telegram and <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a> on X.</p>
 <h2>My balance shows 0 after sending to my wallet.</h2>
 <p>Wait a minute for the next block, then refresh. Look up the transaction on the <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">explorer</a> to see its confirmations.</p>
 <h2>I mined on the pool but haven't been paid.</h2>
@@ -313,7 +314,7 @@ Anything else using the XCL name, including look-alike usernames, is not us. Dis
 <h2>Is the code open source?</h2>
 <p>Yes. XCL Core, the services behind the pool, faucet, tip bot and payments, and the Android wallet are all on <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a>.</p>
 <h2>Where can I ask questions?</h2>
-<p>Join the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">XCL Telegram group</a> and follow <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a> on X for news.</p>
+<p>Join the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">XCL Telegram group</a> or the <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord server</a>, and follow <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a> on X for news.</p>
 <h2>Something's broken or I have an idea.</h2>
 <p>Open an issue on <a href="https://github.com/projectxcel/projectxcl/issues" target="_blank" rel="noopener">GitHub</a>. Useful bug reports can earn a bounty.</p>
 """),

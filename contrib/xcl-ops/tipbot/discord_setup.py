@@ -30,6 +30,7 @@ XCL is a proof-of-work coin anyone can mine with an ordinary computer. No purcha
 
 **Stay safe**
 - No one from XCL will DM you first. The only exception is the XCL Tip Bot telling you that someone tipped you, and those notices never have links or ask you to do anything.
+- Need private help? Open a ticket in #open-a-ticket. Only staff can see it.
 - No one will ever need your seed words, private keys or passwords. Anyone asking is a scammer.
 - The real bot is **XCL Tip Bot** in this server and **@XCLTIPBOT** on Telegram."""
 
@@ -43,6 +44,7 @@ Pay with XCL: https://pay.projectxcl.com
 Explorer: https://explorer.projectxcl.com
 GitHub: https://github.com/projectxcel
 Telegram group: https://t.me/projectxcl
+Discord invite: https://discord.gg/yc9zTTuB73
 Telegram dev: @Projectxcldev
 X: https://x.com/ProjectXCL
 Project history: https://projectxcel.com
