@@ -43,11 +43,15 @@ for b in projectxcld projectxcl-cli projectxcl-tx projectxcl-wallet; do
   [ -f "$NEWBIN/$b" ] && [ -e "$DEST/$b" -o "$b" = projectxcld -o "$b" = projectxcl-cli ] && install -m 755 "$NEWBIN/$b" "$DEST/$b"
 done
 
-if [ -n "$UNIT" ]; then
-  systemctl start "$UNIT"
-else
-  sudo -u "$USER_OF" bash -c "$CMD -daemon" >/dev/null
-fi
+sleep 5  # let the old process release its data-directory lock
+for try in 1 2 3; do
+  if [ -n "$UNIT" ]; then
+    systemctl start "$UNIT" && break
+  else
+    (cd ~"$USER_OF" && sudo -u "$USER_OF" setsid bash -c "$CMD -daemon") >/dev/null 2>&1 && break
+  fi
+  echo "start attempt $try failed, retrying"; sleep 10
+done
 sleep 15
 CLI="$DEST/projectxcl-cli"
 OPTS=$(echo "$CMD" | grep -oE -- '-(datadir|conf)=[^ ]+' | tr '\n' ' ' || true)
