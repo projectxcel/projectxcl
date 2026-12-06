@@ -16,7 +16,7 @@ QR=$(brew --prefix qrencode)
 # Modern Apple clang + boost 1.70 headers in C++17: keep std::unary_function available.
 export CXXFLAGS_EXTRA="-D_LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION -DBOOST_NO_CXX98_FUNCTION_BASE"
 
-make -C depends -j"$NPROC" HOST=$HOST NO_QT=1 NO_ZMQ=1 NO_UPNP=1 NO_NATPMP=1
+make -C depends -j"$NPROC" HOST=$HOST NO_QT=1 NO_ZMQ=1 NO_UPNP=1 NO_NATPMP=1 darwin_native_packages=
 DP="$PWD/depends/$HOST"
 
 # depends' config.site pins pkg-config to the depends prefix; add Homebrew Qt and qrencode.
