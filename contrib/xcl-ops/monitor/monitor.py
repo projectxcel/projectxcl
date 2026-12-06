@@ -99,10 +99,22 @@ CHECKS = [
     ('faucet.projectxcl.com', lambda s: http('https://faucet.projectxcl.com/')),
     ('community.projectxcl.com', lambda s: http('https://community.projectxcl.com/')),
     ('XCL explorer', lambda s: http('https://explorer.projectxcl.com/api/getblockcount')),
+    ('Explorer index up to date', lambda s: explorer_index_fresh()),
     ('Bridge / wallet API', lambda s: http('https://bridgecall.projectxcl.com/v1/health', contains='"ok":true')),
     ('Bridge not paused', lambda s: bridge_not_paused(s)),
     ('ChaosSnail RPC', lambda s: rpc_chaos()),
 ]
+
+
+def explorer_index_fresh():
+    # The explorer's transaction list comes from its own index, which can get stuck
+    # (for example after its node restarts) while the block height still looks right.
+    data = json.loads(http('https://explorer.projectxcl.com/ext/getlasttxsajax/0?draw=1&start=0&length=1'))
+    indexed = int(data['data'][0][0])
+    height = int(cli('getblockcount'))
+    if height - indexed > 10:
+        raise Exception(f'explorer index is at block {indexed}, chain is at {height}. On the explorer server: '
+                        'cd /root/explorer && cat tmp/index.pid, check that process, then run /root/explorer-sync.sh')
 
 
 def bridge_not_paused(state):
