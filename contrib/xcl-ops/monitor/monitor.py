@@ -99,7 +99,7 @@ CHECKS = [
     ('community.projectxcl.com', lambda s: http('https://community.projectxcl.com/')),
     ('XCL explorer', lambda s: http('https://explorer.projectxcl.com/api/getblockcount')),
     ('Bridge / wallet API', lambda s: http('https://bridgecall.projectxcl.com/v1/health', contains='"ok":true')),
-    ('Bridge not paused', bridge_not_paused),
+    ('Bridge not paused', lambda s: bridge_not_paused(s)),
     ('ChaosSnail RPC', lambda s: rpc_chaos()),
 ]
 
