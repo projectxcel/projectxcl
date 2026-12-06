@@ -1,0 +1,57 @@
+name: macOS builds
+
+# Builds XCL Core for Apple Silicon and Intel Macs. Pushing a tag like v0.21.7
+# attaches the .dmg and .tar.gz to that release. Run it by hand with a tag name
+# to add Mac builds to a release that already exists.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Existing release tag to attach the Mac builds to (leave empty to only build)'
+        required: false
+        default: ''
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    name: macos-${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-14
+          - arch: x86_64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache depends
+        uses: actions/cache@v4
+        with:
+          path: |
+            depends/built
+            depends/sources
+          key: depends-macos-${{ matrix.arch }}-${{ hashFiles('depends/packages/*.mk', 'depends/Makefile', 'contrib/ci/build-macos.sh') }}
+      - name: Build
+        run: bash contrib/ci/build-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: projectxcl-macos-${{ matrix.arch }}
+          path: |
+            dist/*.dmg
+            dist/*.tar.gz
+          if-no-files-found: error
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          files: |
+            dist/*.dmg
+            dist/*.tar.gz
