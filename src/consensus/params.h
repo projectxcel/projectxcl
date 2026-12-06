@@ -93,6 +93,11 @@ struct Params {
     int nLwmaHeight{std::numeric_limits<int>::max()};
     /** XCL v2: LWMA averaging window (number of blocks) */
     int64_t nLwmaAveragingWindow{90};
+    /** XCL v2.1 stall protection (LWMA era only): if a block's timestamp is more than
+     *  nPowEmergencyGap seconds after its parent, its target doubles once, and once more
+     *  for every further nPowEmergencyStep seconds, capped at powLimit. 0 disables it. */
+    int64_t nPowEmergencyGap{0};
+    int64_t nPowEmergencyStep{0};
     /** The best chain should have at least this much work */
     uint256 nMinimumChainWork;
     /** By default assume that the signatures in ancestors of this block are valid */

@@ -83,6 +83,10 @@ public:
         // XCL v2: per-block difficulty (LWMA-1, 90-block window) from this height.
         consensus.nLwmaHeight = 15000;
         consensus.nLwmaAveragingWindow = 90;
+        // XCL v2.1: stall protection. After 30 minutes without a block, difficulty halves,
+        // then halves again every 5 minutes, so the chain keeps moving if a large miner leaves.
+        consensus.nPowEmergencyGap = 30 * 60;
+        consensus.nPowEmergencyStep = 5 * 60;
         consensus.nRuleChangeActivationThreshold = 4320; // 75% of 8064
         consensus.nMinerConfirmationWindow = 5760; // nPowTargetTimespan / nPowTargetSpacing * 4
         consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;
@@ -192,6 +196,8 @@ public:
         consensus.powLimit = uint256S("00000fffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
         consensus.nPowTargetTimespan = 1 * 24 * 60 * 60; // 3.5 days
         consensus.nPowTargetSpacing = 1 * 60;
+        consensus.nPowEmergencyGap = 30 * 60;
+        consensus.nPowEmergencyStep = 5 * 60;
         consensus.fPowAllowMinDifficultyBlocks = true;
         consensus.fPowNoRetargeting = false;
         consensus.nRuleChangeActivationThreshold = 1512; // 75% for testchains
@@ -287,6 +293,8 @@ public:
         consensus.powLimit = uint256S("7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
         consensus.nPowTargetTimespan = 1 * 24 * 60 * 60; // 3.5 days
         consensus.nPowTargetSpacing = 1 * 60;
+        consensus.nPowEmergencyGap = 30 * 60;
+        consensus.nPowEmergencyStep = 5 * 60;
         consensus.fPowAllowMinDifficultyBlocks = true;
         consensus.fPowNoRetargeting = true;
         consensus.nRuleChangeActivationThreshold = 108; // 75% for testchains

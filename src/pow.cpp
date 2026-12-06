@@ -21,7 +21,8 @@ unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHead
     if (pindexLast->nHeight + 1 >= params.nLwmaHeight) {
         if (params.fPowNoRetargeting)
             return pindexLast->nBits;
-        return LwmaCalculateNextWorkRequired(pindexLast, params);
+        const unsigned int nBits = LwmaCalculateNextWorkRequired(pindexLast, params);
+        return pblock ? ApplyStallProtection(nBits, pindexLast, pblock->GetBlockTime(), params) : nBits;
     }
 
     // Only change once per difficulty adjustment interval
@@ -138,6 +139,33 @@ unsigned int LwmaCalculateNextWorkRequired(const CBlockIndex* pindexLast, const 
         nextTarget = powLimit;
 
     return nextTarget.GetCompact();
+}
+
+// XCL v2.1 stall protection. LWMA only lowers difficulty when blocks arrive, so if
+// most of the hashrate leaves at once the remaining miners could need weeks for the
+// next block. If a block comes more than nPowEmergencyGap after its parent, its target
+// doubles, and doubles again for every further nPowEmergencyStep, up to powLimit.
+// The easier blocks then enter the LWMA window, so difficulty settles at the new
+// hashrate within a few blocks. Faking a long gap needs a timestamp far in the future,
+// which MAX_FUTURE_BLOCK_TIME (10 minutes) and the 5-minute peer clock limit prevent.
+unsigned int ApplyStallProtection(unsigned int nBits, const CBlockIndex* pindexLast, int64_t nBlockTime, const Consensus::Params& params)
+{
+    if (params.nPowEmergencyGap <= 0 || params.nPowEmergencyStep <= 0)
+        return nBits;
+    const int64_t gap = nBlockTime - pindexLast->GetBlockTime();
+    if (gap <= params.nPowEmergencyGap)
+        return nBits;
+
+    const arith_uint256 powLimit = UintToArith256(params.powLimit);
+    const int64_t steps = 1 + (gap - params.nPowEmergencyGap) / params.nPowEmergencyStep;
+    arith_uint256 target;
+    target.SetCompact(nBits);
+    if (steps >= 256 || target.bits() + steps > powLimit.bits())
+        return powLimit.GetCompact();
+    target <<= (unsigned int)steps;
+    if (target > powLimit)
+        target = powLimit;
+    return target.GetCompact();
 }
 
 bool CheckProofOfWork(uint256 hash, unsigned int nBits, const Consensus::Params& params)

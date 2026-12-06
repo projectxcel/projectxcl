@@ -17,6 +17,8 @@ class uint256;
 unsigned int GetNextWorkRequired(const CBlockIndex* pindexLast, const CBlockHeader *pblock, const Consensus::Params&);
 unsigned int CalculateNextWorkRequired(const CBlockIndex* pindexLast, int64_t nFirstBlockTime, const Consensus::Params&);
 /** XCL v2: per-block difficulty (zawy12 LWMA-1), used from Consensus::Params::nLwmaHeight */
+/** XCL v2.1: easier target after a long gap between blocks (see pow.cpp). */
+unsigned int ApplyStallProtection(unsigned int nBits, const CBlockIndex* pindexLast, int64_t nBlockTime, const Consensus::Params& params);
 unsigned int LwmaCalculateNextWorkRequired(const CBlockIndex* pindexLast, const Consensus::Params&);
 
 /** Check whether a block hash satisfies the proof-of-work requirement specified by nBits */

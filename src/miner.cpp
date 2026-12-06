@@ -33,8 +33,9 @@ int64_t UpdateTime(CBlockHeader* pblock, const Consensus::Params& consensusParam
     if (nOldTime < nNewTime)
         pblock->nTime = nNewTime;
 
-    // Updating time can change work required on testnet:
-    if (consensusParams.fPowAllowMinDifficultyBlocks)
+    // Updating time can change work required on testnet, and after a long gap
+    // between blocks once XCL stall protection is active:
+    if (consensusParams.fPowAllowMinDifficultyBlocks || (pindexPrev->nHeight + 1 >= consensusParams.nLwmaHeight && consensusParams.nPowEmergencyGap > 0))
         pblock->nBits = GetNextWorkRequired(pindexPrev, pblock, consensusParams);
 
     return nNewTime - nOldTime;
