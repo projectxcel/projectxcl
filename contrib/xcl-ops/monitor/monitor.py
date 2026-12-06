@@ -90,6 +90,7 @@ CHECKS = [
     ('Pool payouts', pool_payouts),
     ('Faucet service', lambda s: (service('xcl-faucet'), http('http://127.0.0.1:4100/api/info'))),
     ('Tip bot (Telegram)', lambda s: service('xcl-tipbot-telegram')),
+    ('Tip bot (Discord)', lambda s: service('xcl-tipbot-discord')),
     ('Tip bot deposits scanner', lambda s: service('xcl-tipbot-scanner')),
     ('Pay with XCL', lambda s: (service('xcl-pay'), http('https://pay.projectxcl.com/api/verify/x'))),
     ('Transparency data', stats_fresh),
