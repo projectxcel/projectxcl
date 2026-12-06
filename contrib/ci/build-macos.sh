@@ -56,3 +56,7 @@ hdiutil create -volname "XCL Core $VERSION" -srcfolder dmgroot -ov -format UDZO 
 ls -la dist
 otool -L "$APP/Contents/MacOS/Projectxcl-Qt" | head -20
 vtool -show-build "$APP/Contents/MacOS/Projectxcl-Qt" 2>/dev/null | grep -i minos || true
+echo "== minimum macOS of bundled frameworks"
+for f in "$APP"/Contents/Frameworks/*.framework/Versions/5/* "$APP"/Contents/Frameworks/*.dylib; do
+  [ -f "$f" ] && echo "$(basename "$f"): $(vtool -show-build "$f" 2>/dev/null | awk '/minos/{print $2; exit}')"
+done | sort -u -t: -k2 | head -20

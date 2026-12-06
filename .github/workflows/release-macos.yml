@@ -41,6 +41,7 @@ jobs:
       - name: Build
         run: bash contrib/ci/build-macos.sh
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: projectxcl-macos-${{ matrix.arch }}
           path: |
