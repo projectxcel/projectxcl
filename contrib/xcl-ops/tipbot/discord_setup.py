@@ -141,8 +141,11 @@ def main():
             print('updated post in', name)
         else:
             m = api('POST', f"/channels/{ids[name]}/messages", {'content': text, 'flags': 4})
-            api('PUT', f"/channels/{ids[name]}/pins/{m['id']}")
-            print('posted and pinned in', name)
+            try:
+                api('PUT', f"/channels/{ids[name]}/pins/{m['id']}")
+                print('posted and pinned in', name)
+            except SystemExit:
+                print('posted in', name, '(not pinned: the bot lacks Pin Messages, which is fine in a read-only channel)')
 
 
 main()
