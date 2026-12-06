@@ -88,7 +88,7 @@ CHECKS = [
     ('Pool stratum (port 3333)', lambda s: tcp('127.0.0.1', 3333)),
     ('Pool API', lambda s: http('http://127.0.0.1:4000/api/pools', contains='"xcl"')),
     ('Pool payouts', pool_payouts),
-    ('Faucet service', lambda s: (service('xcl-faucet'), http('http://127.0.0.1:4100/api/status'))),
+    ('Faucet service', lambda s: (service('xcl-faucet'), http('http://127.0.0.1:4100/api/info'))),
     ('Tip bot (Telegram)', lambda s: service('xcl-tipbot-telegram')),
     ('Tip bot deposits scanner', lambda s: service('xcl-tipbot-scanner')),
     ('Pay with XCL', lambda s: (service('xcl-pay'), http('https://pay.projectxcl.com/api/verify/x'))),
