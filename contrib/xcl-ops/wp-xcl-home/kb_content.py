@@ -78,7 +78,7 @@ PAGES = {
 <tr><td>Your own wallet</td><td>Shows at once as pending, safe after a few confirmations</td></tr>
 <tr><td>Tip bot deposits</td><td>3 confirmations (about 3 minutes)</td></tr>
 <tr><td>Pay with XCL invoices</td><td>3 confirmations</td></tr>
-<tr><td>Bridge to wXCL</td><td>6 confirmations (about 6 minutes)</td></tr>
+<tr><td>Bridge to wXCL</td><td>6 confirmations up to 250 XCL, 30 up to 2,000 XCL, a manual check above that</td></tr>
 <tr><td>Mining rewards</td><td>100 confirmations (about 100 minutes)</td></tr>
 </table>
 <p>You can look up any address or transaction on the <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">XCL explorer</a>.</p>
@@ -201,8 +201,16 @@ goto loop</pre>
 <li>Open the <a href="https://projectxcl.com/#bridge">bridge</a> and connect MetaMask.</li>
 <li>Copy the XCL deposit address it shows you. It's tied to your MetaMask address.</li>
 <li>Send XCL to it from your own wallet. Don't send directly from an exchange.</li>
-<li>After 6 confirmations, wXCL is minted to your MetaMask address.</li>
+<li>wXCL is minted to your MetaMask address once the deposit has enough confirmations (see below).</li>
 </ol>
+<h2>How long deposits take</h2>
+<table>
+<tr><th>Deposit</th><th>wXCL minted after</th></tr>
+<tr><td>Up to 250 XCL</td><td>6 confirmations (about 6 minutes)</td></tr>
+<tr><td>250 to 2,000 XCL</td><td>30 confirmations (about 30 minutes)</td></tr>
+<tr><td>Over 2,000 XCL</td><td>A manual check by the team, usually within a day</td></tr>
+</table>
+<p>The XCL network is still small, so bigger deposits wait longer to keep the bridge safe. If a lot has been bridged in the last 24 hours, a deposit may also wait for a manual check. These limits will relax as more miners join.</p>
 <h2>wXCL → XCL</h2>
 <ol>
 <li>On the bridge, choose <i>Burn</i>, enter your XCL address and the amount.</li>
