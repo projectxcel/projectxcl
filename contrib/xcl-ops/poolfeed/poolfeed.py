@@ -35,9 +35,14 @@ def main():
     now = dt.datetime.now(dt.timezone.utc)
     p = get(API)['pool']
     ps, ns, pp = p.get('poolStats', {}), p.get('networkStats', {}), p.get('paymentProcessing', {})
-    blocks = get(API + '/blocks?page=0&pageSize=500')
     cutoff = now - dt.timedelta(hours=24)
-    recent = [b for b in blocks if dt.datetime.fromisoformat(b['created'].replace('Z', '+00:00')) >= cutoff]
+    recent = []
+    for page in range(20):
+        blocks = get(API + '/blocks?page=%d&pageSize=500' % page)
+        fresh = [b for b in blocks if dt.datetime.fromisoformat(b['created'].replace('Z', '+00:00')) >= cutoff]
+        recent += fresh
+        if len(fresh) < len(blocks) or len(blocks) < 500:
+            break
     last = p.get('lastPoolBlockTime')
 
     stats = {

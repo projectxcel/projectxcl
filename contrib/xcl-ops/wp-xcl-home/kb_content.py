@@ -295,6 +295,8 @@ Anything else using the XCL name, including look-alike usernames, is not us. Dis
 <p>No. A normal computer can mine XCL, and the faucet gives free XCL every day.</p>
 <h2>Who holds the most XCL?</h2>
 <p>The founder mined most of the early supply. Every large holder is listed openly on the <a href="https://community.projectxcl.com/" target="_blank" rel="noopener">transparency page</a>, and 100,000 XCL is set aside in a public community wallet for miners and contributors.</p>
+<h2>Why does the founder have thousands of addresses?</h2>
+<p>Before the pool existed, the founder mined solo with XCL Core's built-in miner. Core pays every block to a new address from its wallet, so each block left its own address holding about 50 XCL. They're all one wallet, and the transparency page adds them up as one holder.</p>
 <h2>My balance shows 0 after sending to my wallet.</h2>
 <p>Wait a minute for the next block, then refresh. Look up the transaction on the <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">explorer</a> to see its confirmations.</p>
 <h2>I mined on the pool but haven't been paid.</h2>
