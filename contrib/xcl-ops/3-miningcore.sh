@@ -27,7 +27,7 @@ jq -n --arg addr "$POOLADDR" --arg rpc "$RPCPASS" --arg db "$DBPASS" '{
       "3333": {listenAddress: "0.0.0.0", name: "CPU / GPU / small miners", difficulty: 0.01, varDiff: {minDiff: 0.001, targetTime: 15, retargetTime: 90, variancePercent: 30, maxDelta: 500}},
       "3334": {listenAddress: "0.0.0.0", name: "Scrypt ASICs", difficulty: 64, varDiff: {minDiff: 8, targetTime: 15, retargetTime: 90, variancePercent: 30}}
     },
-    daemons: [{host: "127.0.0.1", port: 9332, user: "pool", password: $rpc}],
+    daemons: [{host: "127.0.0.1", port: 9332, user: "pool", password: $rpc, httpPath: "/wallet/pool"}],
     paymentProcessing: {enabled: true, minimumPayment: 1, payoutScheme: "PPLNS", payoutSchemeConfig: {factor: 2.0}}
   }]
 }' > /root/pool/config.json
