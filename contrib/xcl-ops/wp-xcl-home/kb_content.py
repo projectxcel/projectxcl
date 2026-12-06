@@ -14,6 +14,7 @@ START = ("Start here", "New to XCL? Follow these five steps from zero to your fi
 </ol>
 
 <div class="xg-note"><b>Before you go further:</b> read <a href="kb:staying-safe">Staying safe</a>. No one from XCL will ever message you first or ask for your recovery phrase.</div>
+<p>Questions along the way? Ask in the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">XCL Telegram group</a>, and follow <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a> on X for news.</p>
 """)
 
 LEARN = ("Knowledge base", "Guides for every part of XCL: wallets, mining, tipping, payments, the bridge and staying safe.", """
@@ -147,10 +148,10 @@ goto loop</pre>
 <h2>How it works</h2>
 <ol>
 <li>Pick an open bounty and do the work.</li>
-<li>Share proof (a link, a node address, a report) with the Project XCL team, along with the XCL address to pay.</li>
+<li>Post your proof (a link, a node address, a report) in the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram group</a> or send it to <a href="https://t.me/Projectxcldev" target="_blank" rel="noopener">@Projectxcldev</a>, along with the XCL address to pay.</li>
 <li>Once it's checked, the reward is sent and added to the <a href="https://community.projectxcl.com/#ledger" target="_blank" rel="noopener">public ledger</a>.</li>
 </ol>
-<div class="xg-note">Security bugs: please report them privately first. The largest bounty is for responsible disclosure.</div>
+<div class="xg-note">Security bugs: please report them privately to <a href="https://t.me/Projectxcldev" target="_blank" rel="noopener">@Projectxcldev</a> first, not in the group. The largest bounty is for responsible disclosure.</div>
 """),
 
 "tip-bot": ("Tip XCL on Telegram", "Send small amounts of XCL to anyone in a Telegram chat with @XCLTIPBOT.", """
@@ -182,7 +183,7 @@ goto loop</pre>
 <h2>Two ways to use it</h2>
 <table>
 <tr><th>Option</th><th>Good for</th></tr>
-<tr><td><b>Hosted merchant account</b> on pay.projectxcl.com</td><td>Getting started quickly. Accounts are approved by the Project XCL team.</td></tr>
+<tr><td><b>Hosted merchant account</b> on pay.projectxcl.com</td><td>Getting started quickly. Message <a href="https://t.me/Projectxcldev" target="_blank" rel="noopener">@Projectxcldev</a> on Telegram with your site and the XCL address to pay out to. Accounts are approved by the team.</td></tr>
 <tr><td><b>Self-hosted</b></td><td>Full control. Run the same open-source service next to your own XCL node, using the <a href="https://github.com/projectxcel/projectxcl/blob/master/contrib/xcl-ops/pay/SELF-HOSTING.md" target="_blank" rel="noopener">self-hosting guide</a>.</td></tr>
 </table>
 <p>Always confirm payments on your own server using the signed webhook or the invoice API. Never trust a "paid" message from the customer's browser.</p>
@@ -235,8 +236,17 @@ goto loop</pre>
 <h2>The rules</h2>
 <ul>
 <li><b>Never share your recovery phrase or private keys.</b> No real XCL service will ever ask for them.</li>
-<li><b>No one from XCL will message you first.</b> There's no support desk in DMs and no giveaway that needs a deposit.</li>
-<li><b>Use official links only:</b> projectxcl.com and its subdomains (pool, faucet, community, pay, explorer), github.com/projectxcel, and the Telegram bot <a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">@XCLTIPBOT</a>. Discord is coming. It will be listed on this site first.</li>
+<li><b>No one from XCL will message you first,</b> not even @Projectxcldev. If you need help, ask in the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram group</a>. There's no giveaway that needs a deposit.</li>
+<li><b>Use official links only:</b>
+<table>
+<tr><td>Websites</td><td>projectxcl.com and its subdomains (pool, faucet, community, pay, explorer)</td></tr>
+<tr><td>Telegram group</td><td><a href="https://t.me/projectxcl" target="_blank" rel="noopener">t.me/projectxcl</a></td></tr>
+<tr><td>Team on Telegram</td><td><a href="https://t.me/Projectxcldev" target="_blank" rel="noopener">@Projectxcldev</a></td></tr>
+<tr><td>Tip bot</td><td><a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">@XCLTIPBOT</a></td></tr>
+<tr><td>X (Twitter)</td><td><a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a></td></tr>
+<tr><td>Code</td><td><a href="https://github.com/projectxcel" target="_blank" rel="noopener">github.com/projectxcel</a></td></tr>
+</table>
+Anything else using the XCL name, including look-alike usernames, is not us. Discord isn't set up yet. When it is, it will be listed here first.</li>
 <li><b>Keep only small amounts in custodial services</b> like the tip bot.</li>
 </ul>
 <h2>Check an address</h2>
@@ -283,6 +293,8 @@ goto loop</pre>
 <p>Block rewards need 100 confirmations, and payouts start once you reach 1 XCL. Check <i>My stats</i> on the pool site for your pending balance.</p>
 <h2>Is the code open source?</h2>
 <p>Yes. XCL Core, the services behind the pool, faucet, tip bot and payments, and the Android wallet are all on <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a>.</p>
+<h2>Where can I ask questions?</h2>
+<p>Join the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">XCL Telegram group</a> and follow <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a> on X for news.</p>
 <h2>Something's broken or I have an idea.</h2>
 <p>Open an issue on <a href="https://github.com/projectxcel/projectxcl/issues" target="_blank" rel="noopener">GitHub</a>. Useful bug reports can earn a bounty.</p>
 """),

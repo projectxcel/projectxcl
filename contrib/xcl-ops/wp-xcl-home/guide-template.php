@@ -305,6 +305,7 @@ body.xclh p{margin:0}
 .xh-starthere h2{font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:800}
 .xh-starthere p{margin-top:8px!important;color:var(--muted);max-width:620px}
 .xh-footer-grid{grid-template-columns:1.4fr repeat(4,1fr)}
+.xh-social{margin-top:10px!important;font-weight:600}.xh-social a{display:inline!important;color:var(--cyan)!important}
 @media (max-width:860px){.xh-starthere{flex-direction:column;align-items:flex-start;padding:24px}}
 @media (prefers-reduced-motion:reduce){.xh-pulse,.xh-link-line::after{animation:none}html{scroll-behavior:auto}}
   
@@ -406,6 +407,7 @@ body.xclh p{margin:0}
     <div class="xh-footer-brand">
       <a class="xh-brand" href="<?php echo esc_url(home_url('/')); ?>"><img src="<?php echo $xh_logo_small; ?>" alt="" width="30" height="30"><span class="xh-brand-text"><b>Project Excelsior</b><small>XCL &middot; ChaosSnail L2</small></span></a>
       <p>A proof-of-work base chain anyone can mine, and a fast EVM Layer 2, connected by a 1:1 bridge.</p>
+      <p class="xh-social"><a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram</a> &middot; <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">X</a> &middot; <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a></p>
     </div>
     <div>
       <h4>Learn</h4>

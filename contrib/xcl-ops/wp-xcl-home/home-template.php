@@ -352,6 +352,7 @@ body.xclh p{margin:0}
 .xh-starthere h2{font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:800}
 .xh-starthere p{margin-top:8px!important;color:var(--muted);max-width:620px}
 .xh-footer-grid{grid-template-columns:1.4fr repeat(4,1fr)}
+.xh-social{margin-top:10px!important;font-weight:600}.xh-social a{display:inline!important;color:var(--cyan)!important}
 @media (max-width:860px){.xh-starthere{flex-direction:column;align-items:flex-start;padding:24px}}
 @media (prefers-reduced-motion:reduce){.xh-pulse,.xh-link-line::after{animation:none}html{scroll-behavior:auto}}
   </style>
@@ -518,7 +519,7 @@ body.xclh p{margin:0}
           <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/></svg></span>
           <span class="xh-card-tag">Telegram &middot; @XCLTIPBOT</span>
           <h3>XCL tip bot</h3>
-          <p>Deposit a little XCL, then tip anyone in a group chat with <code>/tip</code>. Withdraw to your own wallet any time. Discord is coming soon.</p>
+          <p>Deposit a little XCL, then tip anyone in a group chat with <code>/tip</code>. Withdraw to your own wallet any time.</p>
           <span class="xh-card-cta">Open @XCLTIPBOT &rarr;</span>
         </a>
         <a class="xh-card" href="https://pay.projectxcl.com/" target="_blank" rel="noopener">
@@ -587,12 +588,15 @@ body.xclh p{margin:0}
           <h3>The only official accounts</h3>
           <table class="xh-safe-tbl">
             <tr><td>Websites</td><td>projectxcl.com and its subdomains (pool, faucet, community, pay, explorer)</td></tr>
+            <tr><td>Telegram group</td><td><a href="https://t.me/projectxcl" target="_blank" rel="noopener"><b>t.me/projectxcl</b></a></td></tr>
+            <tr><td>Team on Telegram</td><td><a href="https://t.me/Projectxcldev" target="_blank" rel="noopener"><b>@Projectxcldev</b></a></td></tr>
+            <tr><td>X (Twitter)</td><td><a href="https://x.com/ProjectXCL" target="_blank" rel="noopener"><b>@ProjectXCL</b></a></td></tr>
             <tr><td>Telegram tip bot</td><td><a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener"><b>@XCLTIPBOT</b></a></td></tr>
             <tr><td>Code &amp; downloads</td><td><a href="https://github.com/projectxcel" target="_blank" rel="noopener">github.com/projectxcel</a></td></tr>
-            <tr><td>Discord</td><td>Coming soon. It will be listed here first.</td></tr>
+            <tr><td>Discord</td><td>Not yet. It will be listed here first.</td></tr>
           </table>
           <ul class="xh-safe-rules">
-            <li>No one from XCL will ever message you first or ask for your seed words, private keys or passwords.</li>
+            <li>No one from XCL will ever message you first or ask for your seed words, private keys or passwords. Not even @Projectxcldev.</li>
             <li>There are no giveaways that require a deposit, and no support desk in DMs.</li>
           </ul>
         </div>
@@ -851,6 +855,7 @@ body.xclh p{margin:0}
     <div class="xh-footer-brand">
       <a class="xh-brand" href="<?php echo esc_url(home_url('/')); ?>"><img src="<?php echo $xh_logo_small; ?>" alt="" width="30" height="30"><span class="xh-brand-text"><b>Project Excelsior</b><small>XCL &middot; ChaosSnail L2</small></span></a>
       <p>A proof-of-work base chain anyone can mine, and a fast EVM Layer 2, connected by a 1:1 bridge.</p>
+      <p class="xh-social"><a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram</a> &middot; <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">X</a> &middot; <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a></p>
     </div>
     <div>
       <h4>Learn</h4>
