@@ -346,6 +346,13 @@ body.xclh p{margin:0}
 .xh-check-msg.err{color:#ff8a8a}
 @media (max-width:1024px){.xh-stats-6{grid-template-columns:repeat(3,1fr)}.xh-safe{grid-template-columns:1fr}.xh-footer-grid{grid-template-columns:1fr 1fr 1fr}}
 @media (max-width:640px){.xh-stats-6{grid-template-columns:1fr 1fr}.xh-footer-grid{grid-template-columns:1fr 1fr}}
+/* start-here banner + 6-col footer (Dec 2026) */
+.xh-section-tight{padding:28px 0 8px}
+.xh-starthere{display:flex;justify-content:space-between;align-items:center;gap:28px;padding:30px 34px;border-radius:22px;border:1px solid var(--border-strong);background:radial-gradient(500px 240px at 0% 0%,rgba(0,232,255,.16),transparent 70%),linear-gradient(120deg,rgba(26,107,255,.18),rgba(0,240,255,.06)),var(--surface-solid)}
+.xh-starthere h2{font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:800}
+.xh-starthere p{margin-top:8px!important;color:var(--muted);max-width:620px}
+.xh-footer-grid{grid-template-columns:1.4fr repeat(4,1fr)}
+@media (max-width:860px){.xh-starthere{flex-direction:column;align-items:flex-start;padding:24px}}
 @media (prefers-reduced-motion:reduce){.xh-pulse,.xh-link-line::after{animation:none}html{scroll-behavior:auto}}
   </style>
 </head>
@@ -362,14 +369,14 @@ body.xclh p{margin:0}
       <span></span><span></span><span></span>
     </button>
     <nav class="xh-menu" id="xh-menu">
+      <a href="<?php echo esc_url(xclg_url('start')); ?>">Start here</a>
+      <a href="<?php echo esc_url(xclg_url('learn')); ?>">Learn</a>
       <a href="#mine">Mine</a>
-      <a href="#start">Get XCL</a>
       <a href="#use">Use XCL</a>
       <a href="#transparency">Transparency</a>
-      <a href="#ecosystem">Ecosystem</a>
       <a href="#bridge">Bridge</a>
       <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">Explorer</a>
-      <a class="xh-btn xh-btn-sm" href="#mine">Start mining</a>
+      <a class="xh-btn xh-btn-sm" href="<?php echo esc_url(xclg_url('start')); ?>">Start here</a>
     </nav>
   </div>
 </header>
@@ -387,9 +394,9 @@ body.xclh p{margin:0}
           <strong>wXCL</strong>, bridged 1:1.
         </p>
         <div class="xh-actions">
-          <a class="xh-btn" href="#mine">Start mining XCL</a>
+          <a class="xh-btn" href="<?php echo esc_url(xclg_url('start')); ?>">Start here</a>
+          <a class="xh-btn xh-btn-ghost" href="#mine">Start mining</a>
           <a class="xh-btn xh-btn-ghost" href="https://faucet.projectxcl.com/" target="_blank" rel="noopener">Claim free XCL</a>
-          <a class="xh-btn xh-btn-ghost" href="#bridge">Bridge to wXCL</a>
         </div>
         <ul class="xh-chips">
           <li><b>Scrypt</b> PoW</li>
@@ -443,6 +450,23 @@ body.xclh p{margin:0}
     </div>
   </section>
 
+  <!-- START HERE -->
+  <section class="xh-section xh-section-tight" id="start">
+    <div class="xh-wrap">
+      <div class="xh-starthere">
+        <div>
+          <span class="xh-kicker">New to XCL?</span>
+          <h2>Go from zero to your first XCL in five steps</h2>
+          <p>A short guided path: what XCL is, which wallet to use, free XCL from the faucet, mining, and what you can do with it.</p>
+        </div>
+        <div class="xh-actions">
+          <a class="xh-btn" href="<?php echo esc_url(xclg_url('start')); ?>">Start here</a>
+          <a class="xh-btn xh-btn-ghost" href="<?php echo esc_url(xclg_url('learn')); ?>">Knowledge base</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- MINE -->
   <section class="xh-section" id="mine">
     <div class="xh-wrap">
@@ -478,23 +502,6 @@ body.xclh p{margin:0}
         <div class="xh-code-head"><span>Quick start (CPU)</span><button type="button" class="xh-copy" data-copy="xhMineCmd">Copy</button></div>
         <pre id="xhMineCmd">cpuminer -a scrypt -o stratum+tcp://pool.projectxcl.com:3333 -u YOUR_XCL_ADDRESS.rig1 -p x</pre>
       </div>
-    </div>
-  </section>
-
-  <!-- GET STARTED -->
-  <section class="xh-section" id="start">
-    <div class="xh-wrap">
-      <div class="xh-head">
-        <span class="xh-kicker">Get started</span>
-        <h2>Your first XCL in four steps</h2>
-        <p>No purchase needed. Get a wallet, claim free XCL, then earn more by mining, completing bounties or receiving tips.</p>
-      </div>
-      <ol class="xh-steps">
-        <li><span class="xh-step-n">01</span><h3>Get a wallet</h3><p>Install <a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">XCL Core</a> and create a receiving address. It starts with <code>xcl1</code>.</p></li>
-        <li><span class="xh-step-n">02</span><h3>Claim free XCL</h3><p>The <a href="https://faucet.projectxcl.com/" target="_blank" rel="noopener">XCL faucet</a> gives 2 XCL per address every 24 hours.</p></li>
-        <li><span class="xh-step-n">03</span><h3>Earn more</h3><p>Mine on the <a href="https://pool.projectxcl.com/" target="_blank" rel="noopener">pool</a> or complete a <a href="https://community.projectxcl.com/#bounties" target="_blank" rel="noopener">bounty</a> paid from the community wallet.</p></li>
-        <li><span class="xh-step-n">04</span><h3>Use it</h3><p>Tip friends on Telegram, accept XCL with an invoice, or bridge to wXCL on ChaosSnail.</p></li>
-      </ol>
     </div>
   </section>
 
@@ -842,8 +849,15 @@ body.xclh p{margin:0}
 <footer class="xh-footer">
   <div class="xh-wrap xh-footer-grid">
     <div class="xh-footer-brand">
-      <a class="xh-brand" href="#top"><img src="<?php echo $xh_logo_small; ?>" alt="" width="30" height="30"><span class="xh-brand-text"><b>Project Excelsior</b><small>XCL &middot; ChaosSnail L2</small></span></a>
+      <a class="xh-brand" href="<?php echo esc_url(home_url('/')); ?>"><img src="<?php echo $xh_logo_small; ?>" alt="" width="30" height="30"><span class="xh-brand-text"><b>Project Excelsior</b><small>XCL &middot; ChaosSnail L2</small></span></a>
       <p>A proof-of-work base chain anyone can mine, and a fast EVM Layer 2, connected by a 1:1 bridge.</p>
+    </div>
+    <div>
+      <h4>Learn</h4>
+      <a href="<?php echo esc_url(xclg_url('start')); ?>">Start here</a>
+      <a href="<?php echo esc_url(xclg_url('learn')); ?>">Knowledge base</a>
+      <a href="<?php echo esc_url(xclg_url('staying-safe')); ?>">Staying safe</a>
+      <a href="<?php echo esc_url(xclg_url('faq')); ?>">FAQ</a>
     </div>
     <div>
       <h4>Mine &amp; earn</h4>
@@ -856,24 +870,15 @@ body.xclh p{margin:0}
       <h4>Use XCL</h4>
       <a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">Tip bot (@XCLTIPBOT)</a>
       <a href="https://pay.projectxcl.com/" target="_blank" rel="noopener">Pay with XCL</a>
+      <a href="#bridge">Bridge to wXCL</a>
       <a href="https://community.projectxcl.com/" target="_blank" rel="noopener">Transparency</a>
-      <a href="https://community.projectxcl.com/#official" target="_blank" rel="noopener">Official links &amp; safety</a>
     </div>
     <div>
       <h4>Explore</h4>
       <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">XCL Explorer</a>
       <a href="https://explorer.chaossnail.com" target="_blank" rel="noopener">ChaosSnail Explorer</a>
-      <a href="https://projectxcl.com/?page_id=86">Bridge</a>
-    </div>
-    <div>
-      <h4>Build</h4>
-      <a href="https://faucet.chaossnail.com/" target="_blank" rel="noopener">Faucet</a>
-      <a href="https://projectxcl.com/?page_id=111">Name Service</a>
-      <a href="https://projectxcl.com/?page_id=106">Add to MetaMask</a>
+      <a href="https://projectxcl.com/?page_id=111">.chaos names</a>
       <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a>
-    </div>
-    <div>
-      <h4>Legal</h4>
       <a href="https://projectxcl.com/?page_id=123">Terms &amp; Disclaimer</a>
     </div>
   </div>

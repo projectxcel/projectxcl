@@ -13,6 +13,53 @@ payload = json.load(open(os.path.join(HERE, 'payload.json')))
 new_sections = open(os.path.join(HERE, 'new_sections.html')).read()
 
 
+NAV = """      <a href="<?php echo esc_url(xclg_url('start')); ?>">Start here</a>
+      <a href="<?php echo esc_url(xclg_url('learn')); ?>">Learn</a>
+      <a href="{H}#mine">Mine</a>
+      <a href="{H}#use">Use XCL</a>
+      <a href="{H}#transparency">Transparency</a>
+      <a href="{H}#bridge">Bridge</a>
+      <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">Explorer</a>
+      <a class="xh-btn xh-btn-sm" href="<?php echo esc_url(xclg_url('start')); ?>">Start here</a>"""
+
+FOOTER_GRID = """  <div class="xh-wrap xh-footer-grid">
+    <div class="xh-footer-brand">
+      <a class="xh-brand" href="<?php echo esc_url(home_url('/')); ?>"><img src="<?php echo $xh_logo_small; ?>" alt="" width="30" height="30"><span class="xh-brand-text"><b>Project Excelsior</b><small>XCL &middot; ChaosSnail L2</small></span></a>
+      <p>A proof-of-work base chain anyone can mine, and a fast EVM Layer 2, connected by a 1:1 bridge.</p>
+    </div>
+    <div>
+      <h4>Learn</h4>
+      <a href="<?php echo esc_url(xclg_url('start')); ?>">Start here</a>
+      <a href="<?php echo esc_url(xclg_url('learn')); ?>">Knowledge base</a>
+      <a href="<?php echo esc_url(xclg_url('staying-safe')); ?>">Staying safe</a>
+      <a href="<?php echo esc_url(xclg_url('faq')); ?>">FAQ</a>
+    </div>
+    <div>
+      <h4>Mine &amp; earn</h4>
+      <a href="https://pool.projectxcl.com/" target="_blank" rel="noopener">Mining pool</a>
+      <a href="https://faucet.projectxcl.com/" target="_blank" rel="noopener">XCL faucet</a>
+      <a href="https://community.projectxcl.com/#bounties" target="_blank" rel="noopener">Bounties</a>
+      <a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">Download XCL Core</a>
+    </div>
+    <div>
+      <h4>Use XCL</h4>
+      <a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">Tip bot (@XCLTIPBOT)</a>
+      <a href="https://pay.projectxcl.com/" target="_blank" rel="noopener">Pay with XCL</a>
+      <a href="{H}#bridge">Bridge to wXCL</a>
+      <a href="https://community.projectxcl.com/" target="_blank" rel="noopener">Transparency</a>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">XCL Explorer</a>
+      <a href="https://explorer.chaossnail.com" target="_blank" rel="noopener">ChaosSnail Explorer</a>
+      <a href="https://projectxcl.com/?page_id=111">.chaos names</a>
+      <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://projectxcl.com/?page_id=123">Terms &amp; Disclaimer</a>
+    </div>
+  </div>
+"""
+
+
 def replace_once(text, old, new):
     assert text.count(old) == 1, ('expected exactly one match', old[:80], text.count(old))
     return text.replace(old, new)
@@ -27,23 +74,16 @@ t = replace_once(t, '''      <a href="#ecosystem">Ecosystem</a>
       <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">Explorer</a>
       <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a>
       <a class="xh-btn xh-btn-sm" href="#bridge">Bridge XCL</a>''',
-'''      <a href="#mine">Mine</a>
-      <a href="#start">Get XCL</a>
-      <a href="#use">Use XCL</a>
-      <a href="#transparency">Transparency</a>
-      <a href="#ecosystem">Ecosystem</a>
-      <a href="#bridge">Bridge</a>
-      <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">Explorer</a>
-      <a class="xh-btn xh-btn-sm" href="#mine">Start mining</a>''')
+NAV.replace('{H}', ''))
 
 # 2. Hero copy and buttons
 t = replace_once(t, '<div class="xh-eyebrow"><span class="xh-pulse"></span>Proof-of-work L1 &middot; EVM L2 &middot; 1:1 bridge</div>',
                  '<div class="xh-eyebrow"><span class="xh-pulse"></span>Proof-of-work L1 &middot; 0% fee pool &middot; EVM L2</div>')
 t = replace_once(t, '''          <a class="xh-btn" href="#bridge">Bridge XCL &rarr; wXCL</a>
           <a class="xh-btn xh-btn-ghost" href="https://faucet.chaossnail.com/" target="_blank" rel="noopener">Get test CHAOS</a>''',
-'''          <a class="xh-btn" href="#mine">Start mining XCL</a>
-          <a class="xh-btn xh-btn-ghost" href="https://faucet.projectxcl.com/" target="_blank" rel="noopener">Claim free XCL</a>
-          <a class="xh-btn xh-btn-ghost" href="#bridge">Bridge to wXCL</a>''')
+'''          <a class="xh-btn" href="<?php echo esc_url(xclg_url('start')); ?>">Start here</a>
+          <a class="xh-btn xh-btn-ghost" href="#mine">Start mining</a>
+          <a class="xh-btn xh-btn-ghost" href="https://faucet.projectxcl.com/" target="_blank" rel="noopener">Claim free XCL</a>''')
 t = replace_once(t, '''          <li><b>XCL</b> base chain</li>
           <li><b>ChaosSnail</b> EVM L2</li>
           <li><b>wXCL</b> wrapped 1:1</li>
@@ -122,28 +162,8 @@ t = replace_once(t, '''          <a class="xh-btn" href="https://faucet.chaossna
           <a class="xh-btn xh-btn-ghost" href="https://faucet.projectxcl.com/" target="_blank" rel="noopener">Claim free XCL</a>''')
 
 # 6. Footer
-t = replace_once(t, '''    <div>
-      <h4>Explore</h4>
-      <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">XCL Explorer</a>''',
-'''    <div>
-      <h4>Mine &amp; earn</h4>
-      <a href="https://pool.projectxcl.com/" target="_blank" rel="noopener">Mining pool</a>
-      <a href="https://faucet.projectxcl.com/" target="_blank" rel="noopener">XCL faucet</a>
-      <a href="https://community.projectxcl.com/#bounties" target="_blank" rel="noopener">Bounties</a>
-      <a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">Download XCL Core</a>
-    </div>
-    <div>
-      <h4>Use XCL</h4>
-      <a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">Tip bot (@XCLTIPBOT)</a>
-      <a href="https://pay.projectxcl.com/" target="_blank" rel="noopener">Pay with XCL</a>
-      <a href="https://community.projectxcl.com/" target="_blank" rel="noopener">Transparency</a>
-      <a href="https://community.projectxcl.com/#official" target="_blank" rel="noopener">Official links &amp; safety</a>
-    </div>
-    <div>
-      <h4>Explore</h4>
-      <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">XCL Explorer</a>''')
-t = replace_once(t, '<p>A proof-of-work base chain and a fast EVM Layer 2, connected by a 1:1 bridge.</p>',
-                 '<p>A proof-of-work base chain anyone can mine, and a fast EVM Layer 2, connected by a 1:1 bridge.</p>')
+fa = t.index('  <div class="xh-wrap xh-footer-grid">'); fb = t.index('  <div class="xh-wrap xh-footer-bottom">')
+t = t[:fa] + FOOTER_GRID.replace('{H}', '') + t[fb:]
 
 # 7. CSS: markets styles plus the new pieces
 extra_css = payload['css'] + '''
@@ -216,36 +236,256 @@ extra_js = r'''
 '''
 t = replace_once(t, '  loadLiquidity(); loadL2(); loadL1();', extra_js + '\n  loadLiquidity(); loadL2(); loadL1();')
 
+
+# ---- styles shared with guide pages
+t = replace_once(t, '@media (prefers-reduced-motion:reduce)', r"""/* start-here banner + 6-col footer (Dec 2026) */
+.xh-section-tight{padding:28px 0 8px}
+.xh-starthere{display:flex;justify-content:space-between;align-items:center;gap:28px;padding:30px 34px;border-radius:22px;border:1px solid var(--border-strong);background:radial-gradient(500px 240px at 0% 0%,rgba(0,232,255,.16),transparent 70%),linear-gradient(120deg,rgba(26,107,255,.18),rgba(0,240,255,.06)),var(--surface-solid)}
+.xh-starthere h2{font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:800}
+.xh-starthere p{margin-top:8px!important;color:var(--muted);max-width:620px}
+.xh-footer-grid{grid-template-columns:1.4fr repeat(4,1fr)}
+@media (max-width:860px){.xh-starthere{flex-direction:column;align-items:flex-start;padding:24px}}
+@media (prefers-reduced-motion:reduce)""")
+
 os.makedirs(os.path.join(HERE, 'out/xcl-home'), exist_ok=True)
 open(os.path.join(HERE, 'out/xcl-home/home-template.php'), 'w').write(t)
 
-plugin = r'''<?php
+# ---- guide (knowledge base) template, built from the same head/header/footer
+lines = t.split('\n')
+php_top_end = lines.index('?>')
+top = '\n'.join(lines[:php_top_end])
+logos = '\n'.join(l for l in top.split('\n') if l.startswith('$xh_'))
+head_start = t.index('<!doctype html>')
+head_end = t.index('</head>')
+head = t[head_start:head_end]
+head = re.sub(r'<title>.*?</title>', '<title><?php echo esc_html($xg_title); ?> &middot; Project XCL</title>', head, flags=re.S)
+head = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="<?php echo esc_attr($xg_desc); ?>">', head)
+head = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="<?php echo esc_attr($xg_title); ?>">', head)
+head = re.sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="<?php echo esc_attr($xg_desc); ?>">', head)
+guide_css = r"""
+/* knowledge base */
+.xg-page{padding:44px 0 72px}
+.xg-grid{display:grid;grid-template-columns:250px 1fr;gap:48px;align-items:start}
+.xg-side{position:sticky;top:92px;padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border);font-size:.92rem}
+.xg-side h4{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px!important}
+.xg-side h4:first-child{margin-top:0!important}
+.xg-side a{display:block;padding:5px 10px;margin:0 -10px;border-radius:9px;color:#cfe3ff}
+.xg-side a:hover{background:rgba(90,170,255,.08);color:#fff}
+.xg-side a.on{background:rgba(0,232,255,.1);color:var(--cyan);font-weight:600}
+.xg-crumbs{font-size:.85rem;color:var(--muted);margin-bottom:14px}
+.xg-crumbs a{color:var(--muted)}
+.xg-art{max-width:760px;min-width:0}
+.xg-art h1{font-size:clamp(2rem,4vw,2.7rem);font-weight:800}
+.xg-sum{margin-top:10px!important;color:var(--muted);font-size:1.08rem}
+.xg-body{margin-top:28px;font-size:1.02rem;line-height:1.7;color:#d6e4fb}
+.xg-body h2{font-size:1.45rem;font-weight:800;margin:36px 0 10px!important}
+.xg-body h3{font-size:1.15rem;font-weight:700;margin:0 0 6px!important}
+.xg-body p,.xg-body ul,.xg-body ol,.xg-body table,.xg-body pre{margin:0 0 16px!important}
+.xg-body ul,.xg-body ol{padding-left:22px}
+.xg-body li{margin:6px 0}
+.xg-body a:not(.xg-btn){color:var(--cyan);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(0,232,255,.35)}
+.xg-body code{font-family:var(--mono);font-size:.88em;padding:2px 6px;border-radius:6px;background:rgba(2,13,42,.7);border:1px solid var(--border);color:#bfe9ff;word-break:break-all}
+.xg-body pre{padding:16px;border-radius:14px;background:rgba(2,13,42,.8);border:1px solid var(--border-strong);overflow-x:auto;font:500 .9rem/1.55 var(--mono);color:#bfe9ff;white-space:pre}
+.xg-body table{width:100%;border-collapse:collapse;font-size:.95rem;border:1px solid var(--border);border-radius:12px;overflow:hidden;display:table}
+.xg-body th,.xg-body td{padding:10px 14px;border:0;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;background:none;color:inherit}
+.xg-body th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:rgba(10,30,72,.5)}
+.xg-body tr:last-child td{border-bottom:0}
+.xg-lead{font-size:1.12rem;color:#e7f0ff}
+.xg-note{margin:22px 0!important;padding:16px 18px;border-radius:14px;border:1px solid var(--border-strong);background:linear-gradient(120deg,rgba(0,240,255,.07),rgba(26,107,255,.1))}
+.xg-btn{display:inline-flex;align-items:center;height:40px;padding:0 18px;margin:4px 6px 4px 0;border-radius:11px;background:var(--grad);color:#021233!important;font-weight:700;font-size:.92rem;text-decoration:none!important}
+.xg-btn-ghost{background:rgba(255,255,255,.04);color:#fff!important;border:1px solid var(--border-strong)}
+.xg-journey{list-style:none;padding:0!important;counter-reset:j;display:grid;gap:14px}
+.xg-journey li{counter-increment:j;position:relative;margin:0;padding:22px 22px 14px 76px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border)}
+.xg-journey li::before{content:counter(j);position:absolute;left:22px;top:20px;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#021233;background:var(--grad)}
+.xg-journey p{margin:0 0 8px!important}
+.xg-index{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:8px}
+.xg-index section{padding:20px 22px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border)}
+.xg-index h3{font-size:1.05rem!important;margin-bottom:8px!important}
+.xg-index a{display:block;padding:7px 0;border-top:1px solid var(--border);text-decoration:none!important;color:#fff!important}
+.xg-index a span{display:block;font-size:.86rem;color:var(--muted)}
+.xg-pn{display:flex;justify-content:space-between;gap:14px;margin-top:40px;padding-top:22px;border-top:1px solid var(--border)}
+.xg-pn a{flex:1;padding:14px 18px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:#fff!important}
+.xg-pn a small{display:block;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.xg-pn a.next{text-align:right}
+@media (max-width:960px){.xg-grid{grid-template-columns:1fr}.xg-side{position:static;order:2}.xg-index{grid-template-columns:1fr}}
+@media (max-width:640px){.xg-journey li{padding:20px 18px 12px 64px}.xg-journey li::before{left:16px}}
+</style>"""
+head = head.replace('</style>', guide_css, 1) if head.count('</style>') == 1 else head[::-1].replace('>elyts/<', guide_css[::-1], 1)[::-1]
+body_start = t.index('<body ')
+header_end = t.index('</header>') + len('</header>')
+header = t[body_start:header_end]
+header = header.replace(NAV.replace('{H}', ''), NAV.replace('{H}', "<?php echo esc_url(home_url('/')); ?>"))
+footer = t[t.index('<footer class="xh-footer">'):t.index('</footer>') + len('</footer>')]
+footer = footer.replace(FOOTER_GRID.replace('{H}', ''), FOOTER_GRID.replace('{H}', "<?php echo esc_url(home_url('/')); ?>"))
+guide = """<?php
+/*
+ * Template Name: XCL Guide
+ * Description: Knowledge base and Start here pages in the projectxcl.com design.
+ */
+if (!defined('ABSPATH')) exit;
+""" + logos + r"""
+$xg_post = get_queried_object();
+$xg_slug = $xg_post ? $xg_post->post_name : '';
+$xg_title = get_the_title($xg_post);
+$xg_desc = $xg_post && has_excerpt($xg_post) ? get_the_excerpt($xg_post) : '';
+$xg_body = xclg_render_content($xg_post);
+$xg_is_kb = xclg_in_kb($xg_slug);
+list($xg_prev, $xg_next) = xclg_prev_next($xg_slug);
+?>
+""" + head + "</head>\n" + header + r"""
+
+<main class="xg-page">
+  <div class="xh-wrap xg-grid">
+    <aside class="xg-side" aria-label="Knowledge base">
+      <?php xclg_sidebar($xg_slug); ?>
+    </aside>
+    <article class="xg-art">
+      <div class="xg-crumbs"><a href="<?php echo esc_url(home_url('/')); ?>">Home</a><?php if ($xg_is_kb && $xg_slug !== 'learn') : ?> / <a href="<?php echo esc_url(xclg_url('learn')); ?>">Knowledge base</a><?php endif; ?></div>
+      <h1><?php echo esc_html($xg_title); ?></h1>
+      <?php if ($xg_desc) : ?><p class="xg-sum"><?php echo esc_html($xg_desc); ?></p><?php endif; ?>
+      <div class="xg-body"><?php echo $xg_body; ?></div>
+      <?php if ($xg_prev || $xg_next) : ?>
+      <nav class="xg-pn">
+        <?php if ($xg_prev) : ?><a href="<?php echo esc_url($xg_prev['url']); ?>"><small>Previous</small><?php echo esc_html($xg_prev['title']); ?></a><?php else : ?><span></span><?php endif; ?>
+        <?php if ($xg_next) : ?><a class="next" href="<?php echo esc_url($xg_next['url']); ?>"><small>Next</small><?php echo esc_html($xg_next['title']); ?></a><?php endif; ?>
+      </nav>
+      <?php endif; ?>
+    </article>
+  </div>
+</main>
+
+""" + footer + r"""
+
+<script>
+(function () {
+  var y = document.getElementById('year'); if (y) y.textContent = new Date().getFullYear();
+  var btn = document.querySelector('.xh-menu-btn'), menu = document.getElementById('xh-menu');
+  if (btn && menu) {
+    btn.addEventListener('click', function () { var o = document.body.classList.toggle('xh-menu-open'); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+    menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') document.body.classList.remove('xh-menu-open'); });
+  }
+})();
+</script>
+<?php wp_footer(); ?>
+</body>
+</html>
+"""
+open(os.path.join(HERE, 'out/xcl-home/guide-template.php'), 'w').write(guide)
+
+import kb_content
+sections_php = 'array(' + ', '.join("array(%s, array(%s))" % ("'" + n.replace("'", "\\'") + "'", ', '.join("'%s'" % x for x in slugs)) for n, slugs in kb_content.SECTIONS) + ')'
+plugin = r"""<?php
 /*
  * Plugin Name: XCL Home Page
- * Description: The projectxcl.com homepage design (mining, faucet, tip bot, Pay with XCL, transparency, ChaosSnail bridge). Kept in a plugin so theme updates can't remove it.
- * Version: 1.1.0
+ * Description: The projectxcl.com homepage and knowledge base in the XCL design (mining, faucet, tip bot, Pay with XCL, transparency, guides). Kept in a plugin so theme updates can't remove it.
+ * Version: 1.2.0
  * Author: Project Excelsior
  */
 if (!defined('ABSPATH')) exit;
 
 const XCL_HOME_TEMPLATE = 'page-xcl-chaos-snail.php';
+const XCL_GUIDE_TEMPLATE = 'page-xcl-guide.php';
+// Older theme templates that no longer exist; render those pages with the guide layout.
+const XCL_GUIDE_ALIASES = array('page-add-chaossnail-metamask.php', 'page-legal-disclaimer.php');
+
+function xclg_sections() {
+  return """ + sections_php + r""";
+}
+
+function xclg_page($slug) {
+  static $cache = array();
+  if (!array_key_exists($slug, $cache)) {
+    $q = get_posts(array('name' => $slug, 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 1));
+    $cache[$slug] = $q ? $q[0] : null;
+  }
+  return $cache[$slug];
+}
+
+function xclg_url($slug) {
+  $p = xclg_page($slug);
+  return $p ? get_permalink($p) : home_url('/');
+}
+
+function xclg_in_kb($slug) {
+  if ($slug === 'learn') return true;
+  foreach (xclg_sections() as $s) if (in_array($slug, $s[1], true)) return true;
+  return false;
+}
+
+function xclg_order() {
+  $o = array('start');
+  foreach (xclg_sections() as $s) foreach ($s[1] as $slug) $o[] = $slug;
+  return $o;
+}
+
+function xclg_prev_next($slug) {
+  $o = array_values(array_filter(xclg_order(), function ($s) { return xclg_page($s) !== null; }));
+  $i = array_search($slug, $o, true);
+  if ($i === false) return array(null, null);
+  $mk = function ($s) { $p = xclg_page($s); return $p ? array('url' => get_permalink($p), 'title' => get_the_title($p)) : null; };
+  return array($i > 0 ? $mk($o[$i - 1]) : null, $i < count($o) - 1 ? $mk($o[$i + 1]) : null);
+}
+
+// Links written as href="kb:slug" point at that guide, wherever it lives.
+function xclg_links($html) {
+  return preg_replace_callback('/href="kb:([a-z0-9-]+)"/', function ($m) { return 'href="' . esc_url(xclg_url($m[1])) . '"'; }, $html);
+}
+
+function xclg_render_content($post) {
+  if (!$post) return '';
+  $html = apply_filters('the_content', $post->post_content);
+  return xclg_links($html);
+}
+
+function xclg_sidebar($current) {
+  $a = function ($slug, $label = null) use ($current) {
+    $p = xclg_page($slug);
+    if (!$p) return;
+    printf('<a href="%s"%s>%s</a>', esc_url(get_permalink($p)), $slug === $current ? ' class="on" aria-current="page"' : '', esc_html($label ?: get_the_title($p)));
+  };
+  echo '<h4>Get going</h4>';
+  $a('start');
+  $a('learn', 'All guides');
+  foreach (xclg_sections() as $s) {
+    echo '<h4>' . esc_html($s[0]) . '</h4>';
+    foreach ($s[1] as $slug) $a($slug);
+  }
+}
+
+add_shortcode('xcl_kb_index', function () {
+  $out = '<div class="xg-index">';
+  foreach (xclg_sections() as $s) {
+    $out .= '<section><h3>' . esc_html($s[0]) . '</h3>';
+    foreach ($s[1] as $slug) {
+      $p = xclg_page($slug);
+      if (!$p) continue;
+      $out .= sprintf('<a href="%s">%s<span>%s</span></a>', esc_url(get_permalink($p)), esc_html(get_the_title($p)), esc_html(has_excerpt($p) ? get_the_excerpt($p) : ''));
+    }
+    $out .= '</section>';
+  }
+  return $out . '</div>';
+});
+
+add_action('init', function () { add_post_type_support('page', 'excerpt'); });
 
 add_filter('theme_page_templates', function ($templates) {
   $templates[XCL_HOME_TEMPLATE] = 'XCL Home (2026)';
+  $templates[XCL_GUIDE_TEMPLATE] = 'XCL Guide';
   return $templates;
 });
 
 add_filter('template_include', function ($template) {
-  if (is_page() && get_page_template_slug(get_queried_object_id()) === XCL_HOME_TEMPLATE) {
-    return __DIR__ . '/home-template.php';
-  }
+  if (!is_page()) return $template;
+  $slug = get_page_template_slug(get_queried_object_id());
+  if ($slug === XCL_HOME_TEMPLATE) return __DIR__ . '/home-template.php';
+  if ($slug === XCL_GUIDE_TEMPLATE || in_array($slug, XCL_GUIDE_ALIASES, true)) return __DIR__ . '/guide-template.php';
   return $template;
 }, 99);
-'''
+"""
 open(os.path.join(HERE, 'out/xcl-home/xcl-home.php'), 'w').write(plugin)
 
 zp = os.path.join(HERE, 'out/xcl-home.zip')
 with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
-    for f in ('xcl-home.php', 'home-template.php'):
+    for f in ('xcl-home.php', 'home-template.php', 'guide-template.php'):
         z.write(os.path.join(HERE, 'out/xcl-home', f), 'xcl-home/' + f)
 print('ok', len(t), os.path.getsize(zp))
