@@ -6,6 +6,8 @@ cd /root
 cd miningcore
 # XCL coin definition (Litecoin-style scrypt)
 jq '. + {"projectxcl": (.litecoin + {"name":"Project XCL","canonicalName":"Project XCL","symbol":"XCL","website":"https://projectxcl.com","explorerBlockLink":"https://explorer.projectxcl.com/block/$hash$","explorerTxLink":"https://explorer.projectxcl.com/tx/{0}","explorerAccountLink":"https://explorer.projectxcl.com/address/{0}"})}' src/Miningcore/coins.json > /tmp/coins.json && mv /tmp/coins.json src/Miningcore/coins.json
+# API fix: GetPoolInfo 500s when no shares exist since the last block (fast single miner)
+sed -i 's/PoolEffort = poolEffort.Value;/PoolEffort = poolEffort ?? 0;/' src/Miningcore/Api/Controllers/PoolApiController.cs
 docker build -t miningcore:xcl . > /root/miningcore-build.log 2>&1
 mkdir -p /root/pool/logs
 POOLADDR=$(cat /root/pool-secrets/pool.address)
