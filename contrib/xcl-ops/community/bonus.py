@@ -3,15 +3,29 @@
 in the previous week, from the community wallet. Weeks are counted from the program
 start; each week is paid once and recorded in the public ledger.
 
-  bonus.py            pay every finished, unpaid week
-  bonus.py --dry-run  show what would be paid, pay nothing
+  bonus.py               pay every finished, unpaid week
+  bonus.py --dry-run     show what would be paid, pay nothing
+  bonus.py --start-now   start the 90-day program today (00:00 UTC); use on launch day
+
+Until it is started, config.json has "start": null and nothing is paid.
 """
-import datetime as dt, sys
+import datetime as dt, json, sys
 from common import HOME, DATA, rpc, load, psql, append_ledger
 
 DRY = '--dry-run' in sys.argv
 cfg = load(HOME + '/config.json', {})
 b = cfg['bonus']
+if '--start-now' in sys.argv:
+    if b.get('start'):
+        sys.exit('Already started on %s' % b['start'])
+    b['start'] = dt.datetime.now(dt.timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+    with open(HOME + '/config.json', 'w') as f:
+        json.dump(cfg, f, indent=2)
+    print('Early-miner bonus starts %s and runs %d days.' % (b['start'], b['days']))
+    sys.exit(0)
+if not b.get('start'):
+    print('Early-miner bonus not started yet (run bonus.py --start-now on launch day).')
+    sys.exit(0)
 exclude = set(cfg.get('exclude', []))
 start = dt.datetime.fromisoformat(b['start'])
 end = start + dt.timedelta(days=b['days'])
