@@ -160,15 +160,19 @@ goto loop</pre>
 <ol>
 <li>Open a private chat with <a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">@XCLTIPBOT</a> and send <code>/deposit</code>. The bot replies with your personal deposit address.</li>
 <li>Send a small amount of XCL to it. It's credited after 3 confirmations. Check with <code>/balance</code>.</li>
-<li>In a group, reply to someone's message with <code>/tip 5</code>, or use <code>/tip @username 5</code>.</li>
+<li>In a group, reply to someone's message with <code>/tip 5</code>, or use <code>/tip @username 5</code>. To tip privately, send <code>/tip @username 5</code> to the bot in a direct message.</li>
 <li>Withdraw any time with <code>/withdraw ADDRESS AMOUNT</code>.</li>
 </ol>
+<h2>On Discord</h2>
+<p>Add <b>XCL Tip Bot</b> to a server, or use it in the official XCL server. Type <code>/tip</code>, pick the person and enter an amount. Set <code>private</code> to <i>True</i> and only you and the person you tip will know. <code>/balance</code>, <code>/deposit</code> and <code>/withdraw</code> only show their answers to you. Your Discord and Telegram balances are separate.</p>
+<h2>Getting notified</h2>
+<p>When someone tips you, the bot sends you a direct message saying who tipped you and how much, even if the tip wasn't public. On Telegram this works once you've started a chat with @XCLTIPBOT.</p>
 <h2>Limits</h2>
 <table>
 <tr><td>Tips</td><td>0.01 to 10,000 XCL</td></tr>
 <tr><td>Withdrawals</td><td>Minimum 1 XCL, 0.01 XCL fee, up to 5,000 XCL per day</td></tr>
 </table>
-<div class="xg-note"><b>The bot holds your tip balance for you.</b> Keep only small amounts there and withdraw anything you want to keep. The real bot is <b>@XCLTIPBOT</b>. It never messages you first and never asks for keys or passwords. You can check any deposit address with the <a href="kb:staying-safe">address checker</a>.</div>
+<div class="xg-note"><b>The bot holds your tip balance for you.</b> Keep only small amounts there and withdraw anything you want to keep. The real bot is <b>@XCLTIPBOT</b>. The only message it sends on its own is a notice that someone tipped you. Those notices never have links or ask you to do anything, and the bot never asks for keys or passwords. You can check any deposit address with the <a href="kb:staying-safe">address checker</a>.</div>
 """),
 
 "pay-with-xcl": ("Accept XCL with Pay with XCL", "Invoices, QR codes and payment webhooks for any site or product.", """

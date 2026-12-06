@@ -90,6 +90,23 @@ def find_by_name(c, platform, name):
 
 
 @locked
+def uid_of(c, acct):
+    row = c.execute('SELECT uid FROM accounts WHERE id=?', (acct,)).fetchone()
+    return row[0] if row else None
+
+
+def tip_notice(sender, sats, where=None, new_balance=None):
+    """The direct message a tipped user receives. Plain text only: no links, no requests."""
+    text = f'{sender} tipped you {fmt(sats)}'
+    if where:
+        text += f' in {where}'
+    text += '.'
+    if new_balance is not None:
+        text += f' Your tip balance is now {fmt(new_balance)}.'
+    return text + ' Use /balance to check it or /withdraw to move it to your wallet.'
+
+
+@locked
 def balance(c, acct):
     return c.execute('SELECT balance FROM accounts WHERE id=?', (acct,)).fetchone()[0]
 
@@ -217,9 +234,13 @@ HELP = (
     '/tip: send XCL to someone (min %s)\n'
     '/withdraw ADDRESS AMOUNT: send XCL to any address (min %s, fee %s)\n'
     'Balances are held by the bot. Keep only small amounts here.\n\n'
-    'Stay safe: the only official tip bot is %s. It never messages you first, never asks for '
-    'private keys, seed words or passwords, and never asks you to send XCL to anyone. Check any '
-    'address at %s before sending.' % (DEPOSIT_CONFS, MIN_TIP, MIN_WITHDRAW, WITHDRAW_FEE, OFFICIAL['telegram'], OFFICIAL['site'])
+    'Tip privately: on Discord, set private to True on /tip. On Telegram, send /tip @username AMOUNT '
+    'in a direct message with me. Either way, the person you tip gets a direct message saying who tipped them '
+    'and how much.\n\n'
+    'Stay safe: the only official tip bot is %s on Telegram and XCL Tip Bot on Discord. The only message it ever '
+    'sends you on its own is a notice that someone tipped you, and that notice never has links or asks you to do '
+    'anything. It never asks for private keys, seed words or passwords, and never asks you to send XCL to anyone. '
+    'Check any address at %s before sending.' % (DEPOSIT_CONFS, MIN_TIP, MIN_WITHDRAW, WITHDRAW_FEE, OFFICIAL['telegram'], OFFICIAL['site'])
 )
 DEPOSIT_NOTE = ('Only send to an address the bot gives you in a private chat. You can confirm it belongs to '
                 'the official bot at %s.' % OFFICIAL['site'])

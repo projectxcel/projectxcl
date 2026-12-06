@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""XCL tip bot for Discord. Token comes from DISCORD_TOKEN in /root/tipbot/secrets.env."""
+"""XCL tip bot for Discord. Token comes from DISCORD_TOKEN in /root/tipbot/secrets.env.
+
+Slash commands only, so the bot needs no privileged intents. Invite it with the
+`bot` and `applications.commands` scopes and the Send Messages permission.
+Whoever is tipped gets a direct message, so private tips still reach them.
+"""
 import asyncio, os
 import discord
 from discord import app_commands
@@ -22,6 +27,15 @@ async def run(fn, *a):
     return await asyncio.to_thread(fn, *a)
 
 
+async def notify(user, text):
+    """DM someone. Returns False if their DMs are closed."""
+    try:
+        await user.send(text)
+        return True
+    except (discord.Forbidden, discord.HTTPException):
+        return False
+
+
 @tree.command(description='Show your XCL tip balance')
 async def balance(inter: discord.Interaction):
     a = acct_of(inter.user)
@@ -37,15 +51,26 @@ async def deposit(inter: discord.Interaction):
 
 
 @tree.command(description='Tip XCL to someone')
-@app_commands.describe(user='Who to tip', amount='Amount of XCL, e.g. 5 or 0.5')
-async def tip(inter: discord.Interaction, user: discord.User, amount: str):
+@app_commands.describe(user='Who to tip', amount='Amount of XCL, e.g. 5 or 0.5',
+                       private='Only you and the person you tip will know about it')
+async def tip(inter: discord.Interaction, user: discord.User, amount: str, private: bool = False):
     if user.bot:
         return await inter.response.send_message("Bots can't receive tips.", ephemeral=True)
+    dst = acct_of(user)
     try:
-        sats = await run(tipcore.tip, c, acct_of(inter.user), acct_of(user), amount)
+        sats = await run(tipcore.tip, c, acct_of(inter.user), dst, amount)
     except TipError as e:
         return await inter.response.send_message(str(e), ephemeral=True)
-    await inter.response.send_message(f'{inter.user.mention} tipped {user.mention} **{tipcore.fmt(sats)}**')
+    where = inter.guild.name if inter.guild else None
+    text = tipcore.tip_notice(f'@{inter.user.name}', sats, where, tipcore.balance(c, dst))
+    if private:
+        await inter.response.defer(ephemeral=True)
+        told = await notify(user, text)
+        note = '' if told else " They have direct messages turned off, so they weren't notified. They'll see it in /balance."
+        await inter.followup.send(f'You privately tipped {user.mention} **{tipcore.fmt(sats)}**.{note}', ephemeral=True)
+    else:
+        await inter.response.send_message(f'{inter.user.mention} tipped {user.mention} **{tipcore.fmt(sats)}**')
+        await notify(user, text)
 
 
 @tree.command(description='Withdraw XCL to an address')
