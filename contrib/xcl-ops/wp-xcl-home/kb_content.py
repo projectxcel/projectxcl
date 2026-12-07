@@ -299,6 +299,8 @@ Anything else using the XCL name, including look-alike usernames, is not us. Dis
 "faq": ("FAQ", "Quick answers to common questions.", """
 <h2>Is XCL on an exchange?</h2>
 <p>Not yet. You can get XCL from the faucet, by mining, through bounties, or from other people. On ChaosSnail, wXCL trades on ChaosSwap.</p>
+<h2>Which XCL token on ChaosSnail is the real one?</h2>
+<p>Only <b>wXCL</b> (Wrapped XCL) at <code>0xe0Bc89DD2236a8705CDb4D625961c498b0802AF0</code>. It is minted by the bridge, and every wXCL is backed by one XCL. The ChaosSnail explorer also shows an older token named "ProjectExcelsior" with the symbol XCL. That was an early test token made before the bridge existed. It isn't backed by anything, can't be bridged, and isn't part of Project XCL. The XCL mobile wallet marks the real wXCL with a ✓ and warns about other tokens that use the XCL name.</p>
 <h2>Do I need to buy anything?</h2>
 <p>No. A normal computer can mine XCL, and the faucet gives free XCL every day.</p>
 <h2>Who holds the most XCL?</h2>
