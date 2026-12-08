@@ -78,7 +78,7 @@ PAGES = {
 <tr><td>Your own wallet</td><td>Shows at once as pending, safe after a few confirmations</td></tr>
 <tr><td>Tip bot deposits</td><td>3 confirmations (about 3 minutes)</td></tr>
 <tr><td>Pay with XCL invoices</td><td>3 confirmations</td></tr>
-<tr><td>Bridge to wXCL</td><td>6 confirmations up to 250 XCL, 30 up to 2,000 XCL, a manual check above that</td></tr>
+<tr><td>Bridge to wXCL</td><td>10 confirmations up to 100 XCL, 60 up to 1,000, 240 up to 5,000, 1,440 above that</td></tr>
 <tr><td>Mining rewards</td><td>100 confirmations (about 100 minutes)</td></tr>
 </table>
 <p>You can look up any address or transaction on the <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">XCL explorer</a>.</p>
@@ -210,11 +210,18 @@ goto loop</pre>
 <h2>How long deposits take</h2>
 <table>
 <tr><th>Deposit</th><th>wXCL minted after</th></tr>
-<tr><td>Up to 250 XCL</td><td>6 confirmations (about 6 minutes)</td></tr>
-<tr><td>250 to 2,000 XCL</td><td>30 confirmations (about 30 minutes)</td></tr>
-<tr><td>Over 2,000 XCL</td><td>A manual check by the team, usually within a day</td></tr>
+<tr><td>Up to 100 XCL</td><td>10 confirmations (about 10 minutes)</td></tr>
+<tr><td>100 to 1,000 XCL</td><td>60 confirmations (about 1 hour)</td></tr>
+<tr><td>1,000 to 5,000 XCL</td><td>240 confirmations (about 4 hours)</td></tr>
+<tr><td>Over 5,000 XCL</td><td>1,440 confirmations (about 1 day)</td></tr>
 </table>
-<p>The XCL network is still small, so bigger deposits wait longer to keep the bridge safe. If a lot has been bridged in the last 24 hours, a deposit may also wait for a manual check. These limits will relax as more miners join.</p>
+<p>It's all automatic: no one has to approve your deposit. The XCL network is still small, so bigger deposits wait longer to keep the bridge safe. A deposit can also wait longer when:</p>
+<ul>
+<li><b>A lot was bridged recently.</b> The bridge mints at most 2,000 XCL in any 24 hours. Deposits beyond that wait in line and mint in order as room frees up.</li>
+<li><b>Mining power drops suddenly.</b> Confirmations only count for the real mining work behind them, so a deposit may wait until mining picks up again. If it doesn't, the deposit still mints after 3 times its confirmations and 24 hours.</li>
+<li><b>The network rewrites recent blocks.</b> Minting stops for a few hours, then resumes by itself.</li>
+</ul>
+<p>Nothing is lost while a deposit waits. These limits will relax as more miners join.</p>
 <h2>wXCL → XCL</h2>
 <ol>
 <li>On the bridge, choose <i>Burn</i>, enter your XCL address and the amount.</li>
