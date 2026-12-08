@@ -298,6 +298,9 @@ Anything else using the XCL name, including look-alike usernames, is not us. Dis
 <tr><td>Chain ID</td><td><code>13371337</code></td></tr>
 <tr><td>RPC</td><td><code>https://rpc.chaossnail.com</code></td></tr>
 <tr><td>Gas token</td><td>CHAOS</td></tr>
+<tr><td>CHAOS block reward</td><td>0.1 CHAOS per block (half to the validator, half to the gas faucet), 20% less each year (every 15,768,000 blocks)</td></tr>
+<tr><td>CHAOS supply</td><td>About 118,000 as of December 2026: 3,000 at launch, a one-time 100,000 to the gas faucet, and block rewards since block 15,053,700</td></tr>
+<tr><td>CHAOS max supply</td><td>About 7.99 million, ever (rewards level off near 7.88 million, plus the 103,000 at the start)</td></tr>
 <tr><td>wXCL contract</td><td><code>0xe0Bc89DD2236a8705CDb4D625961c498b0802AF0</code></td></tr>
 <tr><td>Explorer</td><td><a href="https://explorer.chaossnail.com/" target="_blank" rel="noopener">explorer.chaossnail.com</a></td></tr>
 </table>
@@ -306,6 +309,8 @@ Anything else using the XCL name, including look-alike usernames, is not us. Dis
 "faq": ("FAQ", "Quick answers to common questions.", """
 <h2>Is XCL on an exchange?</h2>
 <p>Not yet. You can get XCL from the faucet, by mining, through bounties, or from other people. On ChaosSnail, wXCL trades on ChaosSwap.</p>
+<h2>How much CHAOS is there?</h2>
+<p>CHAOS is ChaosSnail's gas coin. About 118,000 CHAOS exists as of December 2026, and most of it sits in the <a href="https://faucet.chaossnail.com/" target="_blank" rel="noopener">gas faucet</a> so anyone can get free gas. Each ChaosSnail block creates 0.1 CHAOS, and that drops 20% every year, so the total can never go past about 7.99 million. Details are on the <a href="kb:network-facts">Network facts</a> page.</p>
 <h2>Which XCL token on ChaosSnail is the real one?</h2>
 <p>Only <b>wXCL</b> (Wrapped XCL) at <code>0xe0Bc89DD2236a8705CDb4D625961c498b0802AF0</code>. It is minted by the bridge, and every wXCL is backed by one XCL. The ChaosSnail explorer also shows an older token named "ProjectExcelsior" with the symbol XCL. That was an early test token made before the bridge existed. It isn't backed by anything, can't be bridged, and isn't part of Project XCL. The XCL mobile wallet marks the real wXCL with a ✓ and warns about other tokens that use the XCL name.</p>
 <h2>Do I need to buy anything?</h2>
