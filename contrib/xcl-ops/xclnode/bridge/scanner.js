@@ -5,6 +5,14 @@
 // - ADVANCED FIX: supports MULTIPLE deposits to the SAME address by tracking processed outpoints (txid:vout)
 // - Dec 2026: size-based confirmations, a daily auto-mint limit, manual approval for large
 //   deposits, and a reorg guard that pauses the bridge (see bridge-limits.json / approve.js)
+// - Dec 8 2026: fully automatic safeguards, no manual approval needed:
+//   * every deposit size has a confirmation tier (big deposits just wait longer)
+//   * confirmations must also carry real proof-of-work: blocks made easy by stall protection
+//     count only for the work they contain, so a miner who withholds hashrate can't
+//     confirm a deposit with cheap blocks
+//   * a rolling 24h mint cap; extra deposits queue in order and mint when there's room
+//   * any reorg of 3+ blocks starts a cooldown with no minting; a reorg that removes an
+//     already-minted deposit pauses the bridge, which resumes on its own after a day
 
 require("dotenv").config();
 const fs = require("fs");
@@ -60,10 +68,21 @@ const APPROVALS_FILE = path.join(__dirname, "approvals.json");
 const PAUSE_FILE = path.join(__dirname, "PAUSED");
 const COIN = 100000000n;
 const DEFAULT_LIMITS = {
-  // Deposits up to `upTo` XCL need `confirmations`. Anything above the last tier needs approval.
-  tiers: [{ upTo: 250, confirmations: 6 }, { upTo: 2000, confirmations: 30 }],
-  dailyAutoMintXcl: 5000, // rolling 24 hours; beyond this, deposits wait for approval
-  reorgWatchBlocks: 300,  // keep checking this many recent minted deposits for reorgs
+  // Deposits up to `upTo` XCL need `confirmations`. upTo null = any size.
+  tiers: [
+    { upTo: 100, confirmations: 10 },
+    { upTo: 1000, confirmations: 60 },
+    { upTo: 5000, confirmations: 240 },
+    { upTo: null, confirmations: 1440 },
+  ],
+  dailyAutoMintXcl: 2000,      // rolling 24 hours; extra deposits queue until there's room
+  reorgWatchBlocks: 1440,      // keep checking recent minted deposits for reorgs this far back
+  workRefBlocks: 90,           // "normal" block work = median difficulty of this many blocks before the deposit
+  fallbackConfMultiplier: 3,   // if work stays low (hashrate left), a deposit still mints after
+  fallbackMinHours: 24,        //   3x the confirmations AND 24 hours, so nothing waits forever
+  reorgCooldownDepth: 3,       // a reorg this deep or deeper...
+  reorgCooldownHours: 6,       //   ...stops minting for this long
+  autoResumeHours: 24,         // a reorg pause (not a manual one) lifts itself after this long
 };
 function readJson(file, dflt) {
   try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { return dflt; }
@@ -73,10 +92,26 @@ function limits() {
 }
 function requiredConfs(sats) {
   const L = limits();
-  for (const t of L.tiers) if (sats <= BigInt(Math.round(t.upTo)) * COIN) return Math.max(CONFIRMATIONS, t.confirmations);
-  return Infinity; // needs approval
+  for (const t of L.tiers) {
+    if (t.upTo == null || sats <= BigInt(Math.round(t.upTo)) * COIN) return Math.max(CONFIRMATIONS, t.confirmations);
+  }
+  return Infinity; // only if bridge-limits.json has no open-ended tier
 }
-function isPaused() { return fs.existsSync(PAUSE_FILE); }
+function isPaused() {
+  if (!fs.existsSync(PAUSE_FILE)) return false;
+  // Reorg pauses lift themselves; a manual pause (approve.js --pause) stays until --unpause.
+  try {
+    const txt = fs.readFileSync(PAUSE_FILE, "utf8");
+    const hrs = Number(limits().autoResumeHours) || 0;
+    const age = Date.now() - fs.statSync(PAUSE_FILE).mtimeMs;
+    if (hrs > 0 && !/by hand/.test(txt) && age > hrs * 3600 * 1000) {
+      fs.unlinkSync(PAUSE_FILE);
+      logger.warn({ was: txt.trim() }, "Bridge auto-resumed after reorg pause");
+      return false;
+    }
+  } catch (e) { /* fall through: stay paused */ }
+  return true;
+}
 function pauseBridge(reason) {
   if (!isPaused()) fs.writeFileSync(PAUSE_FILE, new Date().toISOString() + " " + reason + "\n");
   logger.error({ reason }, "BRIDGE PAUSED");
@@ -85,6 +120,56 @@ function isApproved(opKey) {
   const a = readJson(APPROVALS_FILE, { approved: [] });
   return Array.isArray(a.approved) && a.approved.indexOf(opKey) !== -1;
 }
+// ---- chain view: recent block hashes + difficulty, to spot reorgs and weigh confirmations by work ----
+async function updateChainView(rpc, state, tip) {
+  const L = limits();
+  const keep = Math.max(Number(L.reorgWatchBlocks) || 0, 1440) + (Number(L.workRefBlocks) || 90) + 10;
+  const lo = Math.max(0, tip - keep);
+  const chain = state.chain = state.chain || {};
+  let forkLow = null;
+  const oldTip = Object.keys(chain).reduce((m, k) => Math.max(m, Number(k)), -1);
+  for (let h = oldTip; h > tip; h--) { if (chain[h]) { forkLow = h; delete chain[h]; } } // chain got shorter
+  for (let h = tip; h >= lo; h--) {
+    const hash = await rpc.call("getblockhash", [h]);
+    if (chain[h] && chain[h][0] === hash) break; // everything below matches too
+    if (chain[h]) forkLow = h;
+    const hd = await rpc.call("getblockheader", [hash]);
+    chain[h] = [hash, Number(hd.difficulty), Number(hd.time)];
+  }
+  for (const k of Object.keys(chain)) if (Number(k) < lo) delete chain[k];
+
+  if (forkLow != null) {
+    const depth = Math.max(oldTip, tip) - forkLow + 1;
+    logger.warn({ forkLow, depth, tip }, "Chain reorganization seen");
+    // Rescan from the fork; held deposits above it are dropped and re-found if they were re-mined.
+    if (state.lastHeight != null && state.lastHeight > forkLow) state.lastHeight = forkLow;
+    for (const k of Object.keys(state.pending || {})) {
+      if (state.pending[k].height >= forkLow) delete state.pending[k];
+    }
+    if (depth >= (Number(L.reorgCooldownDepth) || 3)) {
+      state.cooldownUntil = Date.now() + (Number(L.reorgCooldownHours) || 6) * 3600 * 1000;
+      state.cooldownReason = "reorg of " + depth + " blocks at height " + forkLow;
+      logger.error({ until: new Date(state.cooldownUntil).toISOString(), depth }, "Reorg cooldown: minting stopped");
+    }
+  }
+}
+
+// Confirmations weighted by proof-of-work: total difficulty since the deposit divided by the
+// median difficulty of the blocks just before it. Cheap stall-protection blocks add little.
+function workConfs(state, d, tip) {
+  const chain = state.chain || {};
+  const n = Number(limits().workRefBlocks) || 90;
+  const ref = [];
+  for (let h = d.height - n; h < d.height; h++) if (chain[h]) ref.push(chain[h][1]);
+  if (ref.length < Math.min(10, n) || !chain[d.height]) return null; // not enough history: count blocks only
+  ref.sort((a, b) => a - b);
+  const median = ref[Math.floor(ref.length / 2)];
+  if (!(median > 0)) return null;
+  let sum = 0;
+  for (let h = d.height; h <= tip; h++) if (chain[h]) sum += chain[h][1];
+  return Math.floor(sum / median + 1e-9);
+}
+
 function autoMintedLast24h(state) {
   const cutoff = Date.now() - 24 * 3600 * 1000;
   state.mintLog = (state.mintLog || []).filter((m) => m.t >= cutoff);
@@ -206,16 +291,27 @@ async function mintDeposit(deposits, state, d, auto) {
 }
 
 // Decide what to do with a deposit that has at least the base confirmations.
-async function handleDeposit(deposits, state, d, confs) {
+// Returns true if this deposit is waiting only for room under the daily cap.
+async function handleDeposit(deposits, state, d, confs, tip, queueBlocked) {
   const rec = deposits[d.addr];
   const sats = BigInt(d.sats);
+  const L = limits();
   const need = requiredConfs(sats);
-  const approved = isApproved(d.opKey);
-  const withinDaily = autoMintedLast24h(state) + sats <= BigInt(Math.round(limits().dailyAutoMintXcl)) * COIN;
+  const approved = isApproved(d.opKey); // optional manual override; never required
+  if (!d.firstSeen) d.firstSeen = Date.now();
+  const wc = workConfs(state, d, tip);
+  const enoughWork = wc == null || wc >= need;
+  const ageH = (Date.now() - d.firstSeen) / 3600000;
+  const fallback = confs >= need * (Number(L.fallbackConfMultiplier) || 3) && ageH >= (Number(L.fallbackMinHours) || 24);
+  const confirmed = need !== Infinity && confs >= need && (enoughWork || fallback);
+  const minted24 = autoMintedLast24h(state);
+  // A deposit bigger than the whole cap can still mint, but only when nothing else was minted in 24h.
+  const withinDaily = minted24 === 0n || minted24 + sats <= BigInt(Math.round(L.dailyAutoMintXcl)) * COIN;
+  const cooling = state.cooldownUntil && Date.now() < state.cooldownUntil;
 
   let go = false, auto = false;
   if (approved) go = true;
-  else if (need !== Infinity && confs >= need && withinDaily) { go = true; auto = true; }
+  else if (confirmed && withinDaily && !queueBlocked && !cooling) { go = true; auto = true; }
 
   if (go && !isPaused() && !(d.nextTry && Date.now() < d.nextTry)) {
     const ok = await mintDeposit(deposits, state, d, auto);
@@ -225,30 +321,43 @@ async function handleDeposit(deposits, state, d, confs) {
 
   const reason = isPaused() ? "bridge_paused"
     : approved ? "retrying"
-    : need === Infinity ? "needs_approval_large"
-    : !withinDaily ? "needs_approval_daily_limit"
-    : "waiting_confirmations";
+    : need === Infinity ? "no_tier"
+    : confs < need ? "waiting_confirmations"
+    : !confirmed ? "waiting_work"
+    : cooling ? "chain_cooldown"
+    : "daily_limit_queue";
   if (!state.pending[d.opKey] || state.pending[d.opKey].reason !== reason) {
-    logger.info({ outpoint: d.opKey, sats: d.sats, confs, need: need === Infinity ? "approval" : need, reason }, "Deposit held");
+    logger.info({ outpoint: d.opKey, sats: d.sats, confs, workConfs: wc, need: need === Infinity ? null : need, reason }, "Deposit held");
   }
-  state.pending[d.opKey] = Object.assign({}, d, { reason, need: need === Infinity ? null : need, confs, evmTo: rec && rec.evmTo });
-  if (rec) { rec.status = reason === "waiting_confirmations" ? "seen_unconfirmed" : "held"; rec.holdReason = reason; deposits[d.addr] = rec; }
+  state.pending[d.opKey] = Object.assign({}, d, { reason, need: need === Infinity ? null : need, confs, workConfs: wc, evmTo: rec && rec.evmTo });
+  if (rec) {
+    rec.status = (reason === "waiting_confirmations" || reason === "waiting_work") ? "seen_unconfirmed" : "held";
+    rec.holdReason = reason; deposits[d.addr] = rec;
+  }
+  return reason === "daily_limit_queue";
 }
 
 // Re-check held deposits and watch recently minted ones for chain reorganizations.
 async function processPending(rpc, deposits, state, tip) {
   state.pending = state.pending || {};
-  for (const opKey of Object.keys(state.pending)) {
+  // Oldest first, and once one deposit is waiting for room under the cap, later ones wait behind it.
+  const keys = Object.keys(state.pending).sort((a, b) =>
+    (state.pending[a].height - state.pending[b].height) || (a < b ? -1 : 1));
+  let queueBlocked = false;
+  for (const opKey of keys) {
     const d = state.pending[opKey];
+    if (!d) continue;
     let hashNow = null;
     try { hashNow = await rpc.call("getblockhash", [d.height]); } catch (e) { hashNow = null; }
     if (hashNow !== d.blockHash) {
-      logger.error({ outpoint: opKey, height: d.height }, "Held deposit's block is no longer in the chain; dropped");
+      // Not minted yet, so nothing is lost: drop it and rescan from there. If the transaction
+      // was re-mined in the new chain it is found again and starts confirming from scratch.
+      logger.warn({ outpoint: opKey, height: d.height }, "Held deposit's block left the chain; rescanning");
       delete state.pending[opKey];
-      pauseBridge("reorg: held deposit " + opKey + " at height " + d.height + " disappeared");
+      if (state.lastHeight != null && state.lastHeight > d.height) state.lastHeight = d.height;
       continue;
     }
-    await handleDeposit(deposits, state, d, tip - d.height + 1);
+    if (await handleDeposit(deposits, state, d, tip - d.height + 1, tip, queueBlocked)) queueBlocked = true;
   }
 
   const watch = limits().reorgWatchBlocks;
@@ -271,6 +380,8 @@ async function scanOnce() {
 
   const tip = await rpc.call("getblockcount");
 
+  await updateChainView(rpc, state, tip);
+  isPaused(); // lets an expired reorg pause lift itself even when nothing is waiting
   await processPending(rpc, deposits, state, tip);
   saveDeposits(deposits);
   saveState(state);
@@ -328,9 +439,9 @@ async function scanOnce() {
           if (rec.processedOutpoints.indexOf(opKey) !== -1) continue;
           if (state.pending[opKey]) continue; // already held; processPending handles it
 
-          await handleDeposit(deposits, state,
-            { opKey, addr, txid, vout: voutIndex, sats: sats.toString(), height: h, blockHash },
-            effectiveConfs);
+          state.pending[opKey] = { opKey, addr, txid, vout: voutIndex, sats: sats.toString(), height: h, blockHash,
+            firstSeen: Date.now(), reason: "new", confs: effectiveConfs, evmTo: rec.evmTo };
+          logger.info({ outpoint: opKey, sats: sats.toString(), height: h }, "Deposit found");
         }
       }
     }
@@ -340,6 +451,10 @@ async function scanOnce() {
     state.lastHeight = h + 1;
     saveState(state);
   }
+
+  await processPending(rpc, deposits, state, tip);
+  saveDeposits(deposits);
+  saveState(state);
 }
 
 async function main() {
@@ -367,7 +482,11 @@ async function main() {
   }
 }
 
-main().catch((e) => {
-  logger.error(e, "Fatal");
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((e) => {
+    logger.error(e, "Fatal");
+    process.exit(1);
+  });
+} else {
+  module.exports = { scanOnce, requiredConfs, workConfs, limits }; // for tests
+}

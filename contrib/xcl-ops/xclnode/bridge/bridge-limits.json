@@ -1,8 +1,16 @@
 {
   "tiers": [
-    { "upTo": 250, "confirmations": 6 },
-    { "upTo": 2000, "confirmations": 30 }
+    { "upTo": 100, "confirmations": 10 },
+    { "upTo": 1000, "confirmations": 60 },
+    { "upTo": 5000, "confirmations": 240 },
+    { "upTo": null, "confirmations": 1440 }
   ],
-  "dailyAutoMintXcl": 5000,
-  "reorgWatchBlocks": 300
+  "dailyAutoMintXcl": 2000,
+  "reorgWatchBlocks": 1440,
+  "workRefBlocks": 90,
+  "fallbackConfMultiplier": 3,
+  "fallbackMinHours": 24,
+  "reorgCooldownDepth": 3,
+  "reorgCooldownHours": 6,
+  "autoResumeHours": 24
 }

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Bridge approvals for held XCL -> wXCL deposits.
+// Bridge tools. Deposits mint automatically (see README.md); approval is optional, never required.
 //   node approve.js              list held deposits and whether the bridge is paused
-//   node approve.js TXID:VOUT    approve one held deposit (it mints on the next scan)
-//   node approve.js --unpause    resume after checking a reorg warning
+//   node approve.js TXID:VOUT    optional: let one waiting deposit skip the rules
+//   node approve.js --unpause    resume now (reorg pauses also lift by themselves after 24h)
 //   node approve.js --pause      stop all minting now
 const fs = require("fs");
 const path = require("path");
@@ -20,7 +20,7 @@ const pending = state.pending || {};
 if (!arg) {
   if (fs.existsSync(PAUSE)) console.log("PAUSED: " + fs.readFileSync(PAUSE, "utf8").trim() + "\n");
   const keys = Object.keys(pending);
-  if (!keys.length) { console.log("No held deposits."); process.exit(0); }
+  if (!keys.length) { console.log("No deposits waiting."); process.exit(0); }
   for (const k of keys) {
     const d = pending[k];
     console.log(`${k}\n  ${(Number(d.sats) / 1e8).toLocaleString()} XCL -> ${d.evmTo}\n  height ${d.height}, ${d.confs} confirmations, reason: ${d.reason}${d.need ? " (needs " + d.need + ")" : ""}\n`);
