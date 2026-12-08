@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/projectxcel/projectxcl/security/policy
+    about: Please report security problems privately, not as a public issue.
+  - name: Questions and help (Telegram)
+    url: https://t.me/projectxcl
+    about: Ask the community about wallets, mining and using XCL.
+  - name: Questions and help (Discord)
+    url: https://discord.gg/yc9zTTuB73
+    about: Ask the community about wallets, mining and using XCL.
