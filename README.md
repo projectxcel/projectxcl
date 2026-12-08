@@ -1,85 +1,115 @@
-Projectxcl Core integration/staging tree
-=====================================
+XCL Core (Project Excelsior)
+============================
 
-[![Build Status](https://travis-ci.org/projectxcl-project/projectxcl.svg?branch=master)](https://travis-ci.org/projectxcl-project/projectxcl)
+[![Release builds](https://github.com/projectxcel/projectxcl/actions/workflows/release-builds.yml/badge.svg)](https://github.com/projectxcel/projectxcl/actions/workflows/release-builds.yml)
+[![Latest release](https://img.shields.io/github/v/release/projectxcel/projectxcl)](https://github.com/projectxcel/projectxcl/releases/latest)
 
-https://projectxcl.org
+XCL is a scrypt proof-of-work cryptocurrency with 1-minute blocks, based on
+Litecoin Core. This repository is **XCL Core**, the full node and desktop wallet.
+Anyone can run it, mine with it, or build on it.
 
-What is Projectxcl?
-----------------
+**Website:** [projectxcl.com](https://projectxcl.com) ·
+**Start here:** [new to XCL?](https://projectxcl.com/?page_id=138) ·
+**Explorer:** [explorer.projectxcl.com](https://explorer.projectxcl.com)
 
-Projectxcl is an experimental digital currency that enables instant payments to
-anyone, anywhere in the world. Projectxcl uses peer-to-peer technology to operate
-with no central authority: managing transactions and issuing money are carried
-out collectively by the network. Projectxcl Core is the name of open source
-software which enables the use of this currency.
+Download
+--------
 
-For more information, as well as an immediately useable, binary version of
-the Projectxcl Core software, see [https://projectxcl.org](https://projectxcl.org).
+Get the latest XCL Core for Windows, macOS 15 or later (Apple Silicon and Intel) and Linux from
+[Releases](https://github.com/projectxcel/projectxcl/releases/latest).
+
+- **Android:** [XCL Wallet](https://github.com/projectxcel/androidwallet/releases), open source
+- **Release notes:** [doc/release-notes](doc/release-notes)
+
+Network facts
+-------------
+
+| | |
+|---|---|
+| Algorithm | Scrypt proof-of-work |
+| Block time | 1 minute |
+| Difficulty | LWMA-1, adjusted every block (90-block window) from block 15,000 |
+| Stall protection | From block 15,000: if no block is found for 30 minutes, difficulty halves, then halves again every 5 minutes, so the chain keeps moving if a large miner leaves |
+| Block reward | 50 XCL, halving every 2,102,400 blocks (about 4 years) |
+| Max supply | About 210.24 million XCL |
+| Coinbase maturity | 100 blocks |
+| Addresses | `xcl1…` (bech32, recommended) and `X…` (legacy) |
+| Ports | P2P 9888, RPC 9332 |
+| DNS seed | `seed.projectxcl.com` |
+| Network magic | `c7 c8 c5 ad` |
+| Genesis hash | `94e01e42b72f879cb8db253ce2d74b749c338e73e428aff2bf6dd75db6ddf316` |
+| Mainnet launch | April 8, 2025 |
+
+XCL had public test networks in 2021 and 2022 ("V1"). Those were tests only:
+their coins have no value and don't work on this chain, and current nodes reject them.
+
+Mining
+------
+
+- **Public pool:** [pool.projectxcl.com](https://pool.projectxcl.com), with 0% fee and PPLNS payouts from 1 XCL
+  - CPU/GPU: `stratum+tcp://pool.projectxcl.com:3333`
+  - Scrypt ASICs: `stratum+tcp://pool.projectxcl.com:3334`
+  - Username: your XCL address (add `.workername` if you like). Password: `x`
+  - Example: `cpuminer -a scrypt -o stratum+tcp://pool.projectxcl.com:3333 -u YOUR_ADDRESS.rig1 -p x`
+- **Solo mining:** run XCL Core with `server=1` and point your miner at its RPC port, or use the built-in `generatetoaddress`.
+- Running another public pool earns a bounty. More pools make the network stronger.
+
+The XCL ecosystem
+-----------------
+
+| Service | What it does |
+|---|---|
+| [Faucet](https://faucet.projectxcl.com) | 2 free XCL a day to try things out |
+| Tip bots | [@XCLTIPBOT](https://t.me/XCLTIPBOT) on Telegram and XCL Tip Bot on [Discord](https://discord.gg/yc9zTTuB73) |
+| [Pay with XCL](https://pay.projectxcl.com) | Invoices and webhooks so any website can accept XCL |
+| [Transparency](https://community.projectxcl.com) | Every large holder, the bridge reserve, the community wallet and every bonus payment, live |
+| [ChaosSnail](https://chaossnail.com) | An EVM Layer 2 with a 1:1 bridge for XCL. Bridged XCL is **wXCL**, contract `0xe0Bc89DD2236a8705CDb4D625961c498b0802AF0`; no other token is wXCL |
+
+The code for the pool, faucet, tip bots, payments, transparency page and monitoring
+is in [contrib/xcl-ops](contrib/xcl-ops).
+
+Building from source
+--------------------
+
+XCL Core builds the same way as Litecoin Core 0.21:
+
+- Linux: [doc/build-unix.md](doc/build-unix.md)
+- macOS: [doc/build-osx.md](doc/build-osx.md)
+- Windows: [doc/build-windows.md](doc/build-windows.md)
+- FreeBSD, NetBSD, OpenBSD: see the other `doc/build-*.md` files
+
+Quick version on Ubuntu or Debian, once dependencies are installed:
+
+```
+./autogen.sh
+./configure
+make -j"$(nproc)"
+make check   # unit tests
+```
+
+Official releases are built by GitHub Actions ([.github/workflows](.github/workflows)).
+
+Contributing
+------------
+
+- Bugs and ideas: [open an issue](https://github.com/projectxcel/projectxcl/issues). Useful bug reports can earn a bounty.
+- Code: pull requests against `master` are welcome. Please test changes, and add or update unit tests (`src/test`) and functional tests (`test/functional`) where they apply. Consensus changes need discussion in an issue first.
+- Paid work: the [bounty board](https://community.projectxcl.com/#bounties) pays for nodes, pools, guides, translations and bug reports.
+
+Community and safety
+--------------------
+
+[Telegram](https://t.me/projectxcl) · [Discord](https://discord.gg/yc9zTTuB73) ·
+[X (@ProjectXCL)](https://x.com/ProjectXCL) · Developer: @Projectxcldev on Telegram
+
+No one from XCL will ever message you first or ask for your recovery phrase.
+Only download wallets from this GitHub organization or links on projectxcl.com.
+
+XCL is an experimental community project with no promise of value.
 
 License
 -------
 
-Projectxcl Core is released under the terms of the MIT license. See [COPYING](COPYING) for more
-information or see https://opensource.org/licenses/MIT.
-
-Development Process
--------------------
-
-The `master` branch is regularly built (see `doc/build-*.md` for instructions) and tested, but it is not guaranteed to be
-completely stable. [Tags](https://github.com/projectxcl-project/projectxcl/tags) are created
-regularly from release branches to indicate new official, stable release versions of Projectxcl Core.
-
-The https://github.com/projectxcl-project/gui repository is used exclusively for the
-development of the GUI. Its master branch is identical in all monotree
-repositories. Release branches and tags do not exist, so please do not fork
-that repository unless it is for development reasons.
-
-The contribution workflow is described in [CONTRIBUTING.md](CONTRIBUTING.md)
-and useful hints for developers can be found in [doc/developer-notes.md](doc/developer-notes.md).
-
-The developer [mailing list](https://groups.google.com/forum/#!forum/projectxcl-dev)
-should be used to discuss complicated or controversial changes before working
-on a patch set.
-
-Developer IRC can be found on Freenode at #projectxcl-dev.
-
-Testing
--------
-
-Testing and code review is the bottleneck for development; we get more pull
-requests than we can review and test on short notice. Please be patient and help out by testing
-other people's pull requests, and remember this is a security-critical project where any mistake might cost people
-lots of money.
-
-### Automated Testing
-
-Developers are strongly encouraged to write [unit tests](src/test/README.md) for new code, and to
-submit new unit tests for old code. Unit tests can be compiled and run
-(assuming they weren't disabled in configure) with: `make check`. Further details on running
-and extending unit tests can be found in [/src/test/README.md](/src/test/README.md).
-
-There are also [regression and integration tests](/test), written
-in Python, that are run automatically on the build server.
-These tests can be run (if the [test dependencies](/test) are installed) with: `test/functional/test_runner.py`
-
-The Travis CI system makes sure that every pull request is built for Windows, Linux, and macOS, and that unit/sanity tests are run automatically.
-
-### Manual Quality Assurance (QA) Testing
-
-Changes should be tested by somebody other than the developer who wrote the
-code. This is especially important for large or high-risk changes. It is useful
-to add a test plan to the pull request description if testing the changes is
-not straightforward.
-
-Translations
-------------
-
-We only accept translation fixes that are submitted through [Bitcoin Core's Transifex page](https://www.transifex.com/projects/p/bitcoin/).
-Translations are converted to Projectxcl periodically.
-
-Translations are periodically pulled from Transifex and merged into the git repository. See the
-[translation process](doc/translation_process.md) for details on how this works.
-
-**Important**: We do not accept translation changes as GitHub pull requests because the next
-pull from Transifex would automatically overwrite them again.
+XCL Core is released under the MIT license. See [COPYING](COPYING) or
+https://opensource.org/licenses/MIT. It is based on Litecoin Core and Bitcoin Core,
+and keeps their copyright notices.
