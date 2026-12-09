@@ -13,7 +13,7 @@ const XCL_GUIDE_TEMPLATE = 'page-xcl-guide.php';
 const XCL_GUIDE_ALIASES = array('page-add-chaossnail-metamask.php', 'page-legal-disclaimer.php');
 
 function xclg_sections() {
-  return array(array('The basics', array('what-is-xcl', 'wallets', 'addresses-and-confirmations')), array('Get XCL', array('xcl-faucet', 'mining-pool', 'solo-mining', 'bounties')), array('Use XCL', array('tip-bot', 'pay-with-xcl', 'bridge', 'add-to-metamask')), array('Stay safe', array('staying-safe')), array('Reference', array('network-facts', 'faq')));
+  return array(array('The basics', array('what-is-xcl', 'wallets', 'addresses-and-confirmations')), array('Get XCL', array('xcl-faucet', 'mining-pool', 'solo-mining', 'bounties')), array('Use XCL', array('tip-bot', 'pay-with-xcl', 'bridge', 'add-to-metamask', 'chaos-snail-name-service')), array('Stay safe', array('staying-safe')), array('Reference', array('network-facts', 'faq')));
 }
 
 function xclg_page($slug) {
