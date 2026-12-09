@@ -8,4 +8,6 @@ Renders the `[chaos_snail_name_service]` shortcode on the ".chaos names" page (p
 - "Your names" lists the wallet's names from the Blockscout API and lets the owner point each one at an address.
 
 Rules from the contract: 3-32 characters, a-z 0-9 and dashes, no leading/trailing dash.
-Prices per year: 3 chars 150 wXCL, 4 chars 50, 5 chars 20, 6+ 5 (read live on the page).
+Prices per year: 3 chars 150 wXCL, 4 chars 50, 5 chars 20, 6 chars 10, 7+ 5 (read live on the page).
+
+Link straight to a search with `?page_id=111&chaos=yourname`.

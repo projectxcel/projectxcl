@@ -101,7 +101,8 @@ class ChaosSnail_NameService_UI {
         <tr><td>3 characters</td><td data-len="3">…</td><td>xcl.chaos</td></tr>
         <tr><td>4 characters</td><td data-len="4">…</td><td>mine.chaos</td></tr>
         <tr><td>5 characters</td><td data-len="5">…</td><td>snail.chaos</td></tr>
-        <tr><td>6 or more</td><td data-len="6">…</td><td>satoshi.chaos</td></tr>
+        <tr><td>6 characters</td><td data-len="6">…</td><td>miners.chaos</td></tr>
+        <tr><td>7 or more</td><td data-len="7">…</td><td>satoshi.chaos</td></tr>
       </tbody>
     </table>
   </section>

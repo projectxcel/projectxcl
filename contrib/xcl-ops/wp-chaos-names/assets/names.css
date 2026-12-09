@@ -15,6 +15,7 @@
   display:grid;gap:18px;
 }
 .csn *{box-sizing:border-box}
+.csn [hidden]{display:none!important}
 .csn p,.xg-body .csn p{margin:0!important}
 .csn .csn-lead{font-size:1.05rem;line-height:1.65;color:#d6e4fb;margin:0 0 4px}
 .csn code,.csn .csn-mono{font-family:var(--c-mono);font-size:.88em}

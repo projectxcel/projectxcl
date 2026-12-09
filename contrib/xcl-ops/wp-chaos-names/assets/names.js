@@ -513,6 +513,6 @@
   renderWallet();
   loadPrices();
   syncWallet().catch(() => {});
-  const q = new URLSearchParams(location.search).get("name");
+  const q = new URLSearchParams(location.search).get("chaos");
   if (q) { el.name.value = q; search(q); }
 })();
