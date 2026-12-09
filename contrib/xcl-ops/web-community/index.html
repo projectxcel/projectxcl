@@ -105,9 +105,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}
   <p class="sub">Every wXCL on ChaosSnail should be backed by one XCL held by the bridge.</p>
   <div class="card"><div class="stats" style="margin:0">
     <div class="stat"><div class="k">XCL held by the bridge</div><div class="v" id="r-xcl">–</div></div>
-    <div class="stat"><div class="k">wXCL in circulation</div><div class="v" id="r-wxcl">–</div></div>
+    <div class="stat"><div class="k">wXCL total supply</div><div class="v" id="r-wxcl">–</div></div>
     <div class="stat"><div class="k">Difference</div><div class="v" id="r-diff">–</div><div class="s" id="r-at">–</div></div>
-  </div></div>
+  </div>
+  <div class="stats" style="margin:14px 0 0">
+    <div class="stat"><div class="k">wXCL burned</div><div class="v" id="r-burn">–</div><div class="s">sent to the dead address</div></div>
+    <div class="stat"><div class="k">wXCL in circulation</div><div class="v" id="r-circ">–</div><div class="s">total supply minus burned</div></div>
+  </div>
+  <p class="note"><b>Burned wXCL.</b> .chaos name fees, and some early test transfers, go to the dead address <a href="https://explorer.chaossnail.com/address/0x000000000000000000000000000000000000dEaD" target="_blank" rel="noopener"><code>0x…dEaD</code></a>. No one has the key to it, so that wXCL can never be spent or bridged back. It still counts in the total supply, and the XCL behind it stays locked in the bridge reserve for good. That XCL is out of circulation too.</p></div>
 </div></section>
 
 <section id="official"><div class="wrap">
@@ -182,6 +187,7 @@ const EXP='https://explorer.projectxcl.com';
 function ago(t){if(!t)return '–';const s=(Date.now()-new Date(typeof t==='number'?t*1000:t))/1000;if(s<60)return Math.floor(s)+'s ago';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'}
 function short(x,n=10){x=String(x||'');return x.length>2*n?x.slice(0,n)+'…'+x.slice(-6):x}
 const COLORS=['#1a6bff','#12a8ff','#00f0ff','#2ee6a6','#ffc35a','#8fa6cf'];
+async function burned(){const r=await fetch('https://rpc.chaossnail.com',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'eth_call',params:[{to:'0xe0Bc89DD2236a8705CDb4D625961c498b0802AF0',data:'0x70a08231000000000000000000000000000000000000000000000000000000000000dead'},'latest']})});const x=await r.json();return Number(BigInt(x.result))/1e18}
 async function j(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
 async function load(){
  try{const s=await j('/data/stats.json');
@@ -194,6 +200,7 @@ async function load(){
    $('r-diff').innerHTML='<span class="'+(d>=-0.001?'ok':'warn')+'">'+(d>=0?'+':'')+num(d,2)+'</span>';$('r-at').textContent='checked '+ago(b.updatedAt);
    $('backing').innerHTML='<span class="'+(d>=-0.001?'ok':'warn')+'">'+(b.xcl/b.wxcl*100).toFixed(2)+'%</span>';$('backing-s').textContent=num(b.xcl,0)+' XCL behind '+num(b.wxcl,0)+' wXCL'}
   else{$('r-diff').textContent='unavailable';$('backing').textContent='–'}
+  if(b.wxcl!=null)burned().then(x=>{$('r-burn').textContent=num(x,2);$('r-circ').textContent=num(b.wxcl-x,2)}).catch(()=>{$('r-burn').textContent='unavailable'});
   const founder=s.founder?s.founder.total:0, bridge=b.xcl||0, comm=s.community.balance+s.community.pending, pool=s.pool.balance+s.pool.immature+s.pool.pending;
   const rest=Math.max(0,c.supply-founder-bridge-comm-pool);
   const rows=[['Founder',founder],['Bridge reserve (backs wXCL)',bridge],['Community wallet',comm],['Pool (awaiting payout)',pool],['Everyone else',rest]];

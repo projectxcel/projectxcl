@@ -128,6 +128,7 @@ class ChaosSnail_NameService_UI {
       <li><b>A little CHAOS for gas.</b> It's free from <a href="https://faucet.chaossnail.com" target="_blank" rel="noopener">faucet.chaossnail.com</a>.</li>
     </ul>
     <p class="csn-muted">The first registration takes two wallet confirmations: one to let the name service take the exact wXCL price, and one to register. When a name expires, it has a short grace period in which only its owner can renew it.</p>
+    <p class="csn-muted">Name fees are burned: the wXCL goes to the dead address <span class="csn-mono">0x…dEaD</span>, where no one can spend it. The burned total is shown on the <a href="https://community.projectxcl.com/" target="_blank" rel="noopener">transparency page</a>.</p>
     <p class="csn-muted">Contracts: name service <a class="csn-mono" href="<?php echo esc_url($this->BLOCKSCOUT_BASE . '/address/' . $this->NAMESERVICE); ?>" target="_blank" rel="noopener"><?php echo esc_html(substr($this->NAMESERVICE, 0, 8) . '…' . substr($this->NAMESERVICE, -4)); ?></a> · resolver <a class="csn-mono" href="<?php echo esc_url($this->BLOCKSCOUT_BASE . '/address/' . $this->RESOLVER); ?>" target="_blank" rel="noopener"><?php echo esc_html(substr($this->RESOLVER, 0, 8) . '…' . substr($this->RESOLVER, -4)); ?></a> · names NFT <a class="csn-mono" href="<?php echo esc_url($this->BLOCKSCOUT_BASE . '/token/' . $this->NAMES_NFT); ?>" target="_blank" rel="noopener"><?php echo esc_html(substr($this->NAMES_NFT, 0, 8) . '…' . substr($this->NAMES_NFT, -4)); ?></a></p>
   </section>
 </div>
