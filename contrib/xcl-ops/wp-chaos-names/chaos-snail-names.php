@@ -2,14 +2,14 @@
 /*
 Plugin Name: ChaosSnail Name Service UI
 Description: Search, register, renew and point .chaos names on ChaosSnail. Use the [chaos_snail_name_service] shortcode.
-Version: 1.1.0
+Version: 1.1.1
 Author: Project Excelsior Dev
 */
 
 if (!defined('ABSPATH')) exit;
 
 class ChaosSnail_NameService_UI {
-  const VERSION = '1.1.0';
+  const VERSION = '1.1.1';
 
   // ---- UPDATE THESE IF YOU REDEPLOY ----
   private $RPC_URL         = 'https://rpc.chaossnail.com';
