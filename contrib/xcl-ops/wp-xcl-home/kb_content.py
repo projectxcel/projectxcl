@@ -288,7 +288,7 @@ Anything else using the XCL name, including look-alike usernames, is not us. Dis
 <tr><td>Genesis block hash</td><td><code style="word-break:break-all">94e01e42b72f879cb8db253ce2d74b749c338e73e428aff2bf6dd75db6ddf316</code></td></tr>
 <tr><td>Network magic</td><td><code>c7 c8 c5 ad</code></td></tr>
 <tr><td>DNS seed</td><td><code>seed.projectxcl.com</code></td></tr>
-<tr><td>Current version</td><td><a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">XCL Core 0.21.7</a></td></tr>
+<tr><td>Current version</td><td><a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">XCL Core 0.21.7.1</a></td></tr>
 <tr><td>Explorer</td><td><a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">explorer.projectxcl.com</a></td></tr>
 </table>
 <h2>ChaosSnail (Layer 2)</h2>

@@ -486,7 +486,7 @@ body.xclh p{margin:0}
         </a>
         <a class="xh-card" href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">
           <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></span>
-          <span class="xh-card-tag">Core v0.21.7</span>
+          <span class="xh-card-tag">Core v0.21.7.1</span>
           <h3>Wallet &amp; node</h3>
           <p>Download XCL Core for Windows or Linux to hold XCL, run a full node and mine solo. New nodes find peers through seed.projectxcl.com.</p>
           <span class="xh-card-cta">Download XCL Core &rarr;</span>
@@ -657,7 +657,7 @@ body.xclh p{margin:0}
         </a>
         <a class="xh-card" href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">
           <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span>
-          <span class="xh-card-tag">Core v0.21.7</span>
+          <span class="xh-card-tag">Core v0.21.7.1</span>
           <h3>XCL Wallets &amp; Node</h3>
           <p>Official XCL Core wallets for Windows and Linux, plus everything you need to run a node and mine.</p>
           <span class="xh-card-cta">Download &rarr;</span>
