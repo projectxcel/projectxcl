@@ -1933,6 +1933,11 @@ public:
 
     bool Condition(const CBlockIndex* pindex, const Consensus::Params& params) const override
     {
+        // XCL 0.21.7.1: a deployment that is switched off for good (MWEB on mainnet since
+        // 0.21.6) still has old blocks that signalled its bit. Those votes are known, not
+        // "unknown new rules", so don't count them for the warning.
+        const Consensus::BIP9Deployment& mweb = params.vDeployments[Consensus::DEPLOYMENT_MWEB];
+        if (bit == mweb.bit && mweb.nStartTime == Consensus::BIP9Deployment::NEVER_ACTIVE) return false;
         return pindex->nHeight >= params.MinBIP9WarningHeight &&
                ((pindex->nVersion & VERSIONBITS_TOP_MASK) == VERSIONBITS_TOP_BITS) &&
                ((pindex->nVersion >> bit) & 1) != 0 &&
