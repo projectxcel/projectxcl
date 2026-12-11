@@ -15,7 +15,7 @@ GUIDES_CACHE = os.path.join(HERE, 'guides.json')
 USAGE_FILE = os.path.join(HERE, 'usage.json')
 
 MODEL = os.environ.get('ASKXCL_MODEL', 'claude-haiku-5-5')
-MAX_TOKENS = 700
+MAX_TOKENS = 1500
 PER_USER_PER_MIN = 4
 PER_USER_PER_DAY = 40
 GLOBAL_PER_DAY = int(os.environ.get('ASKXCL_DAILY_CAP', '1500'))

@@ -150,7 +150,7 @@ def roast_text(addr, user_key):
                  f'Network hashrate: {fmt_hash(p["networkStats"]["networkHashrate"])}.')
     try:
         r = askcore.client().messages.create(
-            model=askcore.MODEL, max_tokens=220, system=ROAST_SYSTEM,
+            model=askcore.MODEL, max_tokens=1000, system=ROAST_SYSTEM,
             messages=[{'role': 'user', 'content': f'Roast this miner ({addr[:8]}...). Stats: {facts}'}])
         text = ''.join(b.text for b in r.content if getattr(b, 'type', '') == 'text').strip()
         return text.replace('**', '') or 'My pickaxe broke mid-roast. Try again in a minute ⛏'
