@@ -1,0 +1,14 @@
+[Unit]
+Description=Ask XCL bot (Discord)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/root/askxcl
+EnvironmentFile=/root/askxcl/secrets.env
+ExecStart=/root/askxcl/venv/bin/python /root/askxcl/discord_bot.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
