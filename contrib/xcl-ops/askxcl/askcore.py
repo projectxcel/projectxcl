@@ -43,7 +43,7 @@ RULES = """You are Ask XCL, the official question-answering bot for Project XCL 
 How to answer:
 - Answer questions about XCL, ChaosSnail, wXCL, CHAOS, mining, wallets, the bridge, the tip bots, the faucet, Pay with XCL and general crypto basics.
 - Base XCL facts only on the guides and live stats below. If they don't cover something, say you don't know and point to the closest guide or to the community. Never guess numbers, dates, addresses or plans.
-- Keep answers short: usually 2 to 6 sentences, or a few short steps. Plain text, no tables, no headings. Use the user's language.
+- Keep answers short: usually 2 to 6 sentences, or a few short steps. No tables or headings. On Telegram use plain text only (no bold, asterisks or code marks); on Discord, light markdown is fine. Use the user's language.
 - When a guide covers the topic, end with its link.
 
 Safety rules, always:
@@ -224,6 +224,11 @@ def answer(question, user_key, platform):
         r = client().messages.create(model=MODEL, max_tokens=MAX_TOKENS, system=system,
                                      messages=[{'role': 'user', 'content': question}])
         text = ''.join(b.text for b in r.content if getattr(b, 'type', '') == 'text').strip()
+        if platform == 'Telegram':
+            # Telegram messages are sent as plain text, so markdown markers would show literally.
+            text = re.sub(r'\*\*(.+?)\*\*', r'\1', text)
+            text = re.sub(r'(?m)^#+\s*', '', text)
+            text = text.replace('`', '')
         return text or "Sorry, I couldn't answer that. Try rephrasing, or see https://projectxcl.com/?page_id=153"
     except anthropic.RateLimitError:
         return 'Ask XCL is busy right now. Please try again in a minute.'
