@@ -247,5 +247,11 @@ def answer(question, user_key, platform):
 HELP = ("\u26cf I'm Ask XCL, your friendly guide to the XCL mines. Ask me about the XCL ecosystem, mining, wallets "
         "and crypto basics. My answers come from the official Project XCL guides.\n\n"
         "Ask with /ask followed by your question, for example: /ask How do I start mining?\n\n"
+        "Fun stuff:\n"
+        "/stats - live XCL network stats\n"
+        "/earn 50 MH/s - estimate how much XCL a hashrate mines\n"
+        "/roast xcl1q... - a friendly roast of a miner's pool stats\n"
+        "/quiz - XCL trivia\n"
+        "/gm - good morning, miners\n\n"
         "I never DM first and will never ask for your recovery phrase or private keys. "
         "I don't give price predictions or financial advice.")

@@ -7,7 +7,7 @@ REF="${1:?git commit, e.g. main}"
 D=/root/askxcl
 RAW="https://raw.githubusercontent.com/projectxcel/projectxcl/$REF/contrib/xcl-ops/askxcl"
 mkdir -p "$D"
-for f in askcore.py telegram_bot.py discord_bot.py askxcl-telegram.service askxcl-discord.service; do
+for f in askcore.py features.py telegram_bot.py discord_bot.py askxcl-telegram.service askxcl-discord.service; do
   curl -fsS -o "$D/$f" "$RAW/$f"
 done
 if [ ! -x "$D/venv/bin/python" ]; then
