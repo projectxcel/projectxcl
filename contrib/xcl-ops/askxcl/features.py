@@ -63,7 +63,7 @@ def stats_text():
              f'{"" if ps["connectedMiners"] == 1 else "s"}, 0% fee']
     try:
         s = _get(STATS_URL)
-        lines.append(f'Supply: {s["chain"]["supply"]:,} XCL of {s["chain"]["maxSupply"]:,}')
+        lines.append(f'Supply: {int(s["chain"]["supply"]):,} XCL of {int(s["chain"]["maxSupply"]):,}')
         lines.append(f'Bridge reserve: {s["bridge"]["xcl"]:,.0f} XCL backing {s["bridge"]["wxcl"]:,.0f} wXCL')
     except Exception:
         pass
