@@ -55,6 +55,13 @@ async def text(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 async def post_init(app):
     await app.bot.set_my_commands([BotCommand('ask', 'Ask a question about XCL'),
                                    BotCommand('help', 'How Ask XCL works')])
+    try:
+        await app.bot.set_my_short_description('Your friendly guide to the XCL ecosystem: mining, wallets and crypto basics. \u26cf')
+        await app.bot.set_my_description("I'm Ask XCL, your friendly guide to the XCL mines. Ask me about the XCL ecosystem, "
+                                         "mining, wallets and crypto basics. My answers come from the official Project XCL guides. "
+                                         "I never DM first and never ask for your recovery phrase or private keys.")
+    except Exception:
+        pass
 
 
 def main():
