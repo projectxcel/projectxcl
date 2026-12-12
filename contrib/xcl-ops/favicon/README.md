@@ -8,6 +8,7 @@ Made from the X emblem used in the projectxcl.com header (`$xh_logo_big` in wp-x
 | favicon-32.png | browser tab |
 | icon-192.png | Android / large tab |
 | apple-touch-icon.png | iOS home screen (navy background) |
+| site-icon-512.png | WordPress Site Icon (projectxcl.com, projectxcl.ai) |
 
 Deploy to the static sites on the pool server (pool, faucet, community, pay) with:
 
