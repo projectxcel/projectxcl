@@ -90,6 +90,7 @@ body{margin:0!important;background:var(--bg)!important;color:var(--text);font:16
 .xai-principles li{padding:16px 18px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.02);color:var(--muted);font-size:.93rem}
 .xai-principles b{display:block;color:#fff;font-size:1rem;margin-bottom:4px}
 .xai-bots{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.xai-section-tight{padding:24px 0}.xai-askband{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}.xai-askband > div:first-child{flex:1 1 420px}.xai-askband .xai-bots{margin-top:0}
 .xai-note{margin-top:16px!important;font-size:.85rem;color:var(--faint)}
 /* footer */
 .xai-footer{border-top:1px solid var(--border);background:rgba(2,10,32,.75);padding-top:48px;margin-top:20px}
@@ -131,10 +132,9 @@ body{margin:0!important;background:var(--bg)!important;color:var(--text);font:16
     <nav class="xai-menu" id="xai-menu">
       <a href="#network">Network</a>
       <a href="#tools">Tools</a>
-      <a href="#ask">Ask XCL</a>
       <a href="#principles">How it works</a>
       <a href="https://projectxcl.com/" target="_blank" rel="noopener">ProjectXCL.com</a>
-      <a class="xai-btn xai-btn-sm" href="#ask">Ask XCL</a>
+      <a class="xai-btn xai-btn-sm" href="#tools">Explain a transaction</a>
     </nav>
   </div>
 </header>
@@ -145,15 +145,14 @@ body{margin:0!important;background:var(--bg)!important;color:var(--text);font:16
     <div>
       <div class="xai-eyebrow"><span class="xai-pulse"></span> Live · read-only · no wallets, no keys</div>
       <h1>Understand XCL<br><span class="xai-grad">in plain English.</span></h1>
-      <p class="xai-lead">Paste a transaction or a block and get a clear explanation. Check the network's health at a glance. Ask anything about <strong>XCL, mining and wallets</strong>, answered from the official Project XCL guides.</p>
+      <p class="xai-lead">Paste a transaction or a block and get a clear explanation. Check the <strong>health of the XCL network</strong> at a glance, with a short AI summary of what's happening on the chain.</p>
       <div class="xai-actions">
         <a class="xai-btn" href="#tools">Explain a transaction</a>
-        <a class="xai-btn xai-btn-ghost" href="#ask">Ask XCL</a>
+        <a class="xai-btn xai-btn-ghost" href="#network">Network status</a>
       </div>
       <ul class="xai-chips">
         <li><b>Explain</b> transactions</li>
         <li><b>Explain</b> blocks</li>
-        <li><b>Ask</b> questions</li>
         <li><b>Live</b> network snapshot</li>
       </ul>
     </div>
@@ -218,26 +217,16 @@ body{margin:0!important;background:var(--bg)!important;color:var(--text);font:16
   </div>
 </section>
 
-<section class="xai-section" id="ask">
-  <div class="xai-wrap xai-grid2">
-    <div>
-      <div class="xai-section-head">
-        <h2>Ask XCL</h2>
-        <p>Ask about XCL, mining, wallets, the bridge or crypto basics. Ask XCL explains how things work. It doesn't give price predictions or financial, legal or tax advice.</p>
+<section class="xai-section xai-section-tight" id="ask">
+  <div class="xai-wrap">
+    <div class="xai-card xai-card-top xai-askband">
+      <div>
+        <h3>Have a question about XCL?</h3>
+        <p class="xai-sub">Ask XCL answers questions about mining, wallets and the XCL ecosystem in Telegram and Discord, using the official Project XCL guides. It will never ask for your recovery phrase or keys.</p>
       </div>
-      <p class="xai-sub" style="color:var(--muted)">Prefer chat? Ask XCL also lives in the community:</p>
       <div class="xai-bots">
-        <a class="xai-btn xai-btn-sm xai-btn-ghost" href="https://t.me/xcl_ai_bot" target="_blank" rel="noopener">Telegram @xcl_ai_bot</a>
-        <a class="xai-btn xai-btn-sm xai-btn-ghost" href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord: /ask</a>
-      </div>
-      <p class="xai-note">Ask XCL will never ask for your recovery phrase, private keys or passwords. No one from XCL DMs first.</p>
-    </div>
-    <div class="xai-card xai-card-top">
-      <textarea class="xai-textarea" id="xcl_ask_input" placeholder="For example: How do I start mining XCL with a GPU?"></textarea>
-      <div class="xai-btnrow"><button class="xai-btn xai-btn-sm" id="xcl_ask_run" type="button">Ask XCL</button><button class="xai-btn xai-btn-sm xai-btn-ghost" id="xcl_ask_clear" type="button">Clear</button></div>
-      <div class="xai-result">
-        <span class="xai-status"><span class="xai-dot" id="xcl_ask_dot"></span><span id="xcl_ask_status">Ready</span></span>
-        <div class="xai-result-body" id="xcl_ask_body">Ask a question above.</div>
+        <a class="xai-btn xai-btn-sm" href="https://t.me/xcl_ai_bot" target="_blank" rel="noopener">Ask in Telegram</a>
+        <a class="xai-btn xai-btn-sm xai-btn-ghost" href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Ask in Discord: /ask</a>
       </div>
     </div>
   </div>
@@ -250,7 +239,7 @@ body{margin:0!important;background:var(--bg)!important;color:var(--text);font:16
       <p>New tools are built in the open and released when they're ready.</p>
     </div>
     <div class="xai-grid3">
-      <div class="xai-card"><span class="xai-soon">In development</span><h3>Answers from the guides</h3><p class="xai-sub">Ask XCL grounded in the official Project XCL guides, with a link to the source.</p></div>
+      <div class="xai-card"><span class="xai-soon">In development</span><h3>Clearer explanations</h3><p class="xai-sub">Transaction and block breakdowns written fully in plain English, without raw hashes and timestamps.</p></div>
       <div class="xai-card"><span class="xai-soon">Planned</span><h3>Node Insight Assistant</h3><p class="xai-sub">Paste node or miner logs and get plain-language advice on what they mean.</p></div>
       <div class="xai-card"><span class="xai-soon">Planned</span><h3>Experimental Lab</h3><p class="xai-sub">Public prototypes with visible changelogs. Have an idea? <a href="mailto:hello@projectxcl.ai?subject=Tool%20idea">Suggest a tool</a>.</p></div>
     </div>
