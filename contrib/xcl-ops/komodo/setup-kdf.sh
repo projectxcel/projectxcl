@@ -34,6 +34,7 @@ PY
 curl -fsSL https://raw.githubusercontent.com/KomodoPlatform/coins/master/electrums/LTC -o "$K/electrum-LTC.json"
 curl -fsSL "$BASE/electrum-XCL.json" -o "$K/electrum-XCL.json"
 
+docker network inspect kdfnet >/dev/null 2>&1 || docker network create kdfnet >/dev/null
 port=7783
 for role in maker taker; do
   d="$K/$role"; mkdir -p "$d/db"
@@ -41,16 +42,27 @@ for role in maker taker; do
     python3 - "$d/MM2.json" "$role" <<'PY'
 import json, secrets, sys
 path, role = sys.argv[1], sys.argv[2]
-json.dump({"gui": "xcl-listing-test-" + role, "netid": 8762, "rpcip": "0.0.0.0", "rpcport": 7783,
+json.dump({"gui": "xcl-listing-test-" + role, "netid": 6133, "rpcip": "0.0.0.0", "rpcport": 7783,
            "rpc_password": "Xcl" + secrets.token_hex(16) + "!", "passphrase": secrets.token_hex(32),
            "dbdir": "/kdf/db", "allow_weak_password": False, "i_am_seed": False},
           open(path, "w"), indent=2)
 PY
     chmod 600 "$d/MM2.json"
   fi
+  # private two-node network: maker is the seed, taker connects to it (KDF 3.x: netid 6133)
+  python3 - "$d/MM2.json" "$role" <<'PY'
+import json, sys
+path, role = sys.argv[1], sys.argv[2]
+c = json.load(open(path)); c["netid"] = 6133
+if role == "maker":
+    c["i_am_seed"] = True; c.pop("seednodes", None)
+else:
+    c["i_am_seed"] = False; c["seednodes"] = ["kdf-maker"]
+json.dump(c, open(path, "w"), indent=2)
+PY
   cp "$K/coins" "$d/coins"
   docker rm -f "kdf-$role" >/dev/null 2>&1 || true
-  docker run -d --name "kdf-$role" --restart unless-stopped \
+  docker run -d --name "kdf-$role" --restart unless-stopped --network kdfnet \
     -p 127.0.0.1:$port:7783 -v "$d:/kdf" -v "$K/bin/kdf:/usr/local/bin/kdf:ro" -w /kdf \
     -e MM_CONF_PATH=/kdf/MM2.json -e MM_COINS_PATH=/kdf/coins \
     ubuntu:24.04 bash -c "apt-get update -qq >/dev/null && apt-get install -y -qq ca-certificates >/dev/null; exec kdf" >/dev/null
