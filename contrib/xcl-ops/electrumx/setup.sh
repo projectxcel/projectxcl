@@ -33,7 +33,7 @@ if not user or not pw:
 port = kv.get("rpcport", "9332")
 q = lambda s: urllib.parse.quote(s, safe="")
 print(f"DAEMON_URL=http://{q(user)}:{q(pw)}@127.0.0.1:{port}/")
-print("COIN=ProjectExcelsior\nNET=mainnet\nDB_DIRECTORY=/data\nCACHE_MB=256")
+print("COIN=ProjectExcelsior\nNET=mainnet\nDB_ENGINE=leveldb\nDB_DIRECTORY=/data\nCACHE_MB=256")
 if mode == "notls":
     print("SERVICES=tcp://:50001,rpc://127.0.0.1:8001")
     print(f"REPORT_SERVICES=tcp://{host}:50001")
