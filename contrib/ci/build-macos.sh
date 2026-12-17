@@ -9,8 +9,7 @@ ARCH=$(uname -m)                       # arm64 or x86_64
 if [ "$ARCH" = arm64 ]; then HOST=aarch64-apple-darwin; else HOST=x86_64-apple-darwin; fi
 NPROC=$(sysctl -n hw.ncpu)
 
-# --overwrite: Intel runners get no Homebrew bottles (Tier 3) and linking can collide with preinstalled files
-brew install --overwrite automake libtool pkg-config qt@5 qrencode coreutils >/dev/null
+brew install automake libtool pkg-config qt@5 qrencode coreutils >/dev/null
 QT=$(brew --prefix qt@5)
 QR=$(brew --prefix qrencode)
 

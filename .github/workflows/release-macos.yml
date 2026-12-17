@@ -1,6 +1,6 @@
 name: macOS builds
 
-# Builds XCL Core for Apple Silicon and Intel Macs. Pushing a tag like v0.21.7
+# Builds XCL Core for Apple Silicon Macs. Pushing a tag like v0.21.7
 # attaches the .dmg and .tar.gz to that release. Run it by hand with a tag name
 # to add Mac builds to a release that already exists.
 on:
@@ -23,10 +23,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Apple Silicon only. Intel (x86_64) builds stopped at 0.21.7.1: Homebrew no longer
+          # supports Intel Macs (no bottles) and GitHub retires its Intel runners in 2027.
           - arch: arm64
             runner: macos-15
-          - arch: x86_64
-            runner: macos-15-intel
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 240
     steps:

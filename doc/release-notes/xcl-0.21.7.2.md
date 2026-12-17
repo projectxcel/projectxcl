@@ -12,7 +12,8 @@
 
 ### Downloads
 - **Windows:** `projectxcl-0.21.7.2-win64-setup.exe` or `.zip`
-- **macOS:** Apple Silicon (`arm64`) and Intel (`x86_64`) `.dmg`, macOS 15 or newer
+- **macOS:** Apple Silicon (`arm64`) `.dmg` or `.tar.gz`, macOS 15 or newer
+  - **Intel Macs:** no longer built from this release on (Homebrew and GitHub have dropped Intel Mac support). This update is optional, so Intel Mac users can keep using [0.21.7.1](https://github.com/projectxcel/projectxcl/releases/tag/v0.21.7.1).
 - **Linux x86_64:** `.tar.gz` (Ubuntu 18.04 and newer)
 
 ### Upgrading
