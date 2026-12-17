@@ -34,7 +34,9 @@ PY
 curl -fsSL https://raw.githubusercontent.com/KomodoPlatform/coins/master/electrums/LTC -o "$K/electrum-LTC.json"
 curl -fsSL "$BASE/electrum-XCL.json" -o "$K/electrum-XCL.json"
 
-docker network inspect kdfnet >/dev/null 2>&1 || docker network create kdfnet >/dev/null
+docker rm -f kdf-maker kdf-taker >/dev/null 2>&1 || true
+docker network rm kdfnet >/dev/null 2>&1 || true
+docker network create --subnet 172.31.77.0/24 kdfnet >/dev/null
 port=7783
 for role in maker taker; do
   d="$K/$role"; mkdir -p "$d/db"
@@ -55,14 +57,15 @@ import json, sys
 path, role = sys.argv[1], sys.argv[2]
 c = json.load(open(path)); c["netid"] = 6133
 if role == "maker":
-    c["i_am_seed"] = True; c.pop("seednodes", None)
+    c["i_am_seed"] = True; c["is_bootstrap_node"] = True; c.pop("seednodes", None)
 else:
-    c["i_am_seed"] = False; c["seednodes"] = ["kdf-maker"]
+    c["i_am_seed"] = False; c.pop("is_bootstrap_node", None); c["seednodes"] = ["172.31.77.2"]
 json.dump(c, open(path, "w"), indent=2)
 PY
   cp "$K/coins" "$d/coins"
   docker rm -f "kdf-$role" >/dev/null 2>&1 || true
-  docker run -d --name "kdf-$role" --restart unless-stopped --network kdfnet \
+  ip=172.31.77.$([ "$role" = maker ] && echo 2 || echo 3)
+  docker run -d --name "kdf-$role" --restart unless-stopped --network kdfnet --ip "$ip" \
     -p 127.0.0.1:$port:7783 -v "$d:/kdf" -v "$K/bin/kdf:/usr/local/bin/kdf:ro" -w /kdf \
     -e MM_CONF_PATH=/kdf/MM2.json -e MM_COINS_PATH=/kdf/coins \
     ubuntu:24.04 bash -c "apt-get update -qq >/dev/null && apt-get install -y -qq ca-certificates >/dev/null; exec kdf" >/dev/null
