@@ -2109,11 +2109,12 @@ bool DescriptorScriptPubKeyMan::SetupDescriptorGeneration(const CExtKey& master_
     } // no default case, so the compiler can warn about missing cases
     assert(!desc_prefix.empty());
 
-    // Mainnet derives at 2', testnet and regtest derive at 1'
+    // Mainnet derives at 9332' (SLIP-0044 coin type for XCL), testnet and regtest derive at 1'.
+    // Descriptor wallets created before this change keep their stored descriptors (coin type 2').
     if (Params().IsTestChain()) {
         desc_prefix += "/1'";
     } else {
-        desc_prefix += "/2'";
+        desc_prefix += "/9332'";
     }
 
     std::string internal_path = m_internal ? "/1" : "/0";
