@@ -44,7 +44,7 @@ for role in maker taker; do
     python3 - "$d/MM2.json" "$role" <<'PY'
 import json, secrets, sys
 path, role = sys.argv[1], sys.argv[2]
-json.dump({"gui": "xcl-listing-test-" + role, "netid": 6133, "rpcip": "0.0.0.0", "rpcport": 7783,
+json.dump({"gui": "xcl-listing-test-" + role, "netid": 6133, "rpcip": "127.0.0.1", "rpcport": 7783,
            "rpc_password": "Xcl" + secrets.token_hex(16) + "!", "passphrase": secrets.token_hex(32),
            "dbdir": "/kdf/db", "allow_weak_password": False, "i_am_seed": False},
           open(path, "w"), indent=2)
@@ -66,9 +66,9 @@ PY
   docker rm -f "kdf-$role" >/dev/null 2>&1 || true
   ip=172.31.77.$([ "$role" = maker ] && echo 2 || echo 3)
   docker run -d --name "kdf-$role" --restart unless-stopped --network kdfnet --ip "$ip" \
-    -p 127.0.0.1:$port:7783 -v "$d:/kdf" -v "$K/bin/kdf:/usr/local/bin/kdf:ro" -w /kdf \
+    -v "$d:/kdf" -v "$K/bin/kdf:/usr/local/bin/kdf:ro" -w /kdf \
     -e MM_CONF_PATH=/kdf/MM2.json -e MM_COINS_PATH=/kdf/coins \
-    ubuntu:24.04 bash -c "apt-get update -qq >/dev/null && apt-get install -y -qq ca-certificates >/dev/null; exec kdf" >/dev/null
+    ubuntu:24.04 bash -c "apt-get update -qq >/dev/null && apt-get install -y -qq ca-certificates curl >/dev/null; exec kdf" >/dev/null
   echo "kdf-$role started on 127.0.0.1:$port"
   port=$((port+1))
 done
