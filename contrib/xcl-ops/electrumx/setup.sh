@@ -57,12 +57,15 @@ fi
 cat > /etc/letsencrypt/renewal-hooks/deploy/electrumx-xcl.sh <<HOOK
 #!/bin/sh
 cp -L /etc/letsencrypt/live/$HOST/fullchain.pem /etc/letsencrypt/live/$HOST/privkey.pem /etc/electrumx/certs/
+chown 1000:1000 /etc/electrumx/certs/*.pem
 docker restart electrumx-xcl >/dev/null 2>&1 || true
 HOOK
 chmod 755 /etc/letsencrypt/renewal-hooks/deploy/electrumx-xcl.sh
 cp -L "/etc/letsencrypt/live/$HOST/fullchain.pem" "/etc/letsencrypt/live/$HOST/privkey.pem" /etc/electrumx/certs/
 chmod 600 /etc/electrumx/certs/privkey.pem
+chown 1000:1000 /etc/electrumx/certs/*.pem
 fi
+chown -R 1000:1000 /var/lib/electrumx-xcl
 
 # Firewall
 if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
