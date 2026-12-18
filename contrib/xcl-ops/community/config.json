@@ -12,5 +12,9 @@
     "xcl1qz3ga50d6e5lz5pxud3zz5dnv4g4f0swm55mc25",
     "xcl1ql5x4ecsulm7yayfptu5swnqv77e097dz2tdmln"
   ],
-  "note": "exclude: the team's own addresses (founder wallets, mining payouts, Gleec Wallet DEX address). They never receive the miner bonus and always count as team holdings."
+  "note": "exclude: the team's own addresses (founder wallets, mining payouts, Gleec Wallet DEX address). They never receive the miner bonus and always count as team holdings.",
+  "notTeam": [
+    "xcl1qn7aaczchesyrzuunusyf6mq4ftxmlr255nnt6h"
+  ],
+  "notTeamNote": "notTeam: addresses confirmed as not the team's (miner who sold into the first Gleec DEX bid, Dec 18). Counted as 'everyone else', not founder holdings."
 }
