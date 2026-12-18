@@ -1,6 +1,6 @@
 {
   "bonus": {
-    "start": null,
+    "start": "2026-12-15T00:00:00+00:00",
     "days": 90,
     "rate": 0.5,
     "capPerAddressPerWeek": 2000,
