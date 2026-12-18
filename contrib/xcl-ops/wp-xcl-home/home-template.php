@@ -374,6 +374,7 @@ body.xclh p{margin:0}
       <a href="<?php echo esc_url(xclg_url('learn')); ?>">Learn</a>
       <a href="#mine">Mine</a>
       <a href="#use">Use XCL</a>
+      <a href="#market">Market</a>
       <a href="#transparency">Transparency</a>
       <a href="#bridge">Bridge</a>
       <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">Explorer</a>
@@ -541,6 +542,40 @@ body.xclh p{margin:0}
   </section>
 
   <!-- TRANSPARENCY -->
+  <!-- MARKET (Gleec DEX) -->
+  <section class="xh-section" id="market">
+    <div class="xh-wrap">
+      <div class="xh-head xh-head-row">
+        <div>
+          <span class="xh-kicker">Market</span>
+          <h2>Trade XCL peer to peer</h2>
+          <p>XCL trades on the Gleec DEX (formerly Komodo Wallet) through atomic swaps, wallet to wallet with no exchange in the middle. These are live order books and completed trades.</p>
+        </div>
+        <div class="xh-head-links">
+          <a href="https://dex.gleec.com/" target="_blank" rel="noopener">Open the Gleec DEX &rarr;</a>
+        </div>
+      </div>
+      <div class="xh-mkt">
+        <div class="xh-mkt-stats">
+          <div><span>Last trade</span><b id="xhMLast">&mdash;</b><small id="xhMLastSub"></small></div>
+          <div><span>Best bid</span><b id="xhMBid">&mdash;</b><small id="xhMBidSub">buying XCL</small></div>
+          <div><span>Best ask</span><b id="xhMAsk">&mdash;</b><small id="xhMAskSub">selling XCL</small></div>
+        </div>
+        <div class="xh-mkt-scroll">
+          <table class="xh-mkt-table">
+            <thead><tr><th>Time</th><th class="r">XCL</th><th class="r">Paid</th><th class="r">Price</th><th class="r xh-hide-sm">Tx</th></tr></thead>
+            <tbody id="xhMTrades"><tr><td class="xh-mkt-empty" colspan="5">Loading market data&hellip;</td></tr></tbody>
+          </table>
+        </div>
+        <div class="xh-mkt-cta">
+          <a class="xh-btn" href="https://dex.gleec.com/" target="_blank" rel="noopener">Trade on Gleec DEX</a>
+          <span class="xh-mkt-note" id="xhMNote">USD values use CoinGecko prices for the coin XCL was traded against. Not financial advice.</span>
+        </div>
+      </div>
+      <p class="xh-fine" id="xhMUpdated"></p>
+    </div>
+  </section>
+
   <section class="xh-section" id="transparency">
     <div class="xh-wrap">
       <div class="xh-head xh-head-row">
@@ -968,6 +1003,31 @@ body.xclh p{margin:0}
     }).catch(function () { $('xhL1Block').textContent = 'View explorer'; });
   }
 
+
+  // market (community.projectxcl.com/data/market.json)
+  function loadMarket() {
+    fetch('https://community.projectxcl.com/data/market.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (m) {
+      var usd = function (v) { return v == null ? '\u2014' : '$' + (v < 0.01 ? Number(v).toPrecision(3) : fmt(v, 4)); };
+      var q = function (v) { return Number(v).toPrecision(4); };
+      if (m.last) {
+        $('xhMLast').textContent = usd(m.last.usd);
+        $('xhMLastSub').textContent = q(m.last.price) + ' ' + m.last.quote + ' per XCL \u00b7 ' + timeAgo(m.last.time);
+      } else { $('xhMLast').textContent = 'No trades yet'; }
+      $('xhMBid').textContent = m.bestBidUsd == null ? 'None' : usd(m.bestBidUsd);
+      $('xhMAsk').textContent = m.bestAskUsd == null ? 'None' : usd(m.bestAskUsd);
+      if (m.bestBidUsd == null) $('xhMBidSub').textContent = 'post a buy order';
+      if (m.bestAskUsd == null) $('xhMAskSub').textContent = 'post a sell order';
+      var rows = (m.trades || []).slice(0, 8).map(function (t) {
+        var tx = t.xclTx ? '<a href="https://explorer.projectxcl.com/tx/' + t.xclTx + '" target="_blank" rel="noopener">view</a>' : '';
+        return '<tr><td>' + new Date(t.time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' <small>' + timeAgo(t.time) + '</small></td>' +
+          '<td class="r">' + fmt(t.xcl, 0) + '</td><td class="r">' + q(t.quoteAmount) + ' <span class="xh-mkt-q">' + t.quote + '</span></td>' +
+          '<td class="r">' + usd(t.usd) + '</td><td class="r xh-hide-sm">' + tx + '</td></tr>';
+      });
+      $('xhMTrades').innerHTML = rows.length ? rows.join('') : '<tr><td class="xh-mkt-empty" colspan="5">No trades yet. Be the first on the Gleec DEX.</td></tr>';
+      $('xhMUpdated').textContent = 'Updated ' + timeAgo(m.updatedAt) + '. ' + (m.tradeCount || 0) + ' XCL trade' + (m.tradeCount === 1 ? '' : 's') + ' recorded.';
+    }).catch(function () { $('xhMUpdated').textContent = 'Market data is temporarily unavailable. Check the Gleec DEX directly.'; });
+  }
+  loadMarket(); setInterval(loadMarket, 120000);
 
   // transparency (community.projectxcl.com/data/stats.json)
   function loadTransparency() {
