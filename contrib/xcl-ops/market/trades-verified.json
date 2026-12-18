@@ -1,0 +1,15 @@
+[
+  {
+    "uuid": "1693762c-16f4-411d-a13a-2db0575d219d",
+    "time": "2026-12-18T20:44:40Z",
+    "xcl": 31625,
+    "quote": "LTC",
+    "quoteAmount": 0.23,
+    "side": "sell",
+    "usdAtTrade": 0.000302,
+    "source": "verified",
+    "xclTx": "63261b38c4953dcb4f919baecc8808536402364645016b746f6eb4bb62658128",
+    "quoteTx": "154d4aabf8a0cdc2a53955b7a770bc2dd3ec507362f38fddad7162489cd849d8",
+    "note": "First XCL trade: a miner sold into the founder's bid"
+  }
+]
