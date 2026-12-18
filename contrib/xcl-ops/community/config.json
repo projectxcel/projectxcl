@@ -8,7 +8,8 @@
   },
   "exclude": [
     "xcl1q7ajvdc3f6cd27uqrau38ymhhwlskmdwr58hhw3",
-    "xcl1qnkzmny8nceyfnj4qxvazc7fwwacv9a6hmqgpch"
+    "xcl1qnkzmny8nceyfnj4qxvazc7fwwacv9a6hmqgpch",
+    "xcl1qz3ga50d6e5lz5pxud3zz5dnv4g4f0swm55mc25"
   ],
-  "note": "exclude: the founder's own addresses. They never receive the miner bonus and always count as founder holdings."
+  "note": "exclude: the team's own addresses (founder wallets, mining payouts, Gleec Wallet DEX address). They never receive the miner bonus and always count as team holdings."
 }
