@@ -3,8 +3,8 @@
 #   kdf.sh <maker|taker> <method> ['{"json":"params"}']
 # Reads the node's RPC password from its MM2.json; never prints it.
 set -euo pipefail
-role="${1:?maker|taker}"; method="${2:?method}"; params="${3:-{\}}"
-[ "$role" = maker ] || [ "$role" = taker ] || { echo "maker|taker"; exit 1; }
+role="${1:?maker|taker|market}"; method="${2:?method}"; params="${3:-{\}}"
+case "$role" in maker|taker|market) ;; *) echo "maker|taker|market"; exit 1;; esac
 body=$(python3 - "$role" "$method" "$params" <<'PY'
 import json, sys
 role, method, params = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
