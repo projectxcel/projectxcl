@@ -1,0 +1,44 @@
+# Builds SHA256SUMS for a release's download files and attaches it to the release.
+#
+# Run it after all the build jobs for a release have finished (Actions -> "Release SHA256SUMS"
+# -> Run workflow -> enter the tag, e.g. v0.21.7.2). Then sign it on your own computer:
+#
+#   gpg --armor --detach-sign SHA256SUMS      (creates SHA256SUMS.asc)
+#
+# and upload SHA256SUMS.asc to the same release. The signing key never touches GitHub.
+name: Release SHA256SUMS
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag (e.g. v0.21.7.2)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  sums:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Download release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          mkdir dist && cd dist
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" --pattern 'projectxcl-*'
+          ls -la
+
+      - name: Write SHA256SUMS
+        run: |
+          cd dist
+          sha256sum projectxcl-* | sort -k2 > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Attach SHA256SUMS to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: gh release upload "$TAG" dist/SHA256SUMS -R "$GITHUB_REPOSITORY" --clobber
