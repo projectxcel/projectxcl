@@ -137,6 +137,10 @@ body.xclh p{margin:0}
 .xh-hero h1{font-size:clamp(2.3rem,5vw,3.9rem);font-weight:800;letter-spacing:-.035em;line-height:1.04}
 .xh-lead{margin-top:22px!important;font-size:1.12rem;color:var(--muted);max-width:560px}
 .xh-lead strong{color:#fff;font-weight:600}
+.xh-story{max-width:720px}
+.xh-story p{margin:0 0 16px!important;font-size:1.05rem;line-height:1.7;color:var(--muted)}
+.xh-story p strong{color:#fff;font-weight:600}
+.xh-story .xh-story-cta{color:#fff;font-weight:600}
 .xh-hero .xh-actions{margin-top:32px}
 .xh-chips{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .xh-chips li{font-size:.82rem;color:var(--muted);padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:rgba(255,255,255,.02)}
@@ -373,6 +377,7 @@ body.xclh p{margin:0}
     <nav class="xh-menu" id="xh-menu">
       <a href="<?php echo esc_url(xclg_url('start')); ?>">Start here</a>
       <a href="<?php echo esc_url(xclg_url('learn')); ?>">Learn</a>
+      <a href="#story">Our story</a>
       <a href="#mine">Mine</a>
       <a href="#use">Use XCL</a>
       <a href="#market">Market</a>
@@ -389,12 +394,12 @@ body.xclh p{margin:0}
   <section class="xh-hero" id="what">
     <div class="xh-wrap xh-hero-grid">
       <div class="xh-hero-copy">
-        <div class="xh-eyebrow"><span class="xh-pulse"></span>Proof-of-work L1 &middot; 0% fee pool &middot; EVM L2</div>
-        <h1>Mine it on XCL.<br><span class="xh-grad">Build with it on ChaosSnail.</span></h1>
+        <div class="xh-eyebrow"><span class="xh-pulse"></span>Scrypt proof-of-work &middot; 0% fee pool &middot; open books</div>
+        <h1>The scrypt coin where<br><span class="xh-grad">your home miner still matters.</span></h1>
         <p class="xh-lead">
-          <strong>Project Excelsior (XCL)</strong> is the base chain that anchors value and history.
-          <strong>ChaosSnail</strong> is its EVM Layer&nbsp;2 with ~2-second blocks, where you deploy contracts and move value as
-          <strong>wXCL</strong>, bridged 1:1.
+          On Litecoin and Dogecoin, warehouses full of machines set the pace. On <strong>Project Excelsior (XCL)</strong>,
+          a single Mini DOGE on your desk is a real part of the network. Fair to mine, open about who holds what, and built
+          to be used, including on <strong>ChaosSnail</strong>, its EVM Layer&nbsp;2.
         </p>
         <div class="xh-actions">
           <a class="xh-btn" href="<?php echo esc_url(xclg_url('start')); ?>">Start here</a>
@@ -404,7 +409,7 @@ body.xclh p{margin:0}
         <ul class="xh-chips">
           <li><b>Scrypt</b> PoW</li>
           <li><b>0%</b> pool fee</li>
-          <li><b>wXCL</b> wrapped 1:1</li>
+          <li><b>No</b> dev fee</li>
           <li><b>Open</b> books</li>
         </ul>
       </div>
@@ -449,6 +454,27 @@ body.xclh p{margin:0}
         <div class="xh-stat"><span>L2 block time</span><b id="xhStatTime">&mdash;</b></div>
         <div class="xh-stat"><span>L2 transactions</span><b id="xhStatTx">&mdash;</b></div>
         <div class="xh-stat"><span>L2 addresses</span><b id="xhStatAddr">&mdash;</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section class="xh-section xh-section-tight" id="story">
+    <div class="xh-wrap">
+      <div class="xh-head xh-story">
+        <span class="xh-kicker">Our story</span>
+        <h2>Excelsior means &ldquo;ever upward&rdquo;</h2>
+        <p>Mining used to be something you could do from home. For most coins, it isn&rsquo;t anymore. XCL is our attempt to keep that door open.</p>
+        <p>XCL started years ago as a small experiment. The first version had about ten people mining it, and it taught us what not to do. So we rebuilt it from the ground up on Litecoin Core: steady one-minute blocks, a difficulty algorithm that doesn&rsquo;t stall when big miners come and go, and no dev fee.</p>
+        <p>For a long time, one person mined it, on one laptop.</p>
+        <p>Then on December 8, 2026, something happened that no one planned. An ASIC miner nobody had invited found XCL on their own and pointed their machine at it. A week later we opened mining to everyone. Three days after that, a miner from our Discord made XCL&rsquo;s first trade on a decentralized exchange: a swap straight from one wallet to another, with no exchange in the middle.</p>
+        <p>That&rsquo;s the whole idea. On the big scrypt coins, your home miner is a rounding error. <strong>On XCL, it&rsquo;s a real part of the network.</strong></p>
+        <p>We publish exactly who holds what. The founder can&rsquo;t sell until mid-March 2027, and after that sales are capped and announced in advance. Rewards go to the people who show up early and keep the lights on.</p>
+        <p class="xh-story-cta">If you&rsquo;ve got a scrypt miner gathering dust, or one that feels pointless on the big coins, come make it count.</p>
+        <div class="xh-actions">
+          <a class="xh-btn" href="#mine">Start mining</a>
+          <a class="xh-btn xh-btn-ghost" href="#transparency">See who holds what</a>
+        </div>
       </div>
     </div>
   </section>
