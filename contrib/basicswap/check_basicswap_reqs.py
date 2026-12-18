@@ -13,6 +13,9 @@ from embit.transaction import Transaction, TransactionInput, TransactionOutput, 
 from embit.script import Witness
 
 BIN = sys.argv[1]
+# --legacy-regtest: for XCL Core <= 0.21.7.2, whose regtest shared mainnet's genesis (2-minute
+# min-difficulty blocks) and auto-activated MWEB. Steps the clock and keeps MWEB off.
+LEGACY = "--legacy-regtest" in sys.argv
 DATADIR = "/tmp/xcl-regtest"
 CLI = [f"{BIN}/projectxcl-cli", f"-datadir={DATADIR}", "-regtest", "-rpcuser=t", "-rpcpassword=t"]
 results = []
@@ -35,6 +38,9 @@ MOCK = [int(time.time())]
 
 def mine(n, addr):
     # XCL regtest only allows min-difficulty blocks 2+ minutes apart, so step the clock.
+    if not LEGACY:
+        cli("generatetoaddress", n, addr)
+        return
     for _ in range(n):
         MOCK[0] += 121
         cli("setmocktime", MOCK[0])
@@ -63,7 +69,7 @@ def check(name, ok, detail=""):
 shutil.rmtree(DATADIR, ignore_errors=True)
 os.makedirs(DATADIR)
 subprocess.run([f"{BIN}/projectxcld", f"-datadir={DATADIR}", "-regtest", "-daemon", "-rpcuser=t",
-                "-rpcpassword=t", "-fallbackfee=0.0002", "-txindex=1", "-vbparams=mweb:4000000000:4000000001"], check=True)
+                "-rpcpassword=t", "-fallbackfee=0.0002", "-txindex=1"] + (["-vbparams=mweb:4000000000:4000000001"] if LEGACY else []), check=True)
 for _ in range(60):
     try:
         cli("getblockcount"); break

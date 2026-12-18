@@ -309,8 +309,9 @@ public:
         consensus.vDeployments[Consensus::DEPLOYMENT_TAPROOT].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
 
         // Deployment of MWEB (LIP-0002 and LIP-0003)
+        // XCL: MWEB never activates (as on mainnet). Tests can still enable it with -vbparams.
         consensus.vDeployments[Consensus::DEPLOYMENT_MWEB].bit = 4;
-        consensus.vDeployments[Consensus::DEPLOYMENT_MWEB].nStartTime = 1601450001; // September 30, 2020
+        consensus.vDeployments[Consensus::DEPLOYMENT_MWEB].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
         consensus.vDeployments[Consensus::DEPLOYMENT_MWEB].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
 
         consensus.nMinimumChainWork = uint256{};
@@ -327,9 +328,12 @@ public:
 
         UpdateActivationParametersFromArgs(args);
 
-        genesis = CreateGenesisBlock(1637710944, 2085969695, 0x1e0ffff0, 1, 50 * COIN);
+        // XCL: regtest has its own genesis at the minimum difficulty (powLimit), so blocks can be
+        // generated instantly. It used to share mainnet's genesis (nBits 0x1e0ffff0), which limited
+        // regtest to one min-difficulty block every 2 minutes. Same timestamp, message and reward.
+        genesis = CreateGenesisBlock(1637710944, 0, 0x207fffff, 1, 50 * COIN);
         consensus.hashGenesisBlock = genesis.GetHash();
-        assert(consensus.hashGenesisBlock == uint256S("0x94e01e42b72f879cb8db253ce2d74b749c338e73e428aff2bf6dd75db6ddf316"));
+        assert(consensus.hashGenesisBlock == uint256S("0x565d4e308034dcb99c5288d3b8ae667fa064922339820c078273808ae66c2e8f"));
         assert(genesis.hashMerkleRoot == uint256S("0xa507f271f981e998c341679be851c734c3b053c303589068b004f92e79e9d5fb"));
 
         vFixedSeeds.clear(); //!< Regtest mode doesn't have any fixed seeds.
@@ -342,7 +346,7 @@ public:
 
         checkpointData = (CCheckpointData) {
            {
-               {0, uint256S("0x94e01e42b72f879cb8db253ce2d74b749c338e73e428aff2bf6dd75db6ddf316")},
+               {0, uint256S("0x565d4e308034dcb99c5288d3b8ae667fa064922339820c078273808ae66c2e8f")},
             }
         };
 
