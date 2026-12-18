@@ -305,6 +305,7 @@ body.xclh p{margin:0}
 .xh-mkt-stats span{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .xh-mkt-stats b{font-size:1.45rem;font-weight:800;font-variant-numeric:tabular-nums}
 .xh-mkt-stats small,.xh-mkt-table small{color:var(--muted);font-size:.78rem;font-weight:600}
+.xh-mkt-stats small{display:block;margin-top:4px;line-height:1.35}
 .xh-mkt-scroll{overflow-x:auto}
 .xh-mkt-table{width:100%;border-collapse:collapse;font-size:.95rem}
 .xh-mkt-table th{text-align:left;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--border)}
