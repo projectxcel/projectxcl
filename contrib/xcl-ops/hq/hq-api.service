@@ -1,0 +1,12 @@
+[Unit]
+Description=XCL HQ dashboard save service (localhost only, behind nginx password lock)
+After=network.target
+
+[Service]
+WorkingDirectory=/root/hq
+ExecStart=/usr/bin/python3 /root/hq/hq_api.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

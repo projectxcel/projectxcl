@@ -161,7 +161,10 @@ def x_section(st):
   <div class="xk"><span>Net since plan start</span><b class="{netc.strip()}">{nets}</b><small>from {num(first.get("followers")) if first else "–"}</small></div>
   <div class="xchart"><span>Daily impressions</span>{svg or '<p class="xnote">No impression data yet.</p>'}</div>
 </div>
-<p class="xnote">{e(x.get("notes",""))} Numbers from {e(x.get("source",""))}.</p>'''
+<p class="xnote">{e(x.get("notes",""))} Numbers from {e(x.get("source",""))}.</p>
+<form class="xform"><span>Add a day</span><input name="date" type="date" value="{e(dt.datetime.now(dt.timezone(dt.timedelta(hours=-6))).date().isoformat())}">
+<input name="followers" type="number" min="0" placeholder="Followers"><input name="new" type="number" min="0" placeholder="New"><input name="lost" type="number" min="0" placeholder="Lost">
+<input name="impressions" type="number" min="0" placeholder="Impressions"><input name="profileVisits" type="number" min="0" placeholder="Profile visits"><button>Save</button></form>'''
 
 
 def render(st, live):
@@ -185,39 +188,47 @@ def render(st, live):
         span = max(1, t["target"] - t["start"])
         prog = max(0.0, min(1.0, (cur - t["start"]) / span))
         hit = cur >= t["target"]
-        live_attr = ' data-live="pool.miners"' if t.get("live") == "poolMiners" else ""
+        if t.get("live") == "poolMiners":
+            val = f'<b data-live="pool.miners">{num(cur)}</b><i class="auto">auto</i>'
+        else:
+            val = f'<input class="tin" type="number" min="0" value="{cur}" data-key="{e(t["key"])}" aria-label="{e(t["label"])}">'
         return f'''<div class="tgt{' hit' if hit else ''}">
-  <div class="tgt-top"><span>{e(t["label"])}</span><span class="tgt-num"><b{live_attr}>{num(cur)}</b> / {num(t["target"])}</span></div>
+  <div class="tgt-top"><span>{e(t["label"])}</span><span class="tgt-num">{val} / {num(t["target"])}</span></div>
   <div class="bar"><i style="width:{prog*100:.0f}%"></i></div>
   <div class="tgt-sub">started at {num(t["start"])}{' · target reached' if hit else ''}</div>
 </div>'''
 
     def action_card(a):
         n_done = sum(1 for i in a["items"] if i["status"] == "done")
+        def sel(i, k):
+            opts = "".join(f'<option value="{v}"{" selected" if v == i["status"] else ""}>{lab}</option>' for v, lab in STATUS_LABEL.items())
+            return f'<select class="pill p-{e(i["status"])}" data-a="{a["n"]}" data-i="{k}" aria-label="Status">{opts}</select>'
         rows = "".join(
-            f'<li class="s-{e(i["status"])}"><span class="dot"></span><span class="txt">{e(i["text"])}</span>'
-            f'<span class="pill p-{e(i["status"])}">{STATUS_LABEL.get(i["status"], e(i["status"]))}</span></li>'
-            for i in a["items"])
+            f'<li class="s-{e(i["status"])}"><input type="checkbox" class="chk" data-a="{a["n"]}" data-i="{k}"{" checked" if i["status"] == "done" else ""} aria-label="Done">'
+            f'<span class="txt">{e(i["text"])}{(" <small>" + e(i["doneAt"]) + "</small>") if i.get("doneAt") else ""}</span>{sel(i, k)}</li>'
+            for k, i in enumerate(a["items"]))
         return f'''<article class="card act">
   <header><span class="act-n">{a["n"]}</span><h3>{e(a["title"])}</h3><span class="act-c">{n_done}/{len(a["items"])}</span></header>
   <div class="bar thin"><i style="width:{(n_done/len(a["items"])*100) if a["items"] else 0:.0f}%"></i></div>
   <ul>{rows}</ul>
 </article>'''
 
-    def watch_row(w):
+    def watch_row(wi, w):
         status = w["status"]
         if w.get("live") == "basicswap" and live.get("basicswap"):
             b = live["basicswap"]
             status = {"open": "Open", "closed": "Closed", "merged": "Merged"}.get(b["state"], b["state"])
             status += f' · {b["comments"]} comments'
-        return f'''<a class="watch" href="{e(w["url"])}" target="_blank" rel="noopener">
-  <div><b>{e(w["name"])}</b><span>{e(w["note"])}</span></div><em>{e(status)}</em></a>'''
+        editable = "" if w.get("live") else f' contenteditable="true" spellcheck="false" data-w="{wi}" title="Click to edit"'
+        return f'''<div class="watch">
+  <div><a href="{e(w["url"])}" target="_blank" rel="noopener"><b>{e(w["name"])} &#8599;</b></a><span>{e(w["note"])}</span></div><em{editable}>{e(status)}</em></div>'''
 
     lanes = "".join(f'''<article class="card lane lane-{e(l["who"].lower())}">
   <header><span class="avatar">{e(l["who"][0])}</span><div><h3>{e(l["who"])}</h3><span>{e(l["role"])}</span></div></header>
-  <ol>{"".join(f"<li>{e(x)}</li>" for x in l["next"])}</ol></article>''' for l in st["lanes"])
+  <ul class="todo">{"".join(f'<li><input type="checkbox" class="lchk" data-who="{e(l["who"])}" data-i="{k}" aria-label="Done"><span>{e(x)}</span></li>' for k, x in enumerate(l["next"]))}</ul>
+  <form class="add" data-who="{e(l["who"])}"><input name="t" maxlength="300" placeholder="Add a task for {e(l["who"])}"><button>Add</button></form></article>''' for l in st["lanes"])
 
-    log = "".join(f'<li><time>{e(x["date"])}</time><span>{e(x["text"])}</span></li>' for x in st["log"][:12])
+    log = "".join(f'<li><time>{e(x["date"])}</time><span>{("<b class=who>" + e(x["who"]) + "</b> ") if x.get("who") else ""}{e(x["text"])}</span></li>' for x in st["log"][:15])
     rules = "".join(f"<li>{e(r)}</li>" for r in st["rules"])
 
     kob_state = "online" if kob.get("online") else ("unknown" if not kob else "offline")
@@ -319,6 +330,32 @@ h2:after{{content:"";flex:1;height:1px;background:var(--line)}}
 .xchart span{{color:var(--mut);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase}}
 .xnote{{color:var(--mut);font-size:13px;margin:10px 2px 0}}
 @media(max-width:1000px){{.xgrid{{grid-template-columns:repeat(2,1fr)}}.xchart{{grid-column:1/-1}}}}
+.act li{{grid-template-columns:18px 1fr auto!important}}
+.chk,.lchk{{appearance:none;width:17px;height:17px;border-radius:6px;border:1.5px solid rgba(255,255,255,.28);margin:2px 0 0;cursor:pointer;display:grid;place-items:center;transition:.15s;background:transparent}}
+.chk:hover,.lchk:hover{{border-color:var(--a)}}
+.chk:checked,.lchk:checked{{background:linear-gradient(135deg,#34d399,#22d3ee);border-color:transparent}}
+.chk:checked:after,.lchk:checked:after{{content:"";width:5px;height:9px;border:solid #05080f;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}}
+.act .txt small{{color:var(--ok);margin-left:6px;font-size:11px}}
+select.pill{{appearance:none;background:transparent;cursor:pointer;font:inherit;font-size:11px;padding:3px 9px}}
+select.pill option{{background:#0b1220;color:#e6edf7}}
+.tin{{width:76px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;color:var(--txt);font:inherit;font-weight:700;text-align:right;padding:1px 6px}}
+.tin:focus,.add input:focus,.xform input:focus{{outline:none;border-color:var(--a);box-shadow:0 0 0 3px rgba(56,189,248,.15)}}
+.auto{{font-style:normal;font-size:10px;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px}}
+.todo{{list-style:none;margin:0;padding:0;font-size:14px}}
+.todo li{{display:grid;grid-template-columns:18px 1fr;gap:10px;margin:8px 0;align-items:start}}
+.add{{display:flex;gap:8px;margin-top:12px}}
+.add input{{flex:1;min-width:0;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;color:var(--txt);font:inherit;font-size:13px;padding:7px 10px}}
+.add button,.xform button{{border:0;border-radius:10px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;color:#05080f;background:var(--grad);cursor:pointer}}
+.add.note{{margin:0 0 10px}}
+.xform{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:14px}}
+.xform span{{color:var(--mut);font-size:12px;letter-spacing:.07em;text-transform:uppercase;margin-right:4px}}
+.xform input{{width:120px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;color:var(--txt);font:inherit;font-size:13px;padding:6px 9px;color-scheme:dark}}
+.watch a{{text-decoration:none}}.watch a:hover b{{color:var(--a)}}
+.watch em[contenteditable]{{cursor:text;border-bottom:1px dashed rgba(251,191,36,.4);outline:none}}
+.watch em[contenteditable]:focus{{color:var(--txt);border-bottom-color:var(--a)}}
+.who{{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:rgba(56,189,248,.12);color:var(--a);margin-right:4px}}
+.toast{{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;padding:10px 16px;border-radius:12px;background:#0f1a2e;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:14px;transition:.25s;z-index:9}}
+.toast.on{{opacity:1;transform:translateX(-50%)}}.toast.err{{border-color:rgba(248,113,113,.5);color:#fecaca}}
 .foot{{margin-top:36px;color:var(--mut);font-size:12.5px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}}
 .foot a{{color:var(--a)}}
 @media(max-width:1000px){{.stats{{grid-template-columns:repeat(3,1fr)}}.grid2,.lanes{{grid-template-columns:1fr}}}}
@@ -370,15 +407,15 @@ h2:after{{content:"";flex:1;height:1px;background:var(--line)}}
 <div class="lanes">{lanes}</div>
 
 <div class="grid2">
-  <div><h2>Watchlist</h2>{"".join(watch_row(w) for w in st["watch"])}</div>
+  <div><h2>Watchlist</h2>{"".join(watch_row(i, w) for i, w in enumerate(st["watch"]))}</div>
   <div><h2>Ground rules</h2><div class="card"><ul class="rules">{rules}</ul></div></div>
 </div>
 
 <h2>Log</h2>
-<div class="card"><ul class="log">{log}</ul></div>
+<div class="card"><form class="add note"><input name="t" maxlength="300" placeholder="Add a note to the log"><button>Add note</button></form><ul class="log">{log}</ul></div>
 
 <div class="foot">
-  <span>For bots: plan status at <a href="status.json">/hq/status.json</a>, live numbers at <a href="live.json">/hq/live.json</a>. The page rebuilds every 2 minutes.</span>
+  <span>For bots: plan status at <a href="status.json">/hq/status.json</a>, live numbers at <a href="live.json">/hq/live.json</a>. The page rebuilds every 2 minutes. Changes save instantly and are logged with who made them; bots can also POST JSON to /hq/api/ (see hq_api.py).</span>
   <span><a href="https://projectxcl.com">projectxcl.com</a> · <a href="https://community.projectxcl.com">open books</a> · <a href="https://pool.projectxcl.com">pool</a></span>
 </div>
 </div>
@@ -388,6 +425,18 @@ async function tick(){{try{{const r=await fetch("live.json?t="+Date.now());const
 const f={{"pool.miners":L.pool?.miners,"pool.hashrate":hr(L.pool?.hashrate),"pool.networkHashrate":hr(L.pool?.networkHashrate),"pool.height":L.pool?.height?.toLocaleString(),"kobold.hashrate":hr(L.kobold?.hashrate),"kobold.miners":L.kobold?.miners,"updated":(L.updatedAt||"").slice(11,16)+" UTC"}};
 document.querySelectorAll("[data-live]").forEach(el=>{{const v=f[el.dataset.live];if(v!=null)el.textContent=v}})}}catch(e){{}}}}
 setInterval(tick,60000);
+const toast=document.createElement("div");toast.className="toast";document.body.appendChild(toast);
+function say(m,err){{toast.textContent=m;toast.className="toast on"+(err?" err":"");clearTimeout(say.t);say.t=setTimeout(()=>toast.className="toast",2600)}}
+async function api(path,body){{try{{const r=await fetch("api/"+path,{{method:"POST",headers:{{"Content-Type":"application/json","X-HQ":"1"}},body:JSON.stringify(body)}});
+const j=await r.json().catch(()=>({{}}));if(!r.ok){{say(j.error||("Error "+r.status),1);return false}}say(j.logged?("Saved: "+j.logged):"No change");setTimeout(()=>location.reload(),900);return true}}catch(e){{say("Could not save: "+e.message,1);return false}}}}
+document.querySelectorAll(".chk").forEach(c=>c.addEventListener("change",()=>api("task",{{action:+c.dataset.a,item:+c.dataset.i,status:c.checked?"done":"todo"}})));
+document.querySelectorAll("select.pill").forEach(s=>s.addEventListener("change",()=>api("task",{{action:+s.dataset.a,item:+s.dataset.i,status:s.value}})));
+document.querySelectorAll(".tin").forEach(i=>{{const save=()=>{{if(i.value!==i.defaultValue&&i.value!=="")api("target",{{key:i.dataset.key,current:i.value}})}};i.addEventListener("change",save);i.addEventListener("keydown",ev=>{{if(ev.key==="Enter")i.blur()}})}});
+document.querySelectorAll(".lchk").forEach(c=>c.addEventListener("change",()=>api("lane",{{who:c.dataset.who,done:+c.dataset.i}})));
+document.querySelectorAll("form.add").forEach(f=>f.addEventListener("submit",ev=>{{ev.preventDefault();const t=f.t.value.trim();if(!t)return;f.classList.contains("note")?api("log",{{text:t}}):api("lane",{{who:f.dataset.who,add:t}})}}));
+document.querySelectorAll(".watch em[contenteditable]").forEach(el=>{{const old=el.textContent;el.addEventListener("keydown",ev=>{{if(ev.key==="Enter"){{ev.preventDefault();el.blur()}}}});el.addEventListener("blur",()=>{{const v=el.textContent.trim();if(v&&v!==old)api("watch",{{index:+el.dataset.w,status:v}});else el.textContent=old}})}});
+const xf=document.querySelector(".xform");if(xf)xf.addEventListener("submit",ev=>{{ev.preventDefault();const b={{date:xf.date.value}};["followers","new","lost","impressions","profileVisits"].forEach(k=>{{if(xf[k].value!=="")b[k]=xf[k].value}});api("x",b)}});
+
 </script>
 </body></html>'''
 
