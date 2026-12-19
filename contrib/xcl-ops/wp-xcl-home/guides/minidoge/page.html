@@ -1,0 +1,86 @@
+<p class="xg-lead">This guide takes a Goldshell Mini DOGE from the box to mining XCL on the public pool in about 15 minutes. The same steps work for the Mini DOGE Pro, II and III; only the hashrate differs.</p>
+
+<h2>What you need</h2>
+<ul>
+<li><b>The Mini DOGE.</b></li>
+<li><b>Power.</b> The Goldshell power supply that came with it, or a computer power supply with a free PCIe 6-pin plug. A PC supply that isn't in a computer needs a 24-pin jumper so it turns on.</li>
+<li><b>An Ethernet cable</b> from the miner to your router or network switch.</li>
+<li><b>A computer on the same network</b>, to open the miner's settings page in a browser.</li>
+<li><b>An XCL address.</b> Step 1 shows how to get one.</li>
+</ul>
+<figure><img src="{IMG01}" alt="Back of a Mini DOGE with PCIe power and Ethernet plugged in" style="max-width:360px"><figcaption>The back of a running Mini DOGE: power goes into the socket labeled PCIe (left), Ethernet next to it. The green light by the power socket means it's on.</figcaption></figure>
+
+<h2>Step 1: Get an XCL address</h2>
+<p>Your mining rewards are paid to this address, so it must be one whose wallet you control.</p>
+<ul>
+<li><b>On a computer:</b> install XCL Core from the <a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">releases page</a>. Open it, go to <b>Receive</b>, click <b>Create new receiving address</b> and copy the address. It starts with <code>xcl1</code>.</li>
+<li><b>On Android:</b> install the XCL Wallet from its <a href="https://github.com/projectxcel/androidwallet/releases" target="_blank" rel="noopener">releases page</a> and copy your receive address.</li>
+</ul>
+<p>Write down your wallet's recovery words, or back up the wallet file, and keep it offline. See <a href="kb:wallets">Wallets and recovery phrases</a>.</p>
+<figure><img src="{IMG02}" alt="XCL Core receive address with QR code" style="max-width:460px"><figcaption>Your receive address in XCL Core. Copy it with Copy Address.</figcaption></figure>
+
+<h2>Step 2: Power and connect the miner</h2>
+<ol>
+<li>Plug the Ethernet cable into the miner and into your router or switch.</li>
+<li>Connect the power supply to the miner's PCIe power socket, then switch the power on.</li>
+<li>Wait about two minutes while the fans spin up and the miner starts.</li>
+</ol>
+<p>Use Ethernet rather than Wi-Fi. Dropped Wi-Fi connections often look like pool errors.</p>
+
+<h2>Step 3: Find the miner's IP address</h2>
+<p>The miner gets its address from your router automatically. To find it, do either of these:</p>
+<ul>
+<li>Open your router's settings page and look at the list of connected devices (on a TP-Link router: <b>Network &gt; LAN &gt; DHCP Client List</b>). The Mini DOGE often shows up as <b>qsdk</b>, not Goldshell. If in doubt, match the MAC address shown on the miner's Miner page.</li>
+<li>Go to <b>find.goldshell.com</b> on a computer on the same network, which lists Goldshell miners it can see.</li>
+</ul>
+<p>The address looks like <code>192.168.0.101</code>. Type it into your browser's address bar to open the miner's dashboard.</p>
+<figure><img src="{IMG03}" alt="Router DHCP client list showing the Mini DOGE as qsdk"><figcaption>On a TP-Link router, the Mini DOGE appears as "qsdk". Here its address is 192.168.0.101.</figcaption></figure>
+
+<h2>Step 4: Unlock the miner and change its password</h2>
+<ol>
+<li>On the dashboard, click <b>Unlock</b> in the top-right corner.</li>
+<li>Enter the factory password <code>123456789</code>. Newer firmware may ask for your Goldshell account instead.</li>
+<li>Change the password right away in the settings. Otherwise anyone on your network can change where your miner sends its work.</li>
+</ol>
+<figure><img src="{IMG04}" alt="Mini DOGE dashboard with the Unlock button top right"><figcaption>The Unlock button is in the top-right corner of the dashboard.</figcaption></figure>
+
+<h2>Step 5: Point it at the XCL pool</h2>
+<ol>
+<li>Open <b>Miner</b> in the menu. The pool settings are at the top.</li>
+<li>If another pool is listed, remove it or drag XCL above it.</li>
+<li>Click <b>Add</b> and enter:</li>
+</ol>
+<table>
+<tr><th>Field</th><th>What to enter</th></tr>
+<tr><td>URL</td><td><code>pool.projectxcl.com:3334</code> (the box already shows <code>stratum+tcp</code> above it)</td></tr>
+<tr><td>Miner Name</td><td>your XCL address, a dot, then a name for this miner, for example <code>xcl1q…abcd.minidoge</code></td></tr>
+<tr><td>Password</td><td><code>x</code></td></tr>
+</table>
+<p>Click <b>Apply</b>. Port 3334 is for ASIC miners like the Mini DOGE; it adjusts the difficulty to your miner's speed by itself.</p>
+<figure><img src="{IMG05}" alt="Pool Config dialog filled in for XCL" style="max-width:520px"><figcaption>The Pool Config box filled in: the URL, your address plus .minidoge, and x as the password.</figcaption></figure>
+<figure><img src="{IMG06}" alt="Pool settings list with the XCL pool connected"><figcaption>After Apply: the green icon means the miner is connected and mining on pool.projectxcl.com. A second pool below it (grey) is a backup the miner switches to if the first goes down.</figcaption></figure>
+
+<h2>Step 6: Check that it's mining</h2>
+<p>On the miner's <b>Home</b> screen, the hashrate climbs within a few minutes.</p>
+<figure><img src="{IMG07}" alt="Mini DOGE home screen with hashrate chart"><figcaption>A working Mini DOGE on XCL: about 170 MH/s average, 0.04% hardware errors.</figcaption></figure>
+<p>Then open <a href="https://pool.projectxcl.com/" target="_blank" rel="noopener">pool.projectxcl.com</a>, paste your XCL address under <b>My stats</b> and click <b>Look up</b>. Your miner name appears with its hashrate within about 10 minutes.</p>
+<figure><img src="{IMG08}" alt="pool.projectxcl.com My stats showing the minidoge worker online"><figcaption>Your worker, hashrate and payouts on the pool site.</figcaption></figure>
+
+<h2>Payouts and the early-miner bonus</h2>
+<ul>
+<li><b>Pool payouts:</b> pool.projectxcl.com charges no fee. It pays automatically every 10 minutes once you've earned at least 1 XCL. New coins wait 100 blocks (about 100 minutes) before they can be paid, so the first payout takes a little while.</li>
+<li><b>Early-miner bonus:</b> until March 15, 2027, miners on pool.projectxcl.com get an extra 50% of what the pool paid them each week, up to 2,000 XCL per address per week. It's paid from the public community wallet every Tuesday, and every payment is listed on the <a href="https://community.projectxcl.com/" target="_blank" rel="noopener">transparency page</a>.</li>
+<li><b>Other pools:</b> independent pools also mine XCL: <a href="https://koboldpool.com/xcl/" target="_blank" rel="noopener">Kobold Pool</a> (<code>xcl.koboldpool.com:4280</code>) and <a href="https://zalmex.online/" target="_blank" rel="noopener">Zalmex</a> (<code>zalmex.online:3433</code>, password <code>c=XCL</code>). The early-miner bonus only counts payouts from pool.projectxcl.com.</li>
+</ul>
+
+<h2>Troubleshooting</h2>
+<table>
+<tr><th>What you see</th><th>What to do</th></tr>
+<tr><td>Pool shows disconnected</td><td>Check the URL for typos and that it uses port 3334. Use Ethernet, not Wi-Fi.</td></tr>
+<tr><td>Shares rejected or "authentication failed"</td><td>Check the miner name: a valid XCL address (starting <code>xcl1</code> or <code>X</code>), then a dot and a name, with no spaces.</td></tr>
+<tr><td>Dashboard won't open</td><td>Check the IP address again in your router; it can change after a restart.</td></tr>
+<tr><td>The factory password doesn't work</td><td>The miner may have been set up before. Hold the reset button for 10 seconds, then switch the power off and on to restore factory settings.</td></tr>
+<tr><td>Miner shows hashrate but the pool page doesn't</td><td>Wait 10 minutes. The pool averages hashrate over time.</td></tr>
+<tr><td>Red light, or the miner keeps restarting</td><td>Check the power connection and give it room to breathe. A hot room can trigger its heat protection.</td></tr>
+</table>
+<div class="xg-note">Still stuck? Ask in the <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">XCL Discord</a> or the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram group</a>. No one from XCL will ever message you first or ask for your recovery words.</div>
