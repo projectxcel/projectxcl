@@ -1,0 +1,354 @@
+#!/usr/bin/env python3
+"""XCL HQ: the shared growth dashboard for Jason, Claude and Grok.
+
+Runs every 2 minutes on the pool server. Reads the plan status (status.json,
+kept up to date by hand) and live numbers (our pool, Kobold Pool, the chain,
+the DEX market, the BasicSwap PR), then writes:
+
+  /var/www/pool/hq/index.html   full page, readable without JavaScript
+  /var/www/pool/hq/live.json    live numbers only
+  /var/www/pool/hq/status.json  copy of the plan status
+
+Served at https://pool.projectxcl.com/hq/
+"""
+import datetime as dt
+import html
+import json
+import os
+import shutil
+import urllib.request
+
+HOME = os.path.dirname(os.path.abspath(__file__))
+OUT = os.environ.get("HQ_OUT", "/var/www/pool/hq")
+UA = {"User-Agent": "xcl-hq/1.0 (+https://pool.projectxcl.com/hq/)"}
+
+
+def get(url, timeout=15):
+    try:
+        req = urllib.request.Request(url, headers=UA)
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.load(r)
+    except Exception:
+        return None
+
+
+def load(path):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+def hashrate(h):
+    if h is None:
+        return "–"
+    for unit in ["H/s", "kH/s", "MH/s", "GH/s", "TH/s", "PH/s"]:
+        if abs(h) < 1000:
+            return f"{h:.2f} {unit}" if h < 100 else f"{h:.0f} {unit}"
+        h /= 1000
+    return f"{h:.0f} EH/s"
+
+
+def num(n, d=0):
+    if n is None:
+        return "–"
+    return f"{n:,.{d}f}"
+
+
+def e(s):
+    return html.escape(str(s), quote=True)
+
+
+def collect():
+    now = dt.datetime.now(dt.timezone.utc)
+    live = {"updatedAt": now.isoformat(timespec="seconds")}
+
+    p = get("http://127.0.0.1:4000/api/pools/xcl") or get("https://pool.projectxcl.com/api/pools/xcl")
+    if p and "pool" in p:
+        ps, ns = p["pool"].get("poolStats", {}), p["pool"].get("networkStats", {})
+        live["pool"] = {
+            "miners": ps.get("connectedMiners"),
+            "hashrate": ps.get("poolHashrate"),
+            "networkHashrate": ns.get("networkHashrate"),
+            "height": ns.get("blockHeight"),
+            "difficulty": ns.get("networkDifficulty"),
+            "blocks": p["pool"].get("totalBlocks"),
+        }
+
+    k = get("https://koboldpool.com/api/xcl/stats")
+    if k:
+        live["kobold"] = {
+            "miners": len(k.get("miners") or []),
+            "hashrate": (k.get("hashrate") or 0) + (k.get("solo_hashrate") or 0),
+            "blocks": k.get("blocks_accepted"),
+            "online": bool(k.get("node_online")) and not k.get("stale"),
+            "fee": k.get("fee_percent"),
+        }
+
+    s = load("/var/www/community/data/stats.json") or get("https://community.projectxcl.com/data/stats.json")
+    if s and s.get("chain"):
+        live["chain"] = {"supply": s["chain"].get("supply"), "maxSupply": s["chain"].get("maxSupply")}
+        try:
+            live["community"] = {"balance": s["community"]["balance"]}
+        except Exception:
+            pass
+
+    m = load("/var/www/community/data/market.json") or get("https://community.projectxcl.com/data/market.json")
+    if m:
+        last = m.get("last") or {}
+        live["market"] = {
+            "lastUsd": last.get("usd") or last.get("usdAtTrade"),
+            "lastTime": last.get("time"),
+            "trades": len(m.get("trades") or []),
+        }
+
+    pr = get("https://api.github.com/repos/basicswap/basicswap/pulls/941")
+    if pr:
+        live["basicswap"] = {
+            "state": "merged" if pr.get("merged") else pr.get("state"),
+            "comments": (pr.get("comments") or 0) + (pr.get("review_comments") or 0),
+            "updatedAt": pr.get("updated_at"),
+        }
+    return live
+
+
+STATUS_LABEL = {"done": "Done", "doing": "In progress", "waiting": "Waiting", "todo": "To do",
+                "blocked": "On hold", "check": "Check"}
+
+
+def render(st, live):
+    start = dt.date.fromisoformat(st["plan"]["start"])
+    end = dt.date.fromisoformat(st["plan"]["end"])
+    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=-6))).date()
+    total = (end - start).days
+    day = max(1, min(total, (today - start).days + 1))
+    pct_time = day / total
+
+    items = [i for a in st["actions"] for i in a["items"]]
+    done = sum(1 for i in items if i["status"] == "done")
+    pct_done = done / len(items) if items else 0
+
+    pool, kob = live.get("pool", {}), live.get("kobold", {})
+    chain, mkt = live.get("chain", {}), live.get("market", {})
+
+    def target_row(t):
+        cur = pool.get("miners") if t.get("live") == "poolMiners" else t.get("current")
+        cur = t["start"] if cur is None else cur
+        span = max(1, t["target"] - t["start"])
+        prog = max(0.0, min(1.0, (cur - t["start"]) / span))
+        hit = cur >= t["target"]
+        live_attr = ' data-live="pool.miners"' if t.get("live") == "poolMiners" else ""
+        return f'''<div class="tgt{' hit' if hit else ''}">
+  <div class="tgt-top"><span>{e(t["label"])}</span><span class="tgt-num"><b{live_attr}>{num(cur)}</b> / {num(t["target"])}</span></div>
+  <div class="bar"><i style="width:{prog*100:.0f}%"></i></div>
+  <div class="tgt-sub">started at {num(t["start"])}{' · target reached' if hit else ''}</div>
+</div>'''
+
+    def action_card(a):
+        n_done = sum(1 for i in a["items"] if i["status"] == "done")
+        rows = "".join(
+            f'<li class="s-{e(i["status"])}"><span class="dot"></span><span class="txt">{e(i["text"])}</span>'
+            f'<span class="pill p-{e(i["status"])}">{STATUS_LABEL.get(i["status"], e(i["status"]))}</span></li>'
+            for i in a["items"])
+        return f'''<article class="card act">
+  <header><span class="act-n">{a["n"]}</span><h3>{e(a["title"])}</h3><span class="act-c">{n_done}/{len(a["items"])}</span></header>
+  <div class="bar thin"><i style="width:{(n_done/len(a["items"])*100) if a["items"] else 0:.0f}%"></i></div>
+  <ul>{rows}</ul>
+</article>'''
+
+    def watch_row(w):
+        status = w["status"]
+        if w.get("live") == "basicswap" and live.get("basicswap"):
+            b = live["basicswap"]
+            status = {"open": "Open", "closed": "Closed", "merged": "Merged"}.get(b["state"], b["state"])
+            status += f' · {b["comments"]} comments'
+        return f'''<a class="watch" href="{e(w["url"])}" target="_blank" rel="noopener">
+  <div><b>{e(w["name"])}</b><span>{e(w["note"])}</span></div><em>{e(status)}</em></a>'''
+
+    lanes = "".join(f'''<article class="card lane lane-{e(l["who"].lower())}">
+  <header><span class="avatar">{e(l["who"][0])}</span><div><h3>{e(l["who"])}</h3><span>{e(l["role"])}</span></div></header>
+  <ol>{"".join(f"<li>{e(x)}</li>" for x in l["next"])}</ol></article>''' for l in st["lanes"])
+
+    log = "".join(f'<li><time>{e(x["date"])}</time><span>{e(x["text"])}</span></li>' for x in st["log"][:12])
+    rules = "".join(f"<li>{e(r)}</li>" for r in st["rules"])
+
+    kob_state = "online" if kob.get("online") else ("unknown" if not kob else "offline")
+    ring = 2 * 3.14159 * 52
+
+    return f'''<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>XCL HQ · Day {day} of {total}</title>
+<link rel="icon" href="https://projectxcl.com/favicon.ico">
+<style>
+:root{{--bg:#05080f;--card:rgba(255,255,255,.035);--line:rgba(255,255,255,.08);--txt:#e6edf7;--mut:#8a97ad;
+--a:#38bdf8;--b:#818cf8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--grad:linear-gradient(120deg,#38bdf8,#818cf8 55%,#c084fc)}}
+*{{box-sizing:border-box}}html{{scroll-behavior:smooth}}
+body{{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+background-image:radial-gradient(900px 500px at 10% -10%,rgba(56,189,248,.16),transparent 60%),radial-gradient(800px 500px at 100% 0,rgba(129,140,248,.14),transparent 60%),radial-gradient(700px 600px at 50% 110%,rgba(192,132,252,.08),transparent 60%);background-attachment:fixed}}
+body:before{{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(circle at 50% 0,#000,transparent 75%)}}
+.wrap{{max-width:1240px;margin:0 auto;padding:28px 22px 60px;position:relative}}
+a{{color:inherit}}
+.top{{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}}
+.brand{{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.02em}}
+.logo{{width:38px;height:38px;border-radius:11px;background:var(--grad);display:grid;place-items:center;color:#05080f;font-weight:900;box-shadow:0 0 30px rgba(56,189,248,.45)}}
+.brand small{{display:block;color:var(--mut);font-weight:500;font-size:12px;letter-spacing:.08em;text-transform:uppercase}}
+.live-dot{{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);border:1px solid var(--line);padding:6px 12px;border-radius:99px;background:var(--card)}}
+.live-dot i{{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:p 2s infinite}}
+@keyframes p{{50%{{opacity:.35}}}}
+.hero{{display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:center;padding:30px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));backdrop-filter:blur(8px);margin-bottom:22px;position:relative;overflow:hidden}}
+.hero:after{{content:"";position:absolute;right:-120px;top:-120px;width:360px;height:360px;border-radius:50%;background:var(--grad);opacity:.12;filter:blur(40px)}}
+.ring{{position:relative;width:132px;height:132px}}
+.ring svg{{transform:rotate(-90deg)}}
+.ring .c{{position:absolute;inset:0;display:grid;place-items:center;text-align:center}}
+.ring b{{font-size:38px;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}}
+.ring span{{display:block;color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-top:4px}}
+.hero h1{{margin:0 0 8px;font-size:clamp(26px,3.6vw,42px);line-height:1.1;letter-spacing:-.02em}}
+.hero h1 em{{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}}
+.hero p{{margin:0;color:var(--mut);max-width:720px}}
+.chips{{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}}
+.chip{{font-size:12px;padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--txt)}}
+.chip b{{color:var(--a)}}
+.stats{{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:22px}}
+.stat{{padding:16px 16px 14px;border:1px solid var(--line);border-radius:18px;background:var(--card);position:relative;overflow:hidden}}
+.stat:before{{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--grad);opacity:.7}}
+.stat span{{display:block;color:var(--mut);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase}}
+.stat b{{display:block;font-size:22px;margin-top:6px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}}
+.stat small{{color:var(--mut);font-size:12px}}
+.st-on{{color:var(--ok)}}.st-off{{color:var(--bad)}}
+h2{{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:34px 0 14px;display:flex;align-items:center;gap:10px}}
+h2:after{{content:"";flex:1;height:1px;background:var(--line)}}
+.grid2{{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}}
+.card{{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:18px}}
+.tgts{{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px}}
+.tgt-top{{display:flex;justify-content:space-between;gap:10px;font-size:14px}}
+.tgt-num{{color:var(--mut);font-variant-numeric:tabular-nums}}.tgt-num b{{color:var(--txt)}}
+.tgt-sub{{color:var(--mut);font-size:12px;margin-top:5px}}
+.tgt.hit .tgt-num b,.tgt.hit .tgt-sub{{color:var(--ok)}}
+.bar{{height:8px;border-radius:99px;background:rgba(255,255,255,.06);margin-top:8px;overflow:hidden}}
+.bar.thin{{height:4px;margin:10px 0 6px}}
+.bar i{{display:block;height:100%;border-radius:99px;background:var(--grad);box-shadow:0 0 14px rgba(56,189,248,.5);min-width:4px}}
+.tgt.hit .bar i{{background:linear-gradient(90deg,#34d399,#22d3ee)}}
+.acts{{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}}
+.act header{{display:flex;align-items:center;gap:12px}}
+.act h3{{margin:0;font-size:16px;flex:1}}
+.act-n{{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--grad);color:#05080f;font-weight:800}}
+.act-c{{color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}}
+.act ul{{list-style:none;margin:0;padding:0}}
+.act li{{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:start;padding:9px 0;border-top:1px dashed var(--line);font-size:14px}}
+.act li:first-child{{border-top:0}}
+.dot{{width:9px;height:9px;border-radius:50%;margin-top:6px;background:var(--mut)}}
+.s-done .dot{{background:var(--ok);box-shadow:0 0 8px var(--ok)}}.s-done .txt{{color:var(--mut)}}
+.s-doing .dot{{background:var(--a);box-shadow:0 0 8px var(--a)}}
+.s-waiting .dot,.s-check .dot{{background:var(--warn)}}.s-blocked .dot{{background:#64748b}}
+.pill{{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);white-space:nowrap;color:var(--mut)}}
+.p-done{{color:var(--ok);border-color:rgba(52,211,153,.35)}}.p-doing{{color:var(--a);border-color:rgba(56,189,248,.35)}}
+.p-waiting,.p-check{{color:var(--warn);border-color:rgba(251,191,36,.35)}}
+.lanes{{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}}
+.lane header{{display:flex;gap:12px;align-items:center;margin-bottom:10px}}
+.lane h3{{margin:0;font-size:16px}}.lane header span{{color:var(--mut);font-size:12.5px}}
+.avatar{{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#05080f}}
+.lane-jason .avatar{{background:linear-gradient(135deg,#fbbf24,#f97316)}}
+.lane-claude .avatar{{background:linear-gradient(135deg,#f0abfc,#d97757)}}
+.lane-grok .avatar{{background:linear-gradient(135deg,#e5e7eb,#94a3b8)}}
+.lane ol{{margin:0;padding-left:20px;font-size:14px}}.lane li{{margin:6px 0}}
+.watch{{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;text-decoration:none;margin-bottom:10px;background:rgba(255,255,255,.02);transition:.2s}}
+.watch:hover{{border-color:rgba(56,189,248,.45);transform:translateY(-1px)}}
+.watch b{{display:block;font-size:14px}}.watch span{{color:var(--mut);font-size:12.5px}}
+.watch em{{font-style:normal;font-size:12px;color:var(--warn);white-space:nowrap}}
+.rules{{margin:0;padding-left:18px;font-size:14px}}.rules li{{margin:7px 0}}
+.log{{list-style:none;margin:0;padding:0}}
+.log li{{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}}
+.log li:first-child{{border-top:0}}.log time{{color:var(--mut);font-variant-numeric:tabular-nums}}
+.foot{{margin-top:36px;color:var(--mut);font-size:12.5px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}}
+.foot a{{color:var(--a)}}
+@media(max-width:1000px){{.stats{{grid-template-columns:repeat(3,1fr)}}.grid2,.lanes{{grid-template-columns:1fr}}}}
+@media(max-width:640px){{.hero{{grid-template-columns:1fr}}.stats{{grid-template-columns:repeat(2,1fr)}}.tgts{{grid-template-columns:1fr}}.acts{{grid-template-columns:1fr}}}}
+</style></head>
+<body><div class="wrap">
+
+<div class="top">
+  <div class="brand"><div class="logo">X</div><div>XCL HQ<small>Growth dashboard · Jason · Claude · Grok</small></div></div>
+  <div class="live-dot"><i></i>Live · <span data-live="updated">{e(live["updatedAt"][11:16])} UTC</span></div>
+</div>
+
+<section class="hero">
+  <div class="ring">
+    <svg width="132" height="132" viewBox="0 0 132 132"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient></defs>
+      <circle cx="66" cy="66" r="52" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="10"/>
+      <circle cx="66" cy="66" r="52" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="{ring*pct_time:.1f} {ring:.1f}"/></svg>
+    <div class="c"><div><b>{day}</b><span>of {total} days</span></div></div>
+  </div>
+  <div>
+    <h1>{e(st["plan"]["name"])}: <em>{done} of {len(items)} tasks done</em></h1>
+    <p>{e(st["plan"]["mission"])}</p>
+    <div class="chips">
+      <span class="chip">Plan <b>{start:%b %d}</b> to <b>{end:%b %d, %Y}</b></span>
+      <span class="chip">Tasks <b>{pct_done*100:.0f}%</b> done</span>
+      <span class="chip">Status updated <b>{e(st["updated"][:10])}</b> by {e(st["updatedBy"])}</span>
+    </div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat"><span>Pool miners</span><b data-live="pool.miners">{num(pool.get("miners"))}</b><small>pool.projectxcl.com</small></div>
+  <div class="stat"><span>Pool hashrate</span><b data-live="pool.hashrate">{hashrate(pool.get("hashrate"))}</b><small>our pool</small></div>
+  <div class="stat"><span>Network</span><b data-live="pool.networkHashrate">{hashrate(pool.get("networkHashrate"))}</b><small>block <span data-live="pool.height">{num(pool.get("height"))}</span></small></div>
+  <div class="stat"><span>Kobold Pool</span><b data-live="kobold.hashrate">{hashrate(kob.get("hashrate"))}</b><small><span data-live="kobold.miners">{num(kob.get("miners"))}</span> miners · <span class="{'st-on' if kob_state=='online' else 'st-off'}">{kob_state}</span></small></div>
+  <div class="stat"><span>Mined so far</span><b>{num(chain.get("supply"))}</b><small>of {num(chain.get("maxSupply"))} XCL</small></div>
+  <div class="stat"><span>Last DEX trade</span><b>{"$%.6f" % mkt["lastUsd"] if mkt.get("lastUsd") else "–"}</b><small>{num(mkt.get("trades"))} trade(s) recorded</small></div>
+</div>
+
+<h2>Targets by {end:%b %d}</h2>
+<div class="card"><div class="tgts">{"".join(target_row(t) for t in st["targets"])}</div></div>
+
+<h2>The five actions</h2>
+<div class="acts">{"".join(action_card(a) for a in st["actions"])}</div>
+
+<h2>Who's on what</h2>
+<div class="lanes">{lanes}</div>
+
+<div class="grid2">
+  <div><h2>Watchlist</h2>{"".join(watch_row(w) for w in st["watch"])}</div>
+  <div><h2>Ground rules</h2><div class="card"><ul class="rules">{rules}</ul></div></div>
+</div>
+
+<h2>Log</h2>
+<div class="card"><ul class="log">{log}</ul></div>
+
+<div class="foot">
+  <span>For bots: plan status at <a href="status.json">/hq/status.json</a>, live numbers at <a href="live.json">/hq/live.json</a>. The page rebuilds every 2 minutes.</span>
+  <span><a href="https://projectxcl.com">projectxcl.com</a> · <a href="https://community.projectxcl.com">open books</a> · <a href="https://pool.projectxcl.com">pool</a></span>
+</div>
+</div>
+<script>
+function hr(h){{if(h==null)return"–";const u=["H/s","kH/s","MH/s","GH/s","TH/s","PH/s"];let i=0;while(Math.abs(h)>=1000&&i<u.length-1){{h/=1000;i++}}return(h<100?h.toFixed(2):h.toFixed(0))+" "+u[i]}}
+async function tick(){{try{{const r=await fetch("live.json?t="+Date.now());const L=await r.json();
+const f={{"pool.miners":L.pool?.miners,"pool.hashrate":hr(L.pool?.hashrate),"pool.networkHashrate":hr(L.pool?.networkHashrate),"pool.height":L.pool?.height?.toLocaleString(),"kobold.hashrate":hr(L.kobold?.hashrate),"kobold.miners":L.kobold?.miners,"updated":(L.updatedAt||"").slice(11,16)+" UTC"}};
+document.querySelectorAll("[data-live]").forEach(el=>{{const v=f[el.dataset.live];if(v!=null)el.textContent=v}})}}catch(e){{}}}}
+setInterval(tick,60000);
+</script>
+</body></html>'''
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    st = load(os.path.join(HOME, "status.json"))
+    live = collect()
+    tmp = os.path.join(OUT, ".live.json.tmp")
+    with open(tmp, "w") as f:
+        json.dump(live, f, indent=1)
+    os.replace(tmp, os.path.join(OUT, "live.json"))
+    shutil.copyfile(os.path.join(HOME, "status.json"), os.path.join(OUT, ".status.tmp"))
+    os.replace(os.path.join(OUT, ".status.tmp"), os.path.join(OUT, "status.json"))
+    page = render(st, live)
+    tmp = os.path.join(OUT, ".index.tmp")
+    with open(tmp, "w") as f:
+        f.write(page)
+    os.replace(tmp, os.path.join(OUT, "index.html"))
+
+
+if __name__ == "__main__":
+    main()
