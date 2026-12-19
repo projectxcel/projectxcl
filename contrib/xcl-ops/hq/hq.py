@@ -117,6 +117,53 @@ STATUS_LABEL = {"done": "Done", "doing": "In progress", "waiting": "Waiting", "t
                 "blocked": "On hold", "check": "Check"}
 
 
+def x_section(st):
+    x = st.get("x")
+    if not x:
+        return ""
+    days = x.get("days", [])
+    fol = [d for d in days if d.get("followers") is not None]
+    latest = fol[-1] if fol else {}
+    first = fol[0] if fol else {}
+    net = (latest.get("followers", 0) - first.get("followers", 0)) if len(fol) > 1 else None
+    recent = [d for d in days if d.get("new") is not None or d.get("lost") is not None][-7:]
+    if recent:
+        new = sum(d.get("new") or 0 for d in recent); lost = sum(d.get("lost") or 0 for d in recent)
+        plabel = f"last {len(recent)} day(s)"
+    elif x.get("periods"):
+        p = x["periods"][-1]; new, lost, plabel = p.get("new"), p.get("lost"), p["label"]
+    else:
+        new = lost = None; plabel = ""
+    netc = "" if net is None else (" up" if net > 0 else (" down" if net < 0 else ""))
+    nets = "–" if net is None else f"{net:+,}"
+
+    imp = [d for d in days if d.get("impressions") is not None][-14:]
+    svg = ""
+    if imp:
+        W, H, pad = 420, 120, 18
+        mx = max(d["impressions"] for d in imp) or 1
+        bw = (W - pad) / len(imp)
+        bars = ""
+        for i, d in enumerate(imp):
+            h = max(2, (H - 30) * d["impressions"] / mx)
+            x0 = pad / 2 + i * bw + bw * 0.18
+            bars += (f'<rect x="{x0:.1f}" y="{H-18-h:.1f}" width="{bw*0.64:.1f}" height="{h:.1f}" rx="4" fill="url(#xg)"><title>{e(d["date"])}: {d["impressions"]:,}</title></rect>'
+                     f'<text x="{x0+bw*0.32:.1f}" y="{H-22-h:.1f}" fill="#c7d2e3" font-size="10" text-anchor="middle">{d["impressions"]:,}</text>'
+                     f'<text x="{x0+bw*0.32:.1f}" y="{H-4}" fill="#8a97ad" font-size="10" text-anchor="middle">{e(d["date"][5:])}</text>')
+        svg = (f'<svg viewBox="0 0 {W} {H}" width="100%" height="{H}" preserveAspectRatio="none" role="img" aria-label="Daily impressions">'
+               f'<defs><linearGradient id="xg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs>{bars}</svg>')
+    asof = e(latest.get("date", "")) if latest else "no data yet"
+    return f'''<h2>X @{e(x.get("handle","ProjectXCL"))}</h2>
+<div class="xgrid">
+  <div class="xk"><span>Followers</span><b>{num(latest.get("followers")) if latest else "–"}</b><small>as of {asof}</small></div>
+  <div class="xk"><span>New follows</span><b class="up">{"–" if new is None else f"+{new:,}"}</b><small>{e(plabel)}</small></div>
+  <div class="xk"><span>Unfollows</span><b class="down">{"–" if lost is None else f"-{lost:,}"}</b><small>{e(plabel)}</small></div>
+  <div class="xk"><span>Net since plan start</span><b class="{netc.strip()}">{nets}</b><small>from {num(first.get("followers")) if first else "–"}</small></div>
+  <div class="xchart"><span>Daily impressions</span>{svg or '<p class="xnote">No impression data yet.</p>'}</div>
+</div>
+<p class="xnote">{e(x.get("notes",""))} Numbers from {e(x.get("source",""))}.</p>'''
+
+
 def render(st, live):
     start = dt.date.fromisoformat(st["plan"]["start"])
     end = dt.date.fromisoformat(st["plan"]["end"])
@@ -262,6 +309,16 @@ h2:after{{content:"";flex:1;height:1px;background:var(--line)}}
 .log{{list-style:none;margin:0;padding:0}}
 .log li{{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}}
 .log li:first-child{{border-top:0}}.log time{{color:var(--mut);font-variant-numeric:tabular-nums}}
+.xgrid{{display:grid;grid-template-columns:repeat(4,1fr) 2fr;gap:12px;align-items:stretch}}
+.xk{{padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}}
+.xk span{{display:block;color:var(--mut);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase}}
+.xk b{{display:block;font-size:24px;margin-top:6px;font-variant-numeric:tabular-nums}}
+.xk small{{color:var(--mut);font-size:12px}}
+.up{{color:var(--ok)!important}}.down{{color:var(--bad)!important}}
+.xchart{{padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}}
+.xchart span{{color:var(--mut);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase}}
+.xnote{{color:var(--mut);font-size:13px;margin:10px 2px 0}}
+@media(max-width:1000px){{.xgrid{{grid-template-columns:repeat(2,1fr)}}.xchart{{grid-column:1/-1}}}}
 .foot{{margin-top:36px;color:var(--mut);font-size:12.5px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}}
 .foot a{{color:var(--a)}}
 @media(max-width:1000px){{.stats{{grid-template-columns:repeat(3,1fr)}}.grid2,.lanes{{grid-template-columns:1fr}}}}
@@ -303,6 +360,8 @@ h2:after{{content:"";flex:1;height:1px;background:var(--line)}}
 
 <h2>Targets by {end:%b %d}</h2>
 <div class="card"><div class="tgts">{"".join(target_row(t) for t in st["targets"])}</div></div>
+
+{x_section(st)}
 
 <h2>The five actions</h2>
 <div class="acts">{"".join(action_card(a) for a in st["actions"])}</div>

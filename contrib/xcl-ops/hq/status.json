@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T13:45:00Z",
+  "updated": "2026-12-19T14:25:00Z",
   "updatedBy": "Claude",
   "plan": {
     "name": "XCL 30-day growth plan",
@@ -8,72 +8,237 @@
     "mission": "The scrypt coin where your home miner still matters: fair to mine, open about who holds what, and built to be used."
   },
   "targets": [
-    {"key": "poolMiners", "label": "Pool miners", "start": 4, "target": 8, "live": "poolMiners", "unit": ""},
-    {"key": "telegram", "label": "Telegram members", "start": 54, "target": 80, "current": 54, "unit": ""},
-    {"key": "discord", "label": "Discord members", "start": 18, "target": 30, "current": 18, "unit": ""},
-    {"key": "directories", "label": "Directories with XCL live", "start": 1, "target": 3, "current": 1, "unit": ""},
-    {"key": "pools", "label": "Independent pools", "start": 0, "target": 1, "current": 1, "unit": ""},
-    {"key": "ann", "label": "BitcoinTalk ANN views", "start": 77, "target": 300, "current": 77, "unit": ""},
-    {"key": "karma", "label": "u/XCLDev Reddit karma", "start": 2, "target": 50, "current": 2, "unit": ""}
+    {
+      "key": "poolMiners",
+      "label": "Pool miners",
+      "start": 4,
+      "target": 8,
+      "live": "poolMiners",
+      "unit": ""
+    },
+    {
+      "key": "telegram",
+      "label": "Telegram members",
+      "start": 54,
+      "target": 80,
+      "current": 54,
+      "unit": ""
+    },
+    {
+      "key": "discord",
+      "label": "Discord members",
+      "start": 18,
+      "target": 30,
+      "current": 18,
+      "unit": ""
+    },
+    {
+      "key": "directories",
+      "label": "Directories with XCL live",
+      "start": 1,
+      "target": 3,
+      "current": 1,
+      "unit": ""
+    },
+    {
+      "key": "pools",
+      "label": "Independent pools",
+      "start": 0,
+      "target": 1,
+      "current": 1,
+      "unit": ""
+    },
+    {
+      "key": "ann",
+      "label": "BitcoinTalk ANN views",
+      "start": 77,
+      "target": 300,
+      "current": 77,
+      "unit": ""
+    },
+    {
+      "key": "karma",
+      "label": "u/XCLDev Reddit karma",
+      "start": 2,
+      "target": 50,
+      "current": 2,
+      "unit": ""
+    }
   ],
   "actions": [
     {
-      "n": 1, "title": "Mining directories and a second pool",
+      "n": 1,
+      "title": "Mining directories and a second pool",
       "items": [
-        {"text": "Kobold Pool live for XCL, tested with Jason's Mini DOGE", "status": "done"},
-        {"text": "Kobold on projectxcl.com, the [POOL] thread and the bounty board", "status": "done"},
-        {"text": "MiningBoard listing", "status": "done"},
-        {"text": "Mining-Dutch coin request (pending review, 0 votes)", "status": "waiting"},
-        {"text": "MiningChamp pool submission", "status": "waiting"},
-        {"text": "MiningPoolStats, minerstat, Rabid Mining: confirm listings", "status": "waiting"},
-        {"text": "WhatToMine: needs an exchange listing first", "status": "blocked"}
+        {
+          "text": "Kobold Pool live for XCL, tested with Jason's Mini DOGE",
+          "status": "done"
+        },
+        {
+          "text": "Kobold on projectxcl.com, the [POOL] thread and the bounty board",
+          "status": "done"
+        },
+        {
+          "text": "MiningBoard listing",
+          "status": "done"
+        },
+        {
+          "text": "Mining-Dutch coin request (pending review, 0 votes)",
+          "status": "waiting"
+        },
+        {
+          "text": "MiningChamp pool submission",
+          "status": "waiting"
+        },
+        {
+          "text": "MiningPoolStats, minerstat, Rabid Mining: confirm listings",
+          "status": "waiting"
+        },
+        {
+          "text": "WhatToMine: needs an exchange listing first",
+          "status": "blocked"
+        }
       ]
     },
     {
-      "n": 2, "title": "Hardware setup guides",
+      "n": 2,
+      "title": "Hardware setup guides",
       "items": [
-        {"text": "Mini DOGE guide (Jason has the hardware for screenshots)", "status": "todo"},
-        {"text": "Antminer L3+/L7/L9 guide", "status": "todo"},
-        {"text": "ElphaPex DG Home 1 guide", "status": "todo"},
-        {"text": "Fluminer L1 guide", "status": "todo"}
+        {
+          "text": "Mini DOGE guide (Jason has the hardware for screenshots)",
+          "status": "todo"
+        },
+        {
+          "text": "Antminer L3+/L7/L9 guide",
+          "status": "todo"
+        },
+        {
+          "text": "ElphaPex DG Home 1 guide",
+          "status": "todo"
+        },
+        {
+          "text": "Fluminer L1 guide",
+          "status": "todo"
+        }
       ]
     },
     {
-      "n": 3, "title": "BitcoinTalk",
+      "n": 3,
+      "title": "BitcoinTalk",
       "items": [
-        {"text": "[POOL] thread posted in Pools (Altcoins)", "status": "done"},
-        {"text": "[ANN] first post updated with the story and Kobold", "status": "check"},
-        {"text": "First weekly open-books update", "status": "todo"},
-        {"text": "Reach Jr. Member (18 of 30 activity)", "status": "doing"}
+        {
+          "text": "[POOL] thread posted in Pools (Altcoins)",
+          "status": "done"
+        },
+        {
+          "text": "[ANN] first post updated with the story and Kobold",
+          "status": "check"
+        },
+        {
+          "text": "First weekly open-books update",
+          "status": "todo"
+        },
+        {
+          "text": "Reach Jr. Member (18 of 30 activity)",
+          "status": "doing"
+        }
       ]
     },
     {
-      "n": 4, "title": "X (@ProjectXCL)",
+      "n": 4,
+      "title": "X (@ProjectXCL)",
       "items": [
-        {"text": "Reply engine switched to draft-only; daily draft list to Jason", "status": "done"},
-        {"text": "Pin the story post (replaces the broken launch thread)", "status": "todo"},
-        {"text": "More first-person posts and rig photos; concrete questions", "status": "doing"}
+        {
+          "text": "Reply engine switched to draft-only; daily draft list to Jason",
+          "status": "done"
+        },
+        {
+          "text": "Pin the story post (replaces the broken launch thread)",
+          "status": "todo"
+        },
+        {
+          "text": "More first-person posts and rig photos; concrete questions",
+          "status": "doing"
+        }
       ]
     },
     {
-      "n": 5, "title": "Reddit",
+      "n": 5,
+      "title": "Reddit",
       "items": [
-        {"text": "Helpful technical comments in r/cryptomining to build karma", "status": "todo"},
-        {"text": "r/ProjectXCL: pinned guide, open posting, spam filter", "status": "todo"}
+        {
+          "text": "Helpful technical comments in r/cryptomining to build karma",
+          "status": "todo"
+        },
+        {
+          "text": "r/ProjectXCL: pinned guide, open posting, spam filter",
+          "status": "todo"
+        }
       ]
     }
   ],
   "watch": [
-    {"name": "Mining-Dutch request", "status": "Pending review", "url": "https://www.mining-dutch.nl/?page=listrequest", "note": "Votes help: miners can click 'I want this' (one per account)."},
-    {"name": "BasicSwap PR #941", "status": "Open", "url": "https://github.com/basicswap/basicswap/pull/941", "note": "Waiting for maintainer review.", "live": "basicswap"},
-    {"name": "Kobold second-pool bounty", "status": "In progress", "url": "https://koboldpool.com/xcl/", "note": "Earliest check Jan 17, 2027: blocks on 7+ days, 5+ paid outside addresses."},
-    {"name": "MiningChamp", "status": "Submitted Dec 18", "url": "https://miningchamp.com", "note": "Pool submission; asked them to add the coin too."},
-    {"name": "NonKYC exchange", "status": "Later", "url": "https://nonkyc.io/listing", "note": "Needs a bigger Telegram/Discord first; community-funded campaign is the likely route."}
+    {
+      "name": "Mining-Dutch request",
+      "status": "Pending review",
+      "url": "https://www.mining-dutch.nl/?page=listrequest",
+      "note": "Votes help: miners can click 'I want this' (one per account)."
+    },
+    {
+      "name": "BasicSwap PR #941",
+      "status": "Open",
+      "url": "https://github.com/basicswap/basicswap/pull/941",
+      "note": "Waiting for maintainer review.",
+      "live": "basicswap"
+    },
+    {
+      "name": "Kobold second-pool bounty",
+      "status": "In progress",
+      "url": "https://koboldpool.com/xcl/",
+      "note": "Earliest check Jan 17, 2027: blocks on 7+ days, 5+ paid outside addresses."
+    },
+    {
+      "name": "MiningChamp",
+      "status": "Submitted Dec 18",
+      "url": "https://miningchamp.com",
+      "note": "Pool submission; asked them to add the coin too."
+    },
+    {
+      "name": "NonKYC exchange",
+      "status": "Later",
+      "url": "https://nonkyc.io/listing",
+      "note": "Needs a bigger Telegram/Discord first; community-funded campaign is the likely route."
+    }
   ],
   "lanes": [
-    {"who": "Jason", "role": "Decides, posts and moves funds", "next": ["Ask TG and Discord to vote for XCL on Mining-Dutch", "Pin the story on X", "Post the Kobold announcement in Telegram if not done", "Take Mini DOGE setup screenshots for the first guide"]},
-    {"who": "Claude", "role": "Builds, checks facts, keeps this page current", "next": ["Daily Mining-Dutch status check", "Draft the Mini DOGE setup guide", "Draft the first weekly BitcoinTalk update"]},
-    {"who": "Grok", "role": "Research, X and BitcoinTalk/Reddit drafts", "next": ["Daily X reply drafts, at least half on scrypt threads", "Draft helpful r/cryptomining comments for karma", "Sunday growth report with follower counts"]}
+    {
+      "who": "Jason",
+      "role": "Decides, posts and moves funds",
+      "next": [
+        "Ask TG and Discord to vote for XCL on Mining-Dutch",
+        "Pin the story on X",
+        "Post the Kobold announcement in Telegram if not done",
+        "Take Mini DOGE setup screenshots for the first guide"
+      ]
+    },
+    {
+      "who": "Claude",
+      "role": "Builds, checks facts, keeps this page current",
+      "next": [
+        "Daily Mining-Dutch status check",
+        "Draft the Mini DOGE setup guide",
+        "Draft the first weekly BitcoinTalk update"
+      ]
+    },
+    {
+      "who": "Grok",
+      "role": "Research, X and BitcoinTalk/Reddit drafts",
+      "next": [
+        "Daily X reply drafts, at least half on scrypt threads",
+        "Draft helpful r/cryptomining comments for karma",
+        "Sunday growth report with follower counts"
+      ]
+    }
   ],
   "rules": [
     "Bots draft; Jason edits and posts. No automated replies on X, and AI text on BitcoinTalk must be in Jason's own words (rule 36).",
@@ -83,11 +248,64 @@
     "Never post t.me links on Reddit; link projectxcl.com instead."
   ],
   "log": [
-    {"date": "2026-12-19", "text": "HQ dashboard launched."},
-    {"date": "2026-12-18", "text": "Kobold Pool added XCL; tested working; bounty terms agreed and published."},
-    {"date": "2026-12-18", "text": "Mission and 'Our story' live on projectxcl.com; [POOL] thread posted on BitcoinTalk."},
-    {"date": "2026-12-18", "text": "Mining-Dutch and MiningChamp requests submitted."},
-    {"date": "2026-12-18", "text": "X reply engine switched to draft-only."},
-    {"date": "2026-12-18", "text": "First XCL market trade on the Gleec DEX: 31,625 XCL for 0.23 LTC."}
-  ]
+    {
+      "date": "2026-12-19",
+      "text": "X followers section added to HQ; Grok to report daily follower and impression numbers."
+    },
+    {
+      "date": "2026-12-19",
+      "text": "HQ dashboard launched."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Kobold Pool added XCL; tested working; bounty terms agreed and published."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Mission and 'Our story' live on projectxcl.com; [POOL] thread posted on BitcoinTalk."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "Mining-Dutch and MiningChamp requests submitted."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "X reply engine switched to draft-only."
+    },
+    {
+      "date": "2026-12-18",
+      "text": "First XCL market trade on the Gleec DEX: 31,625 XCL for 0.23 LTC."
+    }
+  ],
+  "x": {
+    "handle": "ProjectXCL",
+    "source": "Grok's @ProjectXCL analytics reports",
+    "days": [
+      {
+        "date": "2026-12-15",
+        "impressions": 287
+      },
+      {
+        "date": "2026-12-16",
+        "impressions": 262
+      },
+      {
+        "date": "2026-12-17",
+        "impressions": 106
+      },
+      {
+        "date": "2026-12-18",
+        "followers": 1165,
+        "impressions": 36
+      }
+    ],
+    "periods": [
+      {
+        "label": "Dec 1–15",
+        "new": 5,
+        "lost": 3
+      }
+    ],
+    "notes": "Best performers: first-person posts from Jason, hardware photos, concrete milestones. Weakest: open-ended calls to action and meme posts."
+  }
 }
