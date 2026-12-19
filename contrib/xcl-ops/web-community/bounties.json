@@ -1,6 +1,6 @@
 {"bounties":[
  {"title":"Run a public XCL node for 30 days","details":"Keep a node reachable on port 9888 for 30 days straight. Paid once per operator.","reward":500,"status":"open"},
- {"title":"Run a second XCL mining pool","details":"A public pool in another region (open-source software), with a status page, for at least 30 days.","reward":5000,"status":"open"},
+ {"title":"Run a second XCL mining pool","details":"An independently run public pool with open-source software and a public status page. It must stay reachable for 30 days in a row, find blocks on at least 7 different days, and pay at least 5 miner addresses that aren't Project XCL's. Kobold Pool is working toward it (started Dec 18, 2026).","reward":5000,"status":"in progress"},
  {"title":"Mining guide for a specific scrypt ASIC","details":"Step-by-step with screenshots for one ASIC model (L3+, L7, Mini DOGE, etc.) pointed at an XCL pool.","reward":750,"status":"open"},
  {"title":"Setup video: XCL Core to first mined coin","details":"Under 10 minutes, posted publicly: install XCL Core, get an address, mine on the pool.","reward":1000,"status":"open"},
  {"title":"Translate the pool or faucet page","details":"Any language, submitted as a pull request. Paid per language.","reward":300,"status":"open"},
