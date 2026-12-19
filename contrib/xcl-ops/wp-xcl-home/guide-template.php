@@ -440,7 +440,7 @@ body.xclh p{margin:0}
     </div>
   </div>
   <div class="xh-wrap xh-footer-bottom">
-    <span>&copy; <span id="year"></span> Project Excelsior + ChaosSnail. All rights reserved.</span>
+    <span>&copy; <span id="year"></span> MemeCoins, LLC. Project Excelsior and ChaosSnail are operated by MemeCoins, LLC. All rights reserved.</span>
     <a href="#top">Back to top &uarr;</a>
   </div>
 </footer>
