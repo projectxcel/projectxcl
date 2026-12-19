@@ -502,7 +502,7 @@ body.xclh p{margin:0}
       <div class="xh-head">
         <span class="xh-kicker">Mine XCL</span>
         <h2>Anyone can mine XCL</h2>
-        <p>XCL is proof-of-work (scrypt), with a 50 XCL block reward every minute. Mine through the public pool, which charges no fee, or run your own node and mine solo.</p>
+        <p>XCL is proof-of-work (scrypt), with a 50 XCL block reward every minute. Mine through the public pool, which charges no fee, through the independent Kobold Pool, or run your own node and mine solo.</p>
       </div>
       <div class="xh-grid">
         <a class="xh-card" href="https://pool.projectxcl.com/" target="_blank" rel="noopener">
@@ -511,6 +511,13 @@ body.xclh p{margin:0}
           <h3>Public mining pool</h3>
           <p>Point a CPU, GPU or scrypt ASIC at the pool and get paid automatically. Use port 3333 for CPUs and GPUs, 3334 for ASICs.</p>
           <span class="xh-card-cta">Open pool &amp; setup guide &rarr;</span>
+        </a>
+        <a class="xh-card" href="https://koboldpool.com/xcl/" target="_blank" rel="noopener">
+          <span class="xh-icon"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 11l7.4-4M8.3 13l7.4 4"/></svg></span>
+          <span class="xh-card-tag">Independent &middot; 0% fee</span>
+          <h3>Kobold Pool</h3>
+          <p>A second XCL pool run by Kobold, not by Project XCL. PPLNS on xcl.koboldpool.com:4280, solo on port 4290, 5 XCL minimum payout. Any future fee is capped at 1% with 14 days' notice.</p>
+          <span class="xh-card-cta">Open Kobold Pool &rarr;</span>
         </a>
         <a class="xh-card" href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">
           <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></span>
@@ -523,7 +530,7 @@ body.xclh p{margin:0}
           <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></span>
           <span class="xh-card-tag">+50% for 90 days</span>
           <h3>Early-miner bonus</h3>
-          <p>Pool miners get an extra 50% of their weekly payouts from the community wallet, up to 2,000 XCL per address per week. It's paid every Monday.</p>
+          <p>Pool miners get an extra 50% of their weekly payouts from the community wallet, up to 2,000 XCL per address per week. It's paid every Tuesday.</p>
           <span class="xh-card-cta">See bonus details &rarr;</span>
         </a>
       </div>
