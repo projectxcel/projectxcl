@@ -1,0 +1,45 @@
+services:
+  faucet-api:
+    build: ./api
+    container_name: chaos-faucet-api
+    restart: unless-stopped
+    environment:
+      # RPC (use your HTTPS RPC or local docker network RPC if you prefer)
+      RPC_URL: "https://rpc.chaossnail.com"
+
+      # Chain / sending
+      CHAIN_ID: "13371337"
+      FAUCET_PRIVATE_KEY: "${FAUCET_PRIVATE_KEY}"   # put in .env (do NOT commit)
+      PAYOUT_WEI: "100000000000000000"             # 0.1 CHAOS (18 decimals)
+
+      # Limits
+      COOLDOWN_SECONDS: "86400"                      # 24h
+      MAX_PER_IP_PER_WINDOW: "1"
+      MAX_PER_ADDR_PER_WINDOW: "1"
+
+      # Optional: allowlist origins (prevents other sites from using your faucet)
+      ALLOWED_ORIGIN: "https://faucet.chaossnail.com"
+
+      # Server
+      PORT: "8080"
+    ports:
+      - "127.0.0.1:8087:8080"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  faucet-web:
+    build: ./web
+    container_name: chaos-faucet-web
+    restart: unless-stopped
+    environment:
+      FAUCET_API_BASE: "https://faucet.chaossnail.com"
+    ports:
+      - "127.0.0.1:8088:80"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "5"

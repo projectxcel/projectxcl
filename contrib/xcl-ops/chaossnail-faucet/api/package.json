@@ -1,0 +1,14 @@
+{
+  "name": "chaos-snail-faucet-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "ethers": "^6.13.4",
+    "express": "^4.19.2",
+    "helmet": "^7.1.0",
+    "lru-cache": "^11.0.2",
+    "morgan": "^1.10.0"
+  }
+}

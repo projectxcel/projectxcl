@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ChaosSnail Faucet · Free CHAOS for gas</title>
+  <meta name="description" content="Get free CHAOS to pay for gas on ChaosSnail, the EVM L2 for Project Excelsior (XCL).">
+  <meta name="theme-color" content="#020d2a">
+  <link rel="icon" href="https://chaossnail.com/images/chaossnaillogo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#020d2a;--panel:rgba(10,30,78,.55);--panel2:rgba(14,40,100,.6);--field:rgba(2,13,42,.65);
+      --line:rgba(90,170,255,.14);--line2:rgba(90,170,255,.28);
+      --text:#e8f1ff;--muted:#8fa6cf;--dim:#5f7aa8;
+      --cyan:#00f0ff;--grad:linear-gradient(120deg,#00f0ff,#12a8ff,#1a6bff);
+      --green:#2ee6a6;--red:#ff5d7a;--amber:#ffc457;
+      --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column;
+      background-image:radial-gradient(900px 500px at 85% -10%,rgba(18,168,255,.22),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(0,240,255,.10),transparent 60%),radial-gradient(800px 600px at 50% 110%,rgba(26,107,255,.16),transparent 60%);background-attachment:fixed}
+    a{color:var(--cyan);text-decoration:none}a:hover{color:#7ff7ff}
+    .bg-grid{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 20%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 20%,#000 20%,transparent 75%);opacity:.5}
+    .wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 24px}
+    /* nav */
+    .nav{position:sticky;top:0;z-index:20;background:rgba(2,13,42,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand img{height:28px;width:auto}
+    .brand-tag{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#021033;background:var(--grad);padding:3px 8px;border-radius:6px}
+    .links{display:flex;gap:24px}
+    .links a{color:var(--muted);font-weight:500;font-size:15px}.links a:hover{color:var(--text)}
+    /* buttons */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 15px/1 Inter,sans-serif;padding:14px 20px;border-radius:12px;border:0;cursor:pointer;color:#021033;background:var(--grad);box-shadow:0 8px 28px rgba(18,168,255,.35);transition:transform .15s,box-shadow .15s,filter .15s,opacity .15s;white-space:nowrap}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 12px 34px rgba(18,168,255,.5);filter:brightness(1.06)}
+    .btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+    .btn-ghost{background:rgba(18,168,255,.08);color:var(--text);border:1px solid var(--line2);box-shadow:none}
+    .btn-ghost:hover{background:rgba(18,168,255,.16);box-shadow:none;border-color:rgba(0,240,255,.5);color:#fff}
+    .btn-block{width:100%;padding:16px 20px;font-size:16px}
+    .btn-sm{padding:9px 14px;font-size:13px;border-radius:10px}
+    /* layout */
+    main{flex:1;padding:56px 0 64px}
+    .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:start}
+    .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);background:rgba(0,240,255,.07);border:1px solid rgba(0,240,255,.22);padding:6px 13px;border-radius:999px;margin-bottom:18px}
+    .pulse{width:8px;height:8px;border-radius:50%;background:var(--cyan);animation:pulse 2s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,240,255,.6)}70%{box-shadow:0 0 0 10px rgba(0,240,255,0)}100%{box-shadow:0 0 0 0 rgba(0,240,255,0)}}
+    h1{font-size:clamp(34px,4.6vw,52px);line-height:1.06;font-weight:800;letter-spacing:-.035em;margin-bottom:14px}
+    .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .lead{color:var(--muted);font-size:17.5px;max-width:520px;margin-bottom:28px}
+    .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:20px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+    .card h2{font-size:18px;font-weight:700;margin-bottom:4px}
+    .muted{color:var(--muted)}.small{font-size:13.5px}
+    /* claim form */
+    .amount{display:flex;align-items:baseline;gap:8px;margin:6px 0 20px}
+    .amount b{font-size:40px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+    .amount span{color:var(--muted);font-weight:600}
+    label{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:8px}
+    .field{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px;transition:border-color .15s}
+    .field:focus-within{border-color:var(--line2)}
+    .field.bad{border-color:rgba(255,93,122,.6)}
+    .field input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:500 15px var(--mono);padding:10px 0}
+    .field input::placeholder{color:var(--dim)}
+    .hint{min-height:20px;font-size:12.5px;color:var(--red);margin:6px 2px 14px}
+    .rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+    .rules span{font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:rgba(18,168,255,.05);padding:6px 11px;border-radius:999px}
+    /* result */
+    .result{display:none;margin-top:16px;border-radius:14px;padding:14px 16px;font-size:14px;border:1px solid}
+    .result.show{display:block}
+    .result.ok{background:rgba(46,230,166,.08);border-color:rgba(46,230,166,.35)}
+    .result.err{background:rgba(255,93,122,.08);border-color:rgba(255,93,122,.35)}
+    .result.wait{background:rgba(255,196,87,.07);border-color:rgba(255,196,87,.3)}
+    .result b{display:block;font-size:15px;margin-bottom:2px}
+    .result.ok b{color:var(--green)}.result.err b{color:var(--red)}.result.wait b{color:var(--amber)}
+    .result .tx{font-family:var(--mono);font-size:12.5px;word-break:break-all}
+    .result .next{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(2,16,51,.35);border-top-color:#021033;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    /* status card */
+    .status-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);padding:5px 10px;border-radius:999px}
+    .dot{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+    .pill.ok{color:var(--green);border-color:rgba(46,230,166,.3);background:rgba(46,230,166,.08)}.pill.ok .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
+    .pill.bad{color:var(--red);border-color:rgba(255,93,122,.3);background:rgba(255,93,122,.08)}.pill.bad .dot{background:var(--red)}
+    .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .stat{background:rgba(2,13,42,.55);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+    .stat span{display:block;font-size:12px;color:var(--dim);font-weight:500;margin-bottom:3px}
+    .stat b{display:block;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .stat b small{font-size:12px;color:var(--muted);font-weight:600}
+    .addr{margin-top:12px;font-size:12.5px;color:var(--dim)}
+    .addr a{font-family:var(--mono)}
+    .steps{list-style:none;margin-top:18px;display:flex;flex-direction:column;gap:10px;counter-reset:s}
+    .steps li{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--muted)}
+    .steps li::before{counter-increment:s;content:counter(s);flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font:600 12px var(--mono);color:var(--cyan);background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.22)}
+    .steps b{color:var(--text)}
+    .linkbtn{background:none;border:0;color:var(--cyan);font:600 13.5px Inter,sans-serif;cursor:pointer;padding:0}
+    .linkbtn:hover{color:#7ff7ff}
+    /* footer */
+    .footer{border-top:1px solid var(--line);padding:28px 0}
+    .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+    .footer-inner nav{display:flex;gap:20px;flex-wrap:wrap}
+    .footer-inner nav a{color:var(--muted)}
+    .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#0a1e4e;border:1px solid var(--line2);color:var(--text);padding:12px 18px;border-radius:12px;font-size:14px;box-shadow:0 20px 50px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:calc(100% - 32px)}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    @media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.links{display:none}}
+    @media (max-width:560px){
+      .wrap{padding:0 16px}main{padding:32px 0 48px}
+      .nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(2,13,42,.96)}
+      .card{padding:18px;border-radius:18px}.lead{font-size:16px}
+      .field{flex-wrap:wrap;padding:6px}.field input{flex-basis:100%;padding:8px 8px 4px}.field .btn-sm{flex:1}
+    }
+  </style>
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="https://chaossnail.com/" aria-label="ChaosSnail home">
+      <img src="https://explorer.chaossnail.com/brand/logo-dark.svg" alt="ChaosSnail" width="128" height="28">
+      <span class="brand-tag">Faucet</span>
+    </a>
+    <nav class="links" aria-label="ChaosSnail apps">
+      <a href="https://dex.chaossnail.com/">ChaosSwap</a>
+      <a href="https://dex.chaossnail.com/#bridge">Bridge</a>
+      <a href="https://explorer.chaossnail.com/">Explorer</a>
+      <a href="https://chaossnail.com/">Home</a>
+    </nav>
+    <button class="btn btn-sm btn-ghost" id="addNet">Add network</button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap grid">
+    <section>
+      <div class="eyebrow"><span class="pulse"></span>Free gas for ChaosSnail</div>
+      <h1>Get <span class="grad">CHAOS</span> to start using ChaosSnail</h1>
+      <p class="lead">CHAOS pays for gas on ChaosSnail. Claim some here, then swap on ChaosSwap, bridge XCL, or launch a token.</p>
+
+      <div class="card">
+        <h2>Claim</h2>
+        <div class="amount"><b id="payout">0.1</b><span>CHAOS per claim</span></div>
+
+        <label for="addr">Your wallet address <button class="linkbtn" id="useWallet" type="button">Use my wallet</button></label>
+        <div class="field" id="field">
+          <input id="addr" placeholder="0x…" autocomplete="off" spellcheck="false" inputmode="text">
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+        <button class="btn btn-block" id="claim">Send me CHAOS</button>
+
+        <div class="result" id="result" role="status" aria-live="polite"></div>
+
+        <div class="rules"><span>1 claim every 24 hours</span><span>Per wallet and per IP</span><span>Arrives in ~2 seconds</span></div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <div class="status-head">
+          <h2>Faucet status</h2>
+          <span class="pill" id="pill"><span class="dot"></span><span id="state">Checking…</span></span>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Faucet balance</span><b id="bal">—</b></div>
+          <div class="stat"><span>Claims left</span><b id="left">—</b></div>
+          <div class="stat"><span>Latest block</span><b id="block">—</b></div>
+          <div class="stat"><span>Chain ID</span><b id="chain">13371337</b></div>
+        </div>
+        <p class="addr">Faucet wallet: <a id="faucetAddr" href="https://explorer.chaossnail.com/" target="_blank" rel="noopener">—</a></p>
+
+        <ol class="steps">
+          <li><span><b>Add ChaosSnail</b> to your wallet. <button class="linkbtn" id="addNet2" type="button">Add it now</button></span></li>
+          <li><span><b>Claim CHAOS</b> here for gas.</span></li>
+          <li><span><b>Bridge XCL</b> in as wXCL on the <a href="https://dex.chaossnail.com/#bridge">bridge</a>, then trade it on <a href="https://dex.chaossnail.com/">ChaosSwap</a>.</span></li>
+        </ol>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>&copy; <span id="yr">2026</span> ChaosSnail. Memecoins, LLC.</span>
+    <nav aria-label="Footer">
+      <a href="https://chaossnail.com/">Home</a>
+      <a href="https://dex.chaossnail.com/">ChaosSwap</a>
+      <a href="https://explorer.chaossnail.com/">Explorer</a>
+      <a href="https://projectxcl.com/">Project XCL</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var EXPLORER = 'https://explorer.chaossnail.com';
+  var PAYOUT = 0.1; // CHAOS per claim; matches PAYOUT_WEI on the faucet API
+  var CHAIN = {
+    chainId: '0xcc07c9', chainName: 'ChaosSnail',
+    nativeCurrency: { name: 'CHAOS', symbol: 'CHAOS', decimals: 18 },
+    rpcUrls: ['https://rpc.chaossnail.com'], blockExplorerUrls: [EXPLORER]
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var tt;
+  function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('show'); }, 3500); }
+  $('yr').textContent = new Date().getFullYear();
+  $('payout').textContent = PAYOUT;
+
+  function fmt(n) {
+    if (!isFinite(n)) return '—';
+    if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+    if (n >= 1e4) return (n / 1e3).toFixed(1) + 'K';
+    return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  }
+
+  // ---------- status ----------
+  function health() {
+    return fetch('/api/health').then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw new Error(j.error || 'down');
+      var bal = Number(BigInt(j.faucetBalanceWei) / 10n ** 14n) / 1e4;
+      $('bal').innerHTML = fmt(bal) + ' <small>CHAOS</small>';
+      $('left').textContent = fmt(Math.floor(bal / PAYOUT));
+      $('block').textContent = Number(j.blockNumber).toLocaleString();
+      $('chain').textContent = j.chainId;
+      var a = $('faucetAddr'); a.textContent = j.faucetAddress.slice(0, 6) + '…' + j.faucetAddress.slice(-4); a.href = EXPLORER + '/address/' + j.faucetAddress;
+      var low = bal < PAYOUT;
+      $('pill').className = 'pill ' + (low ? 'bad' : 'ok'); $('state').textContent = low ? 'Empty' : 'Online';
+      if (low) { $('claim').disabled = true; $('claim').textContent = 'Faucet is empty right now'; }
+    }).catch(function () { $('pill').className = 'pill bad'; $('state').textContent = 'Offline'; });
+  }
+  health();
+  setInterval(function () { if (!document.hidden) health(); }, 15000);
+
+  // ---------- address ----------
+  var VALID = /^0x[0-9a-fA-F]{40}$/;
+  function check() {
+    var v = $('addr').value.trim();
+    var bad = v.length > 0 && !VALID.test(v);
+    $('field').classList.toggle('bad', bad);
+    $('hint').textContent = bad ? 'That doesn’t look like a wallet address. It should start with 0x and be 42 characters long.' : '';
+    return VALID.test(v);
+  }
+  $('addr').addEventListener('input', check);
+  $('addr').addEventListener('keydown', function (e) { if (e.key === 'Enter') claim(); });
+  try { var saved = localStorage.getItem('cs-faucet-addr'); if (saved && VALID.test(saved)) $('addr').value = saved; } catch (e) {}
+  try { var qa = new URLSearchParams(location.search).get('address'); if (qa && VALID.test(qa)) { $('addr').value = qa; check(); } } catch (e) {}
+
+  $('useWallet').onclick = function () {
+    if (!window.ethereum) { toast('No browser wallet found. Paste your address instead.'); return; }
+    window.ethereum.request({ method: 'eth_requestAccounts' }).then(function (a) {
+      if (a && a[0]) { $('addr').value = a[0]; check(); }
+    }).catch(function (e) { toast(e && e.code === 4001 ? 'Request cancelled.' : 'Could not read your wallet.'); });
+  };
+
+  // ---------- network ----------
+  function addNetwork() {
+    if (!window.ethereum) { toast('No browser wallet found. RPC: https://rpc.chaossnail.com, chain ID 13371337.'); return; }
+    window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN.chainId }] })
+      .then(function () { toast('Switched to ChaosSnail.'); })
+      .catch(function (e) {
+        if (e && (e.code === 4902 || /Unrecognized|not been added/i.test(e.message || ''))) {
+          return window.ethereum.request({ method: 'wallet_addEthereumChain', params: [CHAIN] }).then(function () { toast('ChaosSnail added to your wallet.'); });
+        }
+        throw e;
+      }).catch(function (e) { toast(e && e.code === 4001 ? 'Request cancelled.' : 'Could not add the network.'); });
+  }
+  $('addNet').onclick = addNetwork; $('addNet2').onclick = addNetwork;
+
+  // ---------- claim ----------
+  function show(kind, html) { var r = $('result'); r.className = 'result show ' + kind; r.innerHTML = html; }
+  function friendly(err, status) {
+    var m = String(err || '');
+    if (/IP cooldown/i.test(m)) return ['wait', 'Already claimed today', 'Someone on your network claimed in the last 24 hours. Try again tomorrow.'];
+    if (/address cooldown/i.test(m)) return ['wait', 'Already claimed today', 'This wallet claimed in the last 24 hours. Try again tomorrow.'];
+    if (/Invalid address/i.test(m)) return ['err', 'Invalid address', 'Check the address and try again.'];
+    if (/insufficient funds/i.test(m)) return ['err', 'Faucet is empty', 'The faucet is out of CHAOS right now. Please try again later.'];
+    return ['err', 'Something went wrong', esc(m || ('The faucet returned an error' + (status ? ' (' + status + ')' : '')) + '.')];
+  }
+  var busy = false;
+  function claim() {
+    if (busy) return;
+    if (!check()) { $('hint').textContent = $('addr').value.trim() ? $('hint').textContent : 'Enter your wallet address first.'; $('addr').focus(); return; }
+    var address = $('addr').value.trim();
+    busy = true; var btn = $('claim'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Sending…';
+    $('result').className = 'result';
+    var status = 0;
+    fetch('/api/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ address: address }) })
+      .then(function (r) { status = r.status; return r.json().catch(function () { return { ok: false }; }); })
+      .then(function (j) {
+        if (j.ok && j.txHash) {
+          try { localStorage.setItem('cs-faucet-addr', address); } catch (e) {}
+          show('ok', '<b>' + PAYOUT + ' CHAOS is on its way</b><span class="muted">It should reach your wallet in a few seconds.</span>' +
+            '<div class="tx"><a href="' + EXPLORER + '/tx/' + esc(j.txHash) + '" target="_blank" rel="noopener">' + esc(j.txHash.slice(0, 18)) + '…' + esc(j.txHash.slice(-8)) + ' ↗</a></div>' +
+            '<div class="next"><a class="btn btn-sm" href="https://dex.chaossnail.com/">Open ChaosSwap</a><a class="btn btn-sm btn-ghost" href="https://dex.chaossnail.com/#bridge">Bridge XCL</a><a class="btn btn-sm btn-ghost" href="' + EXPLORER + '/address/' + esc(address) + '" target="_blank" rel="noopener">View wallet ↗</a></div>');
+          setTimeout(health, 3000);
+        } else {
+          var f = friendly(j.error, status);
+          show(f[0], '<b>' + f[1] + '</b><span class="muted">' + f[2] + '</span>');
+        }
+      })
+      .catch(function () { var f = friendly('', status); show('err', '<b>Could not reach the faucet</b><span class="muted">Check your connection and try again.</span>'); })
+      .then(function () { busy = false; btn.disabled = false; btn.textContent = 'Send me CHAOS'; health(); });
+  }
+  $('claim').onclick = claim;
+})();
+</script>
+</body>
+</html>
