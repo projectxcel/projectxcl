@@ -962,6 +962,7 @@ body.xclh p{margin:0}
       <a href="https://projectxcl.com/?page_id=111">.chaos names</a>
       <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a>
       <a href="https://projectxcl.com/?page_id=123">Terms &amp; Disclaimer</a>
+      <a href="https://projectxcl.com/?page_id=3">Privacy Policy</a>
     </div>
   </div>
   <div class="xh-wrap xh-footer-bottom">
