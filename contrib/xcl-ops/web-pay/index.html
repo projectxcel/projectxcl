@@ -97,8 +97,8 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
   </div>
   <div class="card">
     <h3>For developers</h3>
-    <p class="note">Create invoices from any site and get a webhook when they're paid. Want a merchant key? <a href="https://github.com/projectxcel/projectxcl/issues/new?title=Merchant%20key%20request" target="_blank" rel="noopener">Request one on GitHub</a>, or <a href="https://github.com/projectxcel/projectxcl/blob/master/contrib/xcl-ops/pay/SELF-HOSTING.md" target="_blank" rel="noopener">run your own</a>.</p>
-<pre>POST https://pay.projectxcl.com/api/invoices
+    <p class="note">Pay with XCL is open-source software you run on your own server, so customers pay straight into your own wallet. <a href="https://github.com/projectxcel/projectxcl/blob/master/contrib/xcl-ops/pay/SELF-HOSTING.md" target="_blank" rel="noopener">Set up your own server</a>. This server, pay.projectxcl.com, only takes payments for Project XCL itself and no longer offers merchant accounts. The API below is the same on your own server.</p>
+<pre>POST https://YOUR-PAY-SERVER/api/invoices
 Authorization: Bearer YOUR_API_KEY
 Content-Type: application/json
 
@@ -107,7 +107,7 @@ Content-Type: application/json
  "webhook": "https://myshop.example/xcl-hook",
  "redirect": "https://myshop.example/thanks",
  "expiresMinutes": 60}</pre>
-    <p class="note">The response includes the <code>id</code>. Send the customer to <code>https://pay.projectxcl.com/i/ID</code>. The webhook gets <code>invoice.seen</code> and <code>invoice.paid</code> events, signed with HMAC-SHA256 of the body using your webhook secret, in the <code>X-XCL-Signature</code> header. Status is public at <code>GET /api/invoices/ID</code>.</p>
+    <p class="note">The response includes the <code>id</code>. Send the customer to <code>https://YOUR-PAY-SERVER/i/ID</code>. The webhook gets <code>invoice.seen</code> and <code>invoice.paid</code> events, signed with HMAC-SHA256 of the body using your webhook secret, in the <code>X-XCL-Signature</code> header. Status is public at <code>GET /api/invoices/ID</code>.</p>
   </div>
 </div></section>
 <section id="merchants" style="display:none"><div class="wrap">

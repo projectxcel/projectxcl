@@ -10,18 +10,21 @@ webhook when one is paid.
   GET  /api/invoices        (Bearer key)   list your recent invoices
   GET  /api/invoices/<id>                  public status
   GET  /api/verify/<address>               is this an official XCL wallet address?
-Owner only (the key in data/apikey):
-  POST /api/merchants                      {"name","payoutAddress"[,"maxInvoice"]} -> new merchant key
-  GET  /api/merchants                      list merchants
-  POST /api/merchants/<id>/disable | /enable
+Owner only (the key in data/apikey).
 
-The owner's invoices stay in the payments wallet. A merchant's paid invoices are
-forwarded in full (minus the network fee) to the merchant's payout address.
+Hosted merchant accounts are discontinued (Dec 2026): pay.projectxcl.com only takes
+payments for Project XCL itself, and the owner's invoices stay in the payments wallet.
+Merchants run their own copy of this server (see SELF-HOSTING.md), so payments go
+straight to their own wallet. POST /api/merchants answers 410 and merchant keys are
+no longer accepted; the old merchant code paths stay only for self-hosters who
+want them (set PAY_ALLOW_MERCHANTS=1).
 Listens on 127.0.0.1:4200 behind nginx.
 """
 import hashlib, hmac, json, os, re, secrets, sqlite3, sys, threading, time, urllib.request
 from decimal import Decimal, InvalidOperation
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+
+ALLOW_MERCHANTS = os.environ.get('PAY_ALLOW_MERCHANTS') == '1'  # hosted merchants are off on pay.projectxcl.com
 
 sys.path.insert(0, '/root/community')
 from common import rpc
@@ -228,6 +231,8 @@ class H(BaseHTTPRequestHandler):
         if hmac.compare_digest(key, API_KEY):
             return 'owner'
         m = C.execute('SELECT * FROM merchants WHERE key_hash=?', (hashlib.sha256(key.encode()).hexdigest(),)).fetchone()
+        if m and not ALLOW_MERCHANTS:
+            return None
         return m if m and m['active'] else None
 
     def body(self):
@@ -291,6 +296,8 @@ class H(BaseHTTPRequestHandler):
         if self.path == '/api/merchants':
             if w != 'owner':
                 return self.send(401, {'error': 'Owner key required.'})
+            if not ALLOW_MERCHANTS:
+                return self.send(410, {'error': 'Hosted merchant accounts are discontinued. Run your own Pay with XCL server instead: https://github.com/projectxcel/projectxcl/blob/master/contrib/xcl-ops/pay/SELF-HOSTING.md'})
             try:
                 b = self.body()
                 name = clean(b.get('name'), 80).strip()
