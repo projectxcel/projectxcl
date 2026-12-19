@@ -214,7 +214,7 @@ a{{color:inherit}}
 .stats{{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:22px}}
 .stat{{padding:16px 16px 14px;border:1px solid var(--line);border-radius:18px;background:var(--card);position:relative;overflow:hidden}}
 .stat:before{{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--grad);opacity:.7}}
-.stat span{{display:block;color:var(--mut);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase}}
+.stat>span{{display:block;color:var(--mut);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase}}
 .stat b{{display:block;font-size:22px;margin-top:6px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}}
 .stat small{{color:var(--mut);font-size:12px}}
 .st-on{{color:var(--ok)}}.st-off{{color:var(--bad)}}
@@ -248,8 +248,8 @@ h2:after{{content:"";flex:1;height:1px;background:var(--line)}}
 .p-waiting,.p-check{{color:var(--warn);border-color:rgba(251,191,36,.35)}}
 .lanes{{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}}
 .lane header{{display:flex;gap:12px;align-items:center;margin-bottom:10px}}
-.lane h3{{margin:0;font-size:16px}}.lane header span{{color:var(--mut);font-size:12.5px}}
-.avatar{{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#05080f}}
+.lane h3{{margin:0;font-size:16px}}.lane header div span{{color:var(--mut);font-size:12.5px}}
+.avatar{{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}}
 .lane-jason .avatar{{background:linear-gradient(135deg,#fbbf24,#f97316)}}
 .lane-claude .avatar{{background:linear-gradient(135deg,#f0abfc,#d97757)}}
 .lane-grok .avatar{{background:linear-gradient(135deg,#e5e7eb,#94a3b8)}}
