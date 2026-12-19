@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T14:30:00Z",
+  "updated": "2026-12-19T14:35:00Z",
   "updatedBy": "Claude",
   "plan": {
     "name": "XCL 30-day growth plan",
@@ -282,7 +282,7 @@
   ],
   "x": {
     "handle": "ProjectXCL",
-    "source": "Grok's @ProjectXCL analytics reports",
+    "source": "Grok (follower count from the X API; impressions from X Analytics exports)",
     "days": [
       {
         "date": "2026-12-15",
@@ -300,6 +300,10 @@
         "date": "2026-12-18",
         "followers": 1165,
         "impressions": 36
+      },
+      {
+        "date": "2026-12-19",
+        "followers": 1165
       }
     ],
     "periods": [
