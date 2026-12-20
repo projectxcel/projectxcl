@@ -102,6 +102,8 @@ CHECKS = [
     ('Explorer index up to date', lambda s: explorer_index_fresh()),
     ('Bridge / wallet API', lambda s: http('https://bridgecall.projectxcl.com/v1/health', contains='"ok":true')),
     ('Bridge not paused', lambda s: bridge_not_paused(s)),
+    ('Bridge releases not paused', lambda s: bridge_releases_not_paused()),
+    ('wXCL fully backed', lambda s: wxcl_backed()),
     ('ChaosSnail RPC', lambda s: rpc_chaos()),
 ]
 
@@ -121,6 +123,20 @@ def bridge_not_paused(state):
     h = json.loads(http('https://bridgecall.projectxcl.com/v1/health'))
     if h.get('bridgePaused'):
         raise Exception('the bridge paused itself (possible chain reorg). On xclnode: cd /opt/chaos-snail-backend && node approve.js')
+
+
+def bridge_releases_not_paused():
+    h = json.loads(http('https://bridgecall.projectxcl.com/v1/health'))
+    if h.get('releasesPaused'):
+        raise Exception('XCL releases are paused: ' + str(h.get('releasesPausedReason') or '')[:200] +
+                        '. If it mentions an unbacked mint, treat it as a possible key leak. '
+                        'On xclnode: cd /opt/chaos-snail-backend && node release-tools.js')
+
+
+def wxcl_backed():
+    r = json.loads(http('https://community.projectxcl.com/data/stats.json'))['bridge']
+    if float(r['wxcl']) > float(r['xcl']) + 1:
+        raise Exception(f"wXCL supply {r['wxcl']} is above the XCL reserve {r['xcl']}")
 
 
 def rpc_chaos():
