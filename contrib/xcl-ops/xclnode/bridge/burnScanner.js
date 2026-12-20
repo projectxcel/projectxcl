@@ -124,7 +124,7 @@ async function verifyMint(provider, logEntry, depositAddrs, legacy, L, usedTxids
   if (!args.amountWei.eq(value)) return { ok: false, value, why: "minted amount differs from call" };
   const xclTxid = args.xclTxid.slice(2);
   let wtx;
-  try { wtx = await xclRpc("gettransaction", [xclTxid, true]); } catch (e) {
+  try { wtx = await xclRpc("gettransaction", [xclTxid, false]); } catch (e) {
     return { ok: false, value, why: "XCL tx " + xclTxid + " not in the bridge wallet" };
   }
   if (!(wtx.confirmations >= L.xclMinConfirmations)) return { ok: false, value, why: "XCL tx " + xclTxid + " has " + wtx.confirmations + " confirmations" };
