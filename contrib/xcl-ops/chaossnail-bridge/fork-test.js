@@ -25,8 +25,14 @@ async function reverts(p, msg) {
   const token = new ethers.Contract(WXCL, ["function totalSupply() view returns (uint256)", "function balanceOf(address) view returns (uint256)", "function owner() view returns (address)"], provider);
 
   const relayerAddr = await bridgeRead.owner();
-  await provider.send("anvil_impersonateAccount", [relayerAddr]);
-  await provider.send("anvil_setBalance", [relayerAddr, "0x56BC75E2D63100000"]);
+  try {
+    await provider.send("anvil_impersonateAccount", [relayerAddr]);
+    await provider.send("anvil_setBalance", [relayerAddr, "0x56BC75E2D63100000"]);
+  } catch (e) { // ganache
+    await provider.send("evm_addAccount", [relayerAddr, ""]);
+    await provider.send("personal_unlockAccount", [relayerAddr, "", 0]);
+    await provider.send("evm_setAccountBalance", [relayerAddr, "0x56BC75E2D63100000"]);
+  }
   const relayer = provider.getSigner(relayerAddr);
   const accts = await provider.listAccounts();
   const owner = provider.getSigner(accts[1]), guardian = provider.getSigner(accts[2]);
