@@ -128,13 +128,15 @@ async function verifyMint(provider, logEntry, depositAddrs, legacy, L, usedTxids
     return { ok: false, value, why: "XCL tx " + xclTxid + " not in the bridge wallet" };
   }
   if (!(wtx.confirmations >= L.xclMinConfirmations)) return { ok: false, value, why: "XCL tx " + xclTxid + " has " + wtx.confirmations + " confirmations" };
+  // "receive" entries only exist for addresses this (bridge) wallet holds keys for, which includes
+  // deposit addresses issued before deposits.json was started. Watch-only addresses don't count.
   let paidIn = ZERO;
   for (const d of wtx.details || []) {
-    if (d.category === "receive" && depositAddrs[d.address]) paidIn = paidIn.add(satsFromXclNumber(d.amount));
+    if (d.category === "receive" && !d.involvesWatchonly) paidIn = paidIn.add(satsFromXclNumber(d.amount));
   }
   const prior = usedTxids[xclTxid] ? ethers.BigNumber.from(usedTxids[xclTxid]) : ZERO;
   if (prior.add(weiToSats(value)).gt(paidIn)) {
-    return { ok: false, value, why: "mint of " + satsToXcl(weiToSats(value)) + " XCL but XCL tx " + xclTxid + " paid only " + satsToXcl(paidIn) + " to deposit addresses" };
+    return { ok: false, value, why: "mint of " + satsToXcl(weiToSats(value)) + " XCL but XCL tx " + xclTxid + " paid only " + satsToXcl(paidIn) + " into the bridge wallet" };
   }
   usedTxids[xclTxid] = prior.add(weiToSats(value)).toString();
   return { ok: true, value, xclTxid };
