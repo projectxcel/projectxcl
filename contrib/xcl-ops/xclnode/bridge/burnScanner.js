@@ -110,6 +110,25 @@ function pauseReleases(reason) {
   console.error(new Date().toISOString(), "RELEASES PAUSED:", reason);
 }
 
+// ---- ids for further deposit outputs of one XCL transaction (audit finding 8) ----
+function outputId(txid, vout) {
+  return ethers.utils.solidityKeccak256(["string", "bytes32", "uint32"], ["xcl-bridge-output", "0x" + txid, vout]).toLowerCase();
+}
+// Index of outputId -> {txid, vout} over every receive in the bridge wallet, built from the wallet's
+// own history (listsinceblock), so only real deposits into the wallet can ever resolve.
+let outIndex = null, outIndexBlock = "";
+async function resolveOutputId(id) {
+  if (outIndex && outIndex[id]) return outIndex[id];
+  if (!outIndex) outIndex = {};
+  const r = await xclRpc("listsinceblock", [outIndexBlock, 1, true]);
+  for (const t of r.transactions || []) {
+    if (t.category !== "receive" || typeof t.vout !== "number") continue;
+    outIndex[outputId(t.txid, t.vout)] = { txid: t.txid, vout: t.vout };
+  }
+  outIndexBlock = r.lastblock || outIndexBlock;
+  return outIndex[id] || null;
+}
+
 // ---- mint provenance: every wXCL mint must be backed by a real deposit into the bridge wallet ----
 async function verifyMint(provider, logEntry, depositAddrs, legacy, L, usedTxids) {
   const txHash = logEntry.transactionHash;
@@ -122,10 +141,17 @@ async function verifyMint(provider, logEntry, depositAddrs, legacy, L, usedTxids
   if (tx.data.slice(0, 10) !== MINT_SELECTOR) return { ok: false, value, why: "not a mintFromXCL call" };
   const args = MINT_IFACE.decodeFunctionData("mintFromXCL", tx.data);
   if (!args.amountWei.eq(value)) return { ok: false, value, why: "minted amount differs from call" };
-  const xclTxid = args.xclTxid.slice(2);
+  // The id is the XCL txid, or for a further deposit output of the same transaction
+  // keccak256("xcl-bridge-output", txid, vout) (scanner.js, audit finding 8).
+  let xclTxid = args.xclTxid.slice(2);
   let wtx;
   try { wtx = await xclRpc("gettransaction", [xclTxid, true]); } catch (e) {
-    return { ok: false, value, why: "XCL tx " + xclTxid + " not in the bridge wallet" };
+    const out = await resolveOutputId(args.xclTxid.toLowerCase());
+    if (!out) return { ok: false, value, why: "XCL tx " + xclTxid + " not in the bridge wallet" };
+    xclTxid = out.txid;
+    try { wtx = await xclRpc("gettransaction", [xclTxid, true]); } catch (e2) {
+      return { ok: false, value, why: "XCL tx " + xclTxid + " not in the bridge wallet" };
+    }
   }
   if (!(wtx.confirmations >= L.xclMinConfirmations)) return { ok: false, value, why: "XCL tx " + xclTxid + " has " + wtx.confirmations + " confirmations" };
   // Backed = paid to an address this bridge wallet holds keys for (including deposit addresses issued

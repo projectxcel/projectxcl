@@ -13,6 +13,10 @@
 //   * a rolling 24h mint cap; extra deposits queue in order and mint when there's room
 //   * any reorg of 3+ blocks starts a cooldown with no minting; a reorg that removes an
 //     already-minted deposit pauses the bridge, which resumes on its own after a day
+// - Dec 20 2026: several deposits paid by ONE XCL transaction now all mint (audit finding 8). The bridge
+//   refuses a second mint with the same id, so the first deposit output of a transaction keeps the plain
+//   txid (as every earlier mint did) and each further output gets
+//   keccak256("xcl-bridge-output", txid, vout). burnScanner.js maps these ids back to the XCL tx.
 // - Dec 20 2026: optional BridgeController (MINT_CONTROLLER in .env). When set, mints go through
 //   the controller, which enforces on-chain per-mint and per-day limits and a guardian pause.
 //   The scanner reads those limits first and holds deposits instead of sending doomed txs.
@@ -259,6 +263,20 @@ function outpointKey(txid, voutIndex) {
   return txid + ":" + String(voutIndex);
 }
 
+// The id the bridge records for this deposit output (see header). Throws if the wallet can't say
+// which deposit outputs the transaction has; the mint is then retried later.
+function outputId(txid, vout) {
+  return ethers.utils.solidityKeccak256(["string", "bytes32", "uint32"], ["xcl-bridge-output", "0x" + txid, vout]);
+}
+async function mintIdFor(deposits, d) {
+  const w = await makeClient().call("gettransaction", [d.txid, true]);
+  let first = d.vout;
+  for (const det of (w && w.details) || []) {
+    if (det.category === "receive" && deposits[det.address] && typeof det.vout === "number" && det.vout < first) first = det.vout;
+  }
+  return first === d.vout ? toBytes32Txid(d.txid) : outputId(d.txid, d.vout);
+}
+
 // Mint one deposit outpoint. Returns true on success.
 async function mintDeposit(deposits, state, d, auto) {
   const rec = deposits[d.addr];
@@ -277,10 +295,10 @@ async function mintDeposit(deposits, state, d, auto) {
 
   try {
     const gasLimit = ethers.BigNumber.from("500000");
-    const txBytes32 = toBytes32Txid(d.txid);
+    const txBytes32 = await mintIdFor(deposits, d);
 
     const mintTx = await minterContract.mintFromXCL(txBytes32, evmTo, mintWei, { gasLimit });
-    logger.info({ hash: mintTx.hash }, "Mint tx sent");
+    logger.info({ hash: mintTx.hash, mintId: txBytes32 }, "Mint tx sent");
 
     const receipt = await mintTx.wait(1);
 
