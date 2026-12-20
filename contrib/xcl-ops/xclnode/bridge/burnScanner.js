@@ -148,9 +148,17 @@ async function scanMints(provider, st, toBlock) {
   st.mints.usedTxids = st.mints.usedTxids || {};
   let verified = ethers.BigNumber.from(st.mints.verifiedWei || "0");
   let legacyWei = ethers.BigNumber.from(st.mints.legacyWei || "0");
-  for (let from = st.mints.lastBlock + 1; from <= toBlock; from += L.logChunk) {
-    const to = Math.min(from + L.logChunk - 1, toBlock);
-    const logs = await provider.getLogs({ address: WXCL, topics: [TRANSFER_TOPIC, ZERO_TOPIC], fromBlock: from, toBlock: to });
+  let chunk = L.logChunk;
+  for (let from = st.mints.lastBlock + 1; from <= toBlock; from += chunk) {
+    const to = Math.min(from + chunk - 1, toBlock);
+    let logs;
+    try {
+      logs = await provider.getLogs({ address: WXCL, topics: [TRANSFER_TOPIC, ZERO_TOPIC], fromBlock: from, toBlock: to });
+    } catch (e) {
+      if (chunk <= 500) throw e;
+      chunk = Math.max(500, Math.floor(chunk / 4)); // RPC timed out: ask for a smaller range and retry
+      from -= chunk; continue;
+    }
     for (const lg of logs) {
       const r = await verifyMint(provider, lg, depositAddrs, legacy, L, st.mints.usedTxids);
       st.mints.count += 1;
@@ -163,6 +171,7 @@ async function scanMints(provider, st, toBlock) {
       }
     }
     st.mints.lastBlock = to;
+    if (chunk < L.logChunk) chunk = Math.min(L.logChunk, chunk * 2); // grow back after a slow patch
   }
   st.mints.verifiedWei = verified.toString();
   st.mints.legacyWei = legacyWei.toString();
