@@ -1,0 +1,294 @@
+// burnScanner.js: releases XCL when wXCL is burned on ChaosSnail (pm2: chaossnail-burn-scanner).
+//
+// Dec 20 2026, release guards (see BRIDGE-AUDIT in the repo):
+//  * Every wXCL mint on chain must trace back to a real XCL deposit into the bridge wallet.
+//    A mint that doesn't (for example one made with a stolen relayer key) pauses all releases.
+//  * Before each payout: wXCL supply + all unpaid burns must be covered by the XCL reserve.
+//  * Rolling 24h release cap; bigger burns queue oldest-first and pay out when there's room.
+//  * A burn is paid only after CHAOS_CONFIRMATIONS ChaosSnail blocks.
+//  * A payout is marked "sending" before sendtoaddress and tagged with a wallet comment, so a crash
+//    can never pay the same burn twice.
+//  * Pauses write RELEASES_PAUSED. Automatic pauses stay until a person checks and runs
+//    `node release-tools.js --unpause` (only ever needed after a security alarm).
+//  * `node burnScanner.js --audit` checks every past mint and prints the result; it pays nothing.
+const path = require("path");
+require("dotenv").config({ path: path.join(__dirname, ".env"), override: true });
+
+const axios = require("axios");
+const fs = require("fs");
+const { ethers } = require("ethers");
+
+const {
+  XCL_RPC_URL, XCL_RPC_USER, XCL_RPC_PASS,
+  SIDECHAIN_RPC_URL, CHAIN_ID, BRIDGE_CONTRACT,
+  BURN_START_BLOCK, BURN_STATE_PATH, BURN_POLL_INTERVAL_MS, MAX_PAYOUT_XCL, DEPOSITS_DB_PATH,
+} = process.env;
+
+["XCL_RPC_URL", "XCL_RPC_USER", "XCL_RPC_PASS", "SIDECHAIN_RPC_URL", "CHAIN_ID", "BRIDGE_CONTRACT"].forEach((n) => {
+  if (!process.env[n] || String(process.env[n]).trim() === "") throw new Error("Missing required env var: " + n);
+});
+
+const AUDIT = process.argv.indexOf("--audit") !== -1;
+const pollMs = Number(BURN_POLL_INTERVAL_MS || 5000);
+const startBlock = Number(BURN_START_BLOCK || 0);
+const WXCL = (process.env.WXCL_ADDRESS || "0xe0Bc89DD2236a8705CDb4D625961c498b0802AF0").toLowerCase();
+const BRIDGE = BRIDGE_CONTRACT.toLowerCase();
+const DIR = __dirname;
+const PAUSE_FILE = path.join(DIR, "RELEASES_PAUSED");
+const LIMITS_FILE = path.join(DIR, "release-limits.json");
+const LEGACY_FILE = path.join(DIR, "legacy-mints.json");
+const DEPOSITS_FILE = DEPOSITS_DB_PATH && DEPOSITS_DB_PATH.trim() ? DEPOSITS_DB_PATH.trim() : path.join(DIR, "deposits.json");
+const statePath = BURN_STATE_PATH && BURN_STATE_PATH.trim() ? BURN_STATE_PATH.trim() : "./burn_state.json";
+
+// Hard ceiling per burn (unchanged behaviour): bigger burns are recorded and never paid automatically.
+const hardMax = (() => { const n = parseFloat(String(MAX_PAYOUT_XCL || "").trim()); return Number.isFinite(n) && n > 0 ? n : 25; })();
+
+const DEFAULT_LIMITS = {
+  dailyReleaseXcl: 10000,   // rolling 24 hours; a single burn bigger than this pays alone when nothing else was released in 24h
+  chaosConfirmations: 12,   // ChaosSnail blocks (2 s each) before a burn is paid
+  reserveToleranceXcl: 1,   // rounding slack for the reserve check
+  xclMinConfirmations: 6,   // a mint's XCL deposit must have at least this many confirmations
+  logChunk: 100000,         // ChaosSnail blocks per eth_getLogs request
+};
+function readJson(f, d) { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { return d; } }
+function limits() { return Object.assign({}, DEFAULT_LIMITS, readJson(LIMITS_FILE, {})); }
+
+const WEI_PER_SAT = ethers.BigNumber.from("10000000000"); // 1e10
+const ZERO = ethers.constants.Zero;
+const TRANSFER_TOPIC = ethers.utils.id("Transfer(address,address,uint256)");
+const ZERO_TOPIC = ethers.utils.hexZeroPad("0x00", 32);
+const MINT_IFACE = new ethers.utils.Interface(["function mintFromXCL(bytes32 xclTxid,address to,uint256 amountWei)"]);
+const MINT_SELECTOR = MINT_IFACE.getSighash("mintFromXCL");
+const BRIDGE_ABI = ["event Burned(uint256 indexed burnId, address indexed from, string xclAddress, uint256 amount)"];
+const TOKEN_ABI = ["function totalSupply() view returns (uint256)"];
+// Contracts allowed to call mintFromXCL-style mints. Phase 2 adds the bridge controller here.
+const MINT_CALLERS = [BRIDGE].concat(String(process.env.MINT_CALLERS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean));
+
+function log() { console.log.apply(console, [new Date().toISOString()].concat([].slice.call(arguments))); }
+
+function saveStateAtomic(st) {
+  const tmp = statePath + ".tmp";
+  fs.writeFileSync(tmp, JSON.stringify(st, null, 2));
+  fs.renameSync(tmp, statePath);
+}
+function loadState() {
+  const st = readJson(statePath, null) || {};
+  if (typeof st.lastScannedBlock !== "number") st.lastScannedBlock = startBlock;
+  st.processed = st.processed || {};
+  st.mints = st.mints || { lastBlock: startBlock - 1, verifiedWei: "0", legacyWei: "0", count: 0, bad: [] };
+  st.releaseLog = st.releaseLog || [];
+  return st;
+}
+
+async function xclRpc(method, params) {
+  try {
+    const res = await axios.post(XCL_RPC_URL, { jsonrpc: "1.0", id: "burn-relayer", method, params: params || [] },
+      { auth: { username: XCL_RPC_USER, password: XCL_RPC_PASS }, timeout: 30000, headers: { "content-type": "text/plain" } });
+    if (res.data && res.data.error) throw new Error("XCL RPC error: " + JSON.stringify(res.data.error));
+    return res.data.result;
+  } catch (err) {
+    const status = err.response ? err.response.status : "NO_HTTP_RESPONSE";
+    const body = err.response ? JSON.stringify(err.response.data) : "";
+    throw new Error("XCL_RPC_FAIL method=" + method + " status=" + status + " body=" + body + " msg=" + err.message);
+  }
+}
+
+function satsFromXclNumber(x) {
+  const s = Number(x).toFixed(8); const p = s.split(".");
+  return ethers.BigNumber.from(p[0]).mul(100000000).add(ethers.BigNumber.from(p[1]));
+}
+function satsToXcl(sats) {
+  const s = sats.toString().padStart(9, "0");
+  const frac = s.slice(-8).replace(/0+$/, "");
+  return (s.slice(0, -8) || "0") + (frac ? "." + frac : "");
+}
+function weiToSats(wei) { return wei.div(WEI_PER_SAT); }
+
+function isPaused() { return fs.existsSync(PAUSE_FILE); }
+function pauseReleases(reason) {
+  if (!isPaused()) fs.writeFileSync(PAUSE_FILE, new Date().toISOString() + " " + reason + "\n");
+  console.error(new Date().toISOString(), "RELEASES PAUSED:", reason);
+}
+
+// ---- mint provenance: every wXCL mint must be backed by a real deposit into the bridge wallet ----
+async function verifyMint(provider, logEntry, depositAddrs, legacy, L, usedTxids) {
+  const txHash = logEntry.transactionHash;
+  const value = ethers.BigNumber.from(logEntry.data);
+  if (legacy[txHash.toLowerCase()]) return { ok: true, legacy: true, value };
+  const tx = await provider.getTransaction(txHash);
+  if (!tx || !tx.to || MINT_CALLERS.indexOf(tx.to.toLowerCase()) === -1) {
+    return { ok: false, value, why: "minted by " + (tx && tx.to) + ", not the bridge" };
+  }
+  if (tx.data.slice(0, 10) !== MINT_SELECTOR) return { ok: false, value, why: "not a mintFromXCL call" };
+  const args = MINT_IFACE.decodeFunctionData("mintFromXCL", tx.data);
+  if (!args.amountWei.eq(value)) return { ok: false, value, why: "minted amount differs from call" };
+  const xclTxid = args.xclTxid.slice(2);
+  let wtx;
+  try { wtx = await xclRpc("gettransaction", [xclTxid, true]); } catch (e) {
+    return { ok: false, value, why: "XCL tx " + xclTxid + " not in the bridge wallet" };
+  }
+  if (!(wtx.confirmations >= L.xclMinConfirmations)) return { ok: false, value, why: "XCL tx " + xclTxid + " has " + wtx.confirmations + " confirmations" };
+  let paidIn = ZERO;
+  for (const d of wtx.details || []) {
+    if (d.category === "receive" && depositAddrs[d.address]) paidIn = paidIn.add(satsFromXclNumber(d.amount));
+  }
+  const prior = usedTxids[xclTxid] ? ethers.BigNumber.from(usedTxids[xclTxid]) : ZERO;
+  if (prior.add(weiToSats(value)).gt(paidIn)) {
+    return { ok: false, value, why: "mint of " + satsToXcl(weiToSats(value)) + " XCL but XCL tx " + xclTxid + " paid only " + satsToXcl(paidIn) + " to deposit addresses" };
+  }
+  usedTxids[xclTxid] = prior.add(weiToSats(value)).toString();
+  return { ok: true, value, xclTxid };
+}
+
+async function scanMints(provider, st, toBlock) {
+  const L = limits();
+  const depositAddrs = readJson(DEPOSITS_FILE, {});
+  const legacy = {};
+  for (const h of (readJson(LEGACY_FILE, { mints: [] }).mints || [])) legacy[String(h.tx || h).toLowerCase()] = true;
+  st.mints.usedTxids = st.mints.usedTxids || {};
+  let verified = ethers.BigNumber.from(st.mints.verifiedWei || "0");
+  let legacyWei = ethers.BigNumber.from(st.mints.legacyWei || "0");
+  for (let from = st.mints.lastBlock + 1; from <= toBlock; from += L.logChunk) {
+    const to = Math.min(from + L.logChunk - 1, toBlock);
+    const logs = await provider.getLogs({ address: WXCL, topics: [TRANSFER_TOPIC, ZERO_TOPIC], fromBlock: from, toBlock: to });
+    for (const lg of logs) {
+      const r = await verifyMint(provider, lg, depositAddrs, legacy, L, st.mints.usedTxids);
+      st.mints.count += 1;
+      if (r.ok && r.legacy) legacyWei = legacyWei.add(r.value);
+      else if (r.ok) verified = verified.add(r.value);
+      else {
+        const bad = { tx: lg.transactionHash, block: lg.blockNumber, xcl: satsToXcl(weiToSats(r.value)), why: r.why };
+        st.mints.bad.push(bad);
+        log("UNBACKED MINT", JSON.stringify(bad));
+      }
+    }
+    st.mints.lastBlock = to;
+  }
+  st.mints.verifiedWei = verified.toString();
+  st.mints.legacyWei = legacyWei.toString();
+  if (st.mints.bad.length && !AUDIT) pauseReleases(st.mints.bad.length + " wXCL mint(s) not backed by a bridge deposit, first: " + st.mints.bad[0].tx);
+}
+
+function releasedLast24h(st) {
+  const cutoff = Date.now() - 24 * 3600 * 1000;
+  st.releaseLog = st.releaseLog.filter((r) => r.t >= cutoff);
+  return st.releaseLog.reduce((a, r) => a.add(ethers.BigNumber.from(r.sats)), ZERO);
+}
+
+// Recover payouts that were being sent when the process stopped: paid if the wallet has the tagged send.
+async function recoverSending(st) {
+  const sending = Object.keys(st.processed).filter((k) => st.processed[k].status === "sending");
+  if (!sending.length) return;
+  const txs = await xclRpc("listtransactions", ["*", 1000, 0, false]);
+  for (const k of sending) {
+    const hit = txs.find((t) => t.category === "send" && t.comment === "burn " + k);
+    const p = st.processed[k];
+    if (hit) { p.status = "paid"; p.xclTxid = hit.txid; p.paidAt = new Date().toISOString(); log("Recovered payout", k, hit.txid); }
+    else { p.status = "queued"; log("Payout never left the wallet; queued again", k); }
+  }
+  saveStateAtomic(st);
+}
+
+async function main() {
+  const provider = new ethers.providers.JsonRpcProvider(SIDECHAIN_RPC_URL, Number(CHAIN_ID));
+  const net = await provider.getNetwork();
+  const bridge = new ethers.Contract(BRIDGE_CONTRACT, BRIDGE_ABI, provider);
+  const token = new ethers.Contract(WXCL, TOKEN_ABI, provider);
+  const st = loadState();
+  log("Burn relayer connected. chainId=" + net.chainId + " bridge=" + BRIDGE_CONTRACT + " hardMax=" + hardMax + " limits=" + JSON.stringify(limits()) + (AUDIT ? " AUDIT MODE" : ""));
+
+  if (AUDIT) {
+    const latest = await provider.getBlockNumber();
+    await scanMints(provider, st, latest);
+    const supply = await token.totalSupply();
+    const bal = await xclRpc("getbalances", []);
+    console.log(JSON.stringify({
+      mintsChecked: st.mints.count, verifiedXcl: satsToXcl(weiToSats(ethers.BigNumber.from(st.mints.verifiedWei))),
+      legacyXcl: satsToXcl(weiToSats(ethers.BigNumber.from(st.mints.legacyWei))), unbacked: st.mints.bad,
+      wxclSupply: ethers.utils.formatEther(supply), reserveTrusted: bal.mine.trusted,
+    }, null, 2));
+    return; // audit never saves state and never pays
+  }
+  await recoverSending(st);
+
+  while (true) {
+    try {
+      const L = limits();
+      const latest = await provider.getBlockNumber();
+      const safeTo = latest - L.chaosConfirmations;
+
+      // 1. New burns -> queue (nothing is paid here)
+      const fromBlock = Math.max(st.lastScannedBlock + 1, startBlock);
+      if (fromBlock <= safeTo) {
+        for (let s = fromBlock; s <= safeTo; s += 2000) {
+          const e = Math.min(s + 1999, safeTo);
+          const events = await bridge.queryFilter(bridge.filters.Burned(), s, e);
+          for (const ev of events) {
+            const key = ev.transactionHash + ":" + ev.logIndex;
+            if (st.processed[key]) continue;
+            const sats = weiToSats(ev.args.amount);
+            const rec = { burnId: ev.args.burnId.toString(), from: ev.args.from, xclAddress: ev.args.xclAddress,
+              amountWei: ev.args.amount.toString(), sats: sats.toString(), xclAmount: satsToXcl(sats),
+              evmTx: ev.transactionHash, logIndex: ev.logIndex, block: ev.blockNumber, seenAt: new Date().toISOString() };
+            if (sats.lte(0)) Object.assign(rec, { skipped: true, reason: "zero_sats" });
+            else if (typeof rec.xclAddress !== "string" || !(await xclRpc("validateaddress", [rec.xclAddress.trim()])).isvalid) Object.assign(rec, { skipped: true, reason: "bad_xcl_address" });
+            else if (Number(rec.xclAmount) > hardMax) Object.assign(rec, { blocked: true, reason: "over_max_payout" });
+            else rec.status = "queued";
+            st.processed[key] = rec;
+            log("Burn seen", key, rec.xclAmount, "XCL ->", rec.xclAddress, rec.status || rec.reason);
+          }
+          st.lastScannedBlock = e;
+          saveStateAtomic(st);
+        }
+      }
+
+      // 2. Mint provenance up to the newest block we may pay from
+      await scanMints(provider, st, safeTo);
+      saveStateAtomic(st);
+
+      // 3. Pay queued burns, oldest first, while every guard holds
+      const queue = Object.keys(st.processed).filter((k) => st.processed[k].status === "queued")
+        .sort((a, b) => (st.processed[a].block - st.processed[b].block) || (st.processed[a].logIndex - st.processed[b].logIndex));
+      for (const key of queue) {
+        if (isPaused()) break;
+        const p = st.processed[key];
+        const sats = ethers.BigNumber.from(p.sats);
+        // Reserve: wXCL still out + every burn not yet paid must be covered by XCL in the bridge wallet.
+        const supplySats = weiToSats(await token.totalSupply());
+        let unpaid = ZERO;
+        for (const k of Object.keys(st.processed)) if (st.processed[k].status === "queued") unpaid = unpaid.add(ethers.BigNumber.from(st.processed[k].sats));
+        const bal = await xclRpc("getbalances", []);
+        const reserve = satsFromXclNumber(bal.mine.trusted);
+        const tol = satsFromXclNumber(L.reserveToleranceXcl);
+        if (supplySats.add(unpaid).gt(reserve.add(tol))) {
+          pauseReleases("reserve check failed: wXCL supply " + satsToXcl(supplySats) + " + unpaid burns " + satsToXcl(unpaid) + " > reserve " + satsToXcl(reserve));
+          break;
+        }
+        // Daily cap
+        const used = releasedLast24h(st);
+        const cap = satsFromXclNumber(L.dailyReleaseXcl);
+        if (!(used.isZero() || used.add(sats).lte(cap))) { if (p.holdReason !== "daily_limit_queue") { p.holdReason = "daily_limit_queue"; log("Queued for daily cap", key, p.xclAmount); } break; }
+        // Send, idempotently
+        p.status = "sending"; p.sendingAt = new Date().toISOString(); delete p.holdReason;
+        saveStateAtomic(st);
+        try {
+          const txid = await xclRpc("sendtoaddress", [p.xclAddress.trim(), satsToXcl(sats), "burn " + key]);
+          Object.assign(p, { status: "paid", xclTxid: txid, paidAt: new Date().toISOString() });
+          st.releaseLog.push({ t: Date.now(), sats: sats.toString() });
+          log("XCL payout sent", key, p.xclAmount, "->", p.xclAddress, txid);
+        } catch (err) {
+          Object.assign(p, { status: "queued", lastError: err.message, failedAt: new Date().toISOString() });
+          log("PAYOUT FAILED (will retry)", key, err.message);
+          saveStateAtomic(st);
+          break;
+        }
+        saveStateAtomic(st);
+      }
+    } catch (err) {
+      console.error(new Date().toISOString(), "Loop error:", err.message);
+    }
+    await new Promise((r) => setTimeout(r, pollMs));
+  }
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });
