@@ -83,7 +83,7 @@ let deps2;
   chain.splice(idx); for (let i=0;i<40;i++) blk(100);
   await run();
   ok(fs.existsSync(path.join(WORK,'PAUSED')), 'reorg that removes a minted deposit pauses the bridge');
-  fs.utimesSync(path.join(WORK,'PAUSED'), new Date(realNow()-25*3600e3), new Date(realNow()-25*3600e3));
+  NOW += 25*3600e3; // 25 hours later
   await run();
   if (fs.existsSync(path.join(WORK,'PAUSED'))) console.log('  paused file:', fs.readFileSync(path.join(WORK,'PAUSED'),'utf8').trim(), 'mtime', fs.statSync(path.join(WORK,'PAUSED')).mtime.toISOString(), 'NOW', new Date(NOW).toISOString(), log.slice(-3));
   ok(!fs.existsSync(path.join(WORK,'PAUSED')), 'reorg pause lifts itself after 24h');

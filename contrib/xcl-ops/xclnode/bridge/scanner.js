@@ -13,6 +13,9 @@
 //   * a rolling 24h mint cap; extra deposits queue in order and mint when there's room
 //   * any reorg of 3+ blocks starts a cooldown with no minting; a reorg that removes an
 //     already-minted deposit pauses the bridge, which resumes on its own after a day
+// - Dec 20 2026: optional BridgeController (MINT_CONTROLLER in .env). When set, mints go through
+//   the controller, which enforces on-chain per-mint and per-day limits and a guardian pause.
+//   The scanner reads those limits first and holds deposits instead of sending doomed txs.
 
 require("dotenv").config();
 const fs = require("fs");
@@ -57,6 +60,14 @@ const SIDECHAIN_RPC_URL = process.env.SIDECHAIN_RPC_URL;
 const CHAIN_ID = parseInt(process.env.CHAIN_ID || "0", 10);
 const BRIDGE_CONTRACT = process.env.BRIDGE_CONTRACT;
 const RELAYER_PRIVATE_KEY = process.env.RELAYER_PRIVATE_KEY;
+const MINT_CONTROLLER = (process.env.MINT_CONTROLLER || "").trim();
+const controllerAbi = [
+  "function mintFromXCL(bytes32 xclTxid, address to, uint256 amountWei)",
+  "function paused() view returns (bool)",
+  "function maxPerMint() view returns (uint256)",
+  "function remainingToday() view returns (uint256)",
+  "function minter() view returns (address)",
+];
 
 if (!SIDECHAIN_RPC_URL || !BRIDGE_CONTRACT || !RELAYER_PRIVATE_KEY) {
   throw new Error("Missing SIDECHAIN_RPC_URL / BRIDGE_CONTRACT / RELAYER_PRIVATE_KEY in env");
@@ -103,7 +114,9 @@ function isPaused() {
   try {
     const txt = fs.readFileSync(PAUSE_FILE, "utf8");
     const hrs = Number(limits().autoResumeHours) || 0;
-    const age = Date.now() - fs.statSync(PAUSE_FILE).mtimeMs;
+    // The pause time is the timestamp written at the start of the file; the file time is a fallback.
+    const stamped = Date.parse((txt.trim().split(/\s+/)[0]) || "");
+    const age = Date.now() - (isNaN(stamped) ? fs.statSync(PAUSE_FILE).mtimeMs : stamped);
     if (hrs > 0 && !/by hand/.test(txt) && age > hrs * 3600 * 1000) {
       fs.unlinkSync(PAUSE_FILE);
       logger.warn({ was: txt.trim() }, "Bridge auto-resumed after reorg pause");
@@ -113,7 +126,7 @@ function isPaused() {
   return true;
 }
 function pauseBridge(reason) {
-  if (!isPaused()) fs.writeFileSync(PAUSE_FILE, new Date().toISOString() + " " + reason + "\n");
+  if (!isPaused()) fs.writeFileSync(PAUSE_FILE, new Date(Date.now()).toISOString() + " " + reason + "\n");
   logger.error({ reason }, "BRIDGE PAUSED");
 }
 function isApproved(opKey) {
@@ -182,6 +195,22 @@ const provider = new ethers.providers.JsonRpcProvider(
 );
 const signer = new ethers.Wallet(RELAYER_PRIVATE_KEY, provider);
 const bridge = new ethers.Contract(BRIDGE_CONTRACT, bridgeAbi, signer);
+const controller = MINT_CONTROLLER ? new ethers.Contract(MINT_CONTROLLER, controllerAbi, signer) : null;
+const minterContract = controller || bridge;
+
+// With a controller, check its on-chain limits before minting. Returns null when the mint
+// fits, otherwise a hold reason. A read error returns null and lets the mint try normally.
+async function controllerHold(mintWei) {
+  if (!controller) return null;
+  try {
+    if (await controller.paused()) return "controller_paused";
+    if (mintWei.gt(await controller.maxPerMint())) return "controller_over_max";
+    if (mintWei.gt(await controller.remainingToday())) return "controller_daily_limit";
+  } catch (e) {
+    logger.warn({ err: (e && e.message) || String(e) }, "Could not read controller limits");
+  }
+  return null;
+}
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
@@ -250,7 +279,7 @@ async function mintDeposit(deposits, state, d, auto) {
     const gasLimit = ethers.BigNumber.from("500000");
     const txBytes32 = toBytes32Txid(d.txid);
 
-    const mintTx = await bridge.mintFromXCL(txBytes32, evmTo, mintWei, { gasLimit });
+    const mintTx = await minterContract.mintFromXCL(txBytes32, evmTo, mintWei, { gasLimit });
     logger.info({ hash: mintTx.hash }, "Mint tx sent");
 
     const receipt = await mintTx.wait(1);
@@ -313,13 +342,18 @@ async function handleDeposit(deposits, state, d, confs, tip, queueBlocked) {
   if (approved) go = true;
   else if (confirmed && withinDaily && !queueBlocked && !cooling) { go = true; auto = true; }
 
+  let ctlHold = null;
   if (go && !isPaused() && !(d.nextTry && Date.now() < d.nextTry)) {
-    const ok = await mintDeposit(deposits, state, d, auto);
-    if (ok) { delete state.pending[d.opKey]; return; }
-    d.nextTry = Date.now() + 60000; // back off a minute after a failed mint
+    ctlHold = await controllerHold(ethers.BigNumber.from(satsToMintWei(sats).toString()));
+    if (!ctlHold) {
+      const ok = await mintDeposit(deposits, state, d, auto);
+      if (ok) { delete state.pending[d.opKey]; return; }
+      d.nextTry = Date.now() + 60000; // back off a minute after a failed mint
+    }
   }
 
   const reason = isPaused() ? "bridge_paused"
+    : ctlHold ? ctlHold
     : approved ? "retrying"
     : need === Infinity ? "no_tier"
     : confs < need ? "waiting_confirmations"
@@ -334,7 +368,9 @@ async function handleDeposit(deposits, state, d, confs, tip, queueBlocked) {
     rec.status = (reason === "waiting_confirmations" || reason === "waiting_work") ? "seen_unconfirmed" : "held";
     rec.holdReason = reason; deposits[d.addr] = rec;
   }
-  return reason === "daily_limit_queue";
+  // Deposits behind one that is waiting for room keep their order.
+  // A deposit over the controller's per-mint max waits for the owner without blocking others.
+  return reason === "daily_limit_queue" || reason === "controller_daily_limit";
 }
 
 // Re-check held deposits and watch recently minted ones for chain reorganizations.
@@ -463,7 +499,16 @@ async function main() {
   logger.info({ CONFIRMATIONS, START_HEIGHT, POLL_MS, limits: limits() }, "Scanner config");
 
   const chainId = await provider.getNetwork().then((n) => n.chainId);
-  logger.info({ chainId, rpc: SIDECHAIN_RPC_URL, bridge: BRIDGE_CONTRACT }, "Chaos Snail EVM connected");
+  logger.info({ chainId, rpc: SIDECHAIN_RPC_URL, bridge: BRIDGE_CONTRACT, controller: MINT_CONTROLLER || null }, "Chaos Snail EVM connected");
+  if (controller) {
+    try {
+      const m = await controller.minter();
+      if (m.toLowerCase() !== evmAddr.toLowerCase()) logger.error({ minter: m, evmAddr }, "Relayer is NOT the controller's minter; mints will fail");
+      logger.info({ minter: m, maxPerMint: (await controller.maxPerMint()).toString(), remainingToday: (await controller.remainingToday()).toString() }, "Controller()");
+    } catch (e) {
+      logger.warn({ err: (e && e.message) || e }, "Could not read controller");
+    }
+  }
 
   try {
     const owner = await bridge.owner();

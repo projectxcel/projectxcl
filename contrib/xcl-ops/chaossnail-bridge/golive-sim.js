@@ -1,0 +1,20 @@
+const fs=require("fs"), ganache=require("ganache"), {spawn}=require("child_process"), {ethers}=require("ethers");
+const B="0xF343b089B78B6838d693d4baAcACf4C7F288da34", T="0xe0Bc89DD2236a8705CDb4D625961c498b0802AF0";
+const pad=h=>"0x"+h.replace(/^0x/,"").padStart(64,"0");
+const testKey=ethers.Wallet.createRandom(); const owner=ethers.Wallet.createRandom().address, guardian=ethers.Wallet.createRandom().address;
+(async()=>{
+ const s=ganache.server({logging:{quiet:true},chain:{chainId:13371337},wallet:{accounts:[{secretKey:testKey.privateKey,balance:"0x56BC75E2D63100000"}]}});
+ await s.listen(8601); const p=s.provider, set=(a,k,v)=>p.request({method:"evm_setAccountStorageAt",params:[a,pad(k),v]});
+ await p.request({method:"evm_setAccountCode",params:[B,fs.readFileSync("snap/bridge.hex","utf8").trim()]});
+ await p.request({method:"evm_setAccountCode",params:[T,fs.readFileSync("snap/token.hex","utf8").trim()]});
+ await set(B,"0x0",pad(testKey.address.slice(2))); await set(B,"0x1",pad(T.slice(2))); await set(T,"0x5",pad(B.slice(2)));
+ const env=Object.assign({},process.env,{SIDECHAIN_RPC_URL:"http://127.0.0.1:8601",CHAIN_ID:"13371337",BRIDGE_CONTRACT:B,RELAYER_PRIVATE_KEY:testKey.privateKey});
+ const sh=(args)=>new Promise(r=>{let o="";const c=spawn(process.execPath,["go-live.js",...args],{env});c.stdout.on("data",d=>o+=d);c.stderr.on("data",d=>o+=d);c.on("exit",code=>r({code,o}))});
+ let r=await sh(["deploy",testKey.address,guardian]); console.log("-- deploy with owner=relayer:",r.code,r.o.trim().split("\n").pop());
+ r=await sh(["deploy",owner,guardian]); console.log("-- deploy:",r.code); const ctl=(r.o.match(/CONTROLLER (0x\w+)/)||[])[1]; console.log("controller",ctl);
+ r=await sh(["check",ctl]); console.log("-- check:",r.code,r.o.trim().split("\n").pop());
+ r=await sh(["handover",ctl]); console.log("-- handover w/o --yes:",r.code,r.o.trim().split("\n").pop());
+ r=await sh(["handover",ctl,"--yes"]); console.log("-- handover:",r.code,r.o.trim().split("\n").pop());
+ r=await sh(["check",ctl]); console.log("-- check after:",r.code,r.o.trim().split("\n").pop());
+ await s.close();
+})();
