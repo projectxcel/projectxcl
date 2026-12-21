@@ -18,11 +18,13 @@ MAX_TIP = Decimal('10000')
 # Sunset (Dec 21 2026): the bot is withdraw-only until SUNSET_DATE, then shuts down for good.
 # No tips, no new deposit addresses; withdrawals of any size (down to the fee) and "all" are allowed.
 # Stray deposits to old addresses are still credited so they can be withdrawn.
-WITHDRAW_ONLY = False  # set True to start the sunset (see SUNSET_DATE)
-SUNSET_DATE = 'January 20, 2027'
-SUNSET_NOTICE = ('The XCL tip bot is now withdraw-only and shuts down for good on %s. Tips and deposits are off. '
+WITHDRAW_ONLY = True
+SUNSET_DATE = 'March 5, 2027'
+SUNSET_NOTICE = ('XCL itself is not shutting down, and your coins are safe. This tip bot is now withdraw-only '
+                 'and closes on %s. Tips and deposits are off. '
                  'Please withdraw your whole balance to your own wallet (XCL Core or XCL Wallet for Android) '
-                 'with /withdraw ADDRESS all. Need help? Contact @Projectxcldev or dev@projectxcl.com.' % SUNSET_DATE)
+                 'with /withdraw ADDRESS all (only the 0.01 XCL network fee is taken). Missed the date? Email '
+                 'dev@projectxcl.com and we will still send it. Help: @Projectxcldev.' % SUNSET_DATE)
 MIN_WITHDRAW = Decimal('1')
 SUNSET_MIN_WITHDRAW = Decimal('0.01')  # during the sunset any balance above the fee can leave
 WITHDRAW_FEE = Decimal('0.01')         # covers the network fee
