@@ -101,7 +101,7 @@ CHECKS = [
     ('XCL explorer', lambda s: http('https://explorer.projectxcl.com/api/getblockcount')),
     ('Explorer index up to date', lambda s: explorer_index_fresh()),
     ('Bridge / wallet API', lambda s: http('https://bridgecall.projectxcl.com/v1/health', contains='"ok":true')),
-    ('Bridge not paused', lambda s: bridge_not_paused(s)),
+    ('Bridge deposits paused (plan)', lambda s: bridge_deposits_paused()),
     ('Bridge releases not paused', lambda s: bridge_releases_not_paused()),
     ('wXCL fully backed', lambda s: wxcl_backed()),
     ('ChaosSnail RPC', lambda s: rpc_chaos()),
@@ -117,6 +117,15 @@ def explorer_index_fresh():
     if height - indexed > 10:
         raise Exception(f'explorer index is at block {indexed}, chain is at {height}. On the explorer server: '
                         'cd /root/explorer && cat tmp/index.pid, check that process, then run /root/explorer-sync.sh')
+
+
+def bridge_deposits_paused():
+    # Since Dec 21 2026 new XCL -> wXCL deposits are paused on purpose (custody wind-down);
+    # redemptions stay open. Alert if minting is ever switched back on by accident.
+    h = json.loads(http('https://bridgecall.projectxcl.com/v1/health'))
+    if not h.get('bridgePaused'):
+        raise Exception('bridge minting is ON but deposits are meant to be paused. '
+                        'On xclnode: cd /opt/chaos-snail-backend && node approve.js --pause')
 
 
 def bridge_not_paused(state):
