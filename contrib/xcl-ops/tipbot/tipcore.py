@@ -23,7 +23,8 @@ SUNSET_DATE = 'January 20, 2027'
 SUNSET_NOTICE = ('The XCL tip bot is now withdraw-only and shuts down for good on %s. Tips and deposits are off. '
                  'Please withdraw your whole balance to your own wallet (XCL Core or XCL Wallet for Android) '
                  'with /withdraw ADDRESS all. Need help? Contact @Projectxcldev or dev@projectxcl.com.' % SUNSET_DATE)
-MIN_WITHDRAW = Decimal('0.01') if WITHDRAW_ONLY else Decimal('1')
+MIN_WITHDRAW = Decimal('1')
+SUNSET_MIN_WITHDRAW = Decimal('0.01')  # during the sunset any balance above the fee can leave
 WITHDRAW_FEE = Decimal('0.01')         # covers the network fee
 DAILY_WITHDRAW_LIMIT = Decimal('5000')  # per account
 DEPOSIT_CONFS = 3
@@ -189,8 +190,9 @@ def withdraw(c, acct, address, amount_text):
             raise TipError('Nothing to withdraw: your balance is %s and the fee is %s.' % (fmt(balance(c, acct)), fmt(fee)))
         amount_text = str(Decimal(sats) / COIN)
     d, sats = to_sats(amount_text)
-    if d < MIN_WITHDRAW:
-        raise TipError(f'The minimum withdrawal is {MIN_WITHDRAW} XCL.')
+    min_w = SUNSET_MIN_WITHDRAW if WITHDRAW_ONLY else MIN_WITHDRAW
+    if d < min_w:
+        raise TipError(f'The minimum withdrawal is {min_w} XCL.')
     if not re.fullmatch(r'[A-Za-z0-9]{26,90}', address) or not rpc('validateaddress', [address]).get('isvalid'):
         raise TipError('That is not a valid XCL address.')
     fee = int(WITHDRAW_FEE * COIN)
