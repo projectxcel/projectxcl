@@ -55,19 +55,25 @@ async def balance(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if not private(update):
         return await need_private(update)
     a = acct_of(update.effective_user)
-    await update.effective_message.reply_text('Your balance: ' + tipcore.fmt(tipcore.balance(c, a)))
+    note = ('\n\n' + tipcore.SUNSET_NOTICE) if tipcore.WITHDRAW_ONLY else ''
+    await update.effective_message.reply_text('Your balance: ' + tipcore.fmt(tipcore.balance(c, a)) + note)
 
 
 async def deposit(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if not private(update):
         return await need_private(update)
-    addr = await asyncio.to_thread(tipcore.deposit_address, c, acct_of(update.effective_user))
+    try:
+        addr = await asyncio.to_thread(tipcore.deposit_address, c, acct_of(update.effective_user))
+    except TipError as e:
+        return await update.effective_message.reply_text(str(e))
     await update.effective_message.reply_text(
         f'Send XCL to:\n{addr}\nIt shows up after {tipcore.DEPOSIT_CONFS} confirmations (a few minutes).\n\n{tipcore.DEPOSIT_NOTE}')
 
 
 async def tip(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     msg = update.effective_message
+    if tipcore.WITHDRAW_ONLY:
+        return await msg.reply_text(tipcore.SUNSET_NOTICE)
     sender = update.effective_user
     args = ctx.args
     target = None

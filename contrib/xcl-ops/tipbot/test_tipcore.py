@@ -136,5 +136,29 @@ legacy = c.execute('INSERT INTO ledger(kind, src, sats, ref, at) VALUES("withdra
 tipcore.resolve_withdrawals(c, now=_t.time() + 99999)
 ok(ref(legacy) == 'pending', 'old untagged "pending" rows are left alone (no blind refunds)')
 
+
+# ---------- sunset / withdraw-only ----------
+ok(tipcore.WITHDRAW_ONLY, 'withdraw-only mode is on')
+try:
+    tipcore.tip(c, alice, bob, '1'); ok(False, 'tips refused')
+except tipcore.TipError as e:
+    ok('withdraw-only' in str(e), 'tips refused with the sunset notice')
+try:
+    tipcore.deposit_address(c, alice); ok(False, 'deposit address refused')
+except tipcore.TipError as e:
+    ok('withdraw-only' in str(e), 'no new deposit addresses')
+node['mode'] = 'ok'
+c.execute('UPDATE accounts SET balance=? WHERE id=?', (int(0.5 * COIN), carol))
+s, f, tx = tipcore.withdraw(c, carol, ADDR, 'all')
+ok(s == int(0.5 * COIN) - FEE and bal(carol) == 0, 'withdraw "all" empties a small balance (below the old 1 XCL minimum)')
+c.execute('UPDATE accounts SET balance=? WHERE id=?', (6000 * COIN, bob))
+s, f, tx = tipcore.withdraw(c, bob, ADDR, 'all')
+ok(s == 5000 * COIN, '"all" is capped at the 5,000 XCL daily limit; the rest can follow tomorrow')
+c.execute('UPDATE accounts SET balance=? WHERE id=?', (int(0.005 * COIN), carol))
+try:
+    tipcore.withdraw(c, carol, ADDR, 'all'); ok(False, 'dust refused')
+except tipcore.TipError as e:
+    ok('Nothing to withdraw' in str(e), 'balance below the fee gets a clear message')
+ok('withdraw-only' in tipcore.HELP and '/deposit' not in tipcore.HELP, 'help text shows the sunset, no deposit/tip commands')
 print(('%d FAILED' % fails) if fails else 'all passed')
 sys.exit(1 if fails else 0)

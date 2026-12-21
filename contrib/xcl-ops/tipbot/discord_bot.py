@@ -39,13 +39,17 @@ async def notify(user, text):
 @tree.command(description='Show your XCL tip balance')
 async def balance(inter: discord.Interaction):
     a = acct_of(inter.user)
-    await inter.response.send_message(f'Your balance: **{tipcore.fmt(tipcore.balance(c, a))}**', ephemeral=True)
+    note = ('\n\n' + tipcore.SUNSET_NOTICE) if tipcore.WITHDRAW_ONLY else ''
+    await inter.response.send_message(f'Your balance: **{tipcore.fmt(tipcore.balance(c, a))}**' + note, ephemeral=True)
 
 
 @tree.command(description='Get your XCL deposit address')
 async def deposit(inter: discord.Interaction):
     a = acct_of(inter.user)
-    addr = await run(tipcore.deposit_address, c, a)
+    try:
+        addr = await run(tipcore.deposit_address, c, a)
+    except TipError as e:
+        return await inter.response.send_message(str(e), ephemeral=True)
     await inter.response.send_message(
         f'Send XCL to:\n`{addr}`\nIt shows up after {tipcore.DEPOSIT_CONFS} confirmations (a few minutes).\n\n{tipcore.DEPOSIT_NOTE}', ephemeral=True)
 
@@ -54,6 +58,8 @@ async def deposit(inter: discord.Interaction):
 @app_commands.describe(user='Who to tip', amount='Amount of XCL, e.g. 5 or 0.5',
                        private='Only you and the person you tip will know about it')
 async def tip(inter: discord.Interaction, user: discord.User, amount: str, private: bool = False):
+    if tipcore.WITHDRAW_ONLY:
+        return await inter.response.send_message(tipcore.SUNSET_NOTICE, ephemeral=True)
     if user.bot:
         return await inter.response.send_message("Bots can't receive tips.", ephemeral=True)
     dst = acct_of(user)

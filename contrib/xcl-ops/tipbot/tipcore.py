@@ -15,7 +15,15 @@ WALLET = 'tipbot'
 COIN = 100_000_000
 MIN_TIP = Decimal('0.01')
 MAX_TIP = Decimal('10000')
-MIN_WITHDRAW = Decimal('1')
+# Sunset (Dec 21 2026): the bot is withdraw-only until SUNSET_DATE, then shuts down for good.
+# No tips, no new deposit addresses; withdrawals of any size (down to the fee) and "all" are allowed.
+# Stray deposits to old addresses are still credited so they can be withdrawn.
+WITHDRAW_ONLY = True
+SUNSET_DATE = 'January 20, 2027'
+SUNSET_NOTICE = ('The XCL tip bot is now withdraw-only and shuts down for good on %s. Tips and deposits are off. '
+                 'Please withdraw your whole balance to your own wallet (XCL Core or XCL Wallet for Android) '
+                 'with /withdraw ADDRESS all. Need help? Contact @Projectxcldev or dev@projectxcl.com.' % SUNSET_DATE)
+MIN_WITHDRAW = Decimal('0.01') if WITHDRAW_ONLY else Decimal('1')
 WITHDRAW_FEE = Decimal('0.01')         # covers the network fee
 DAILY_WITHDRAW_LIMIT = Decimal('5000')  # per account
 DEPOSIT_CONFS = 3
@@ -124,6 +132,8 @@ def balance(c, acct):
 
 @locked
 def deposit_address(c, acct):
+    if WITHDRAW_ONLY:
+        raise TipError(SUNSET_NOTICE)
     row = c.execute('SELECT address FROM accounts WHERE id=?', (acct,)).fetchone()
     if row and row[0]:
         return row[0]
@@ -138,6 +148,8 @@ def paused():
 
 
 def tip(c, src, dst, amount_text):
+    if WITHDRAW_ONLY:
+        raise TipError(SUNSET_NOTICE)
     if paused():
         raise TipError('The tip bot is paused for maintenance. Balances are safe.')
     if src == dst:
@@ -167,6 +179,15 @@ def withdraw(c, acct, address, amount_text):
     if held < owed:
         raise TipError('Withdrawals are paused while the bot wallet is checked. Balances are safe.')
     address = address.strip()
+    fee = int(WITHDRAW_FEE * COIN)
+    if str(amount_text).strip().lower() in ('all', 'max'):
+        # Whole balance minus the fee, capped at what is left of today's limit.
+        day_ago = int(time.time()) - 86400
+        used = c.execute('SELECT COALESCE(SUM(sats),0) FROM ledger WHERE kind="withdraw" AND src=? AND at>? AND ref!="failed-refunded"', (acct, day_ago)).fetchone()[0]
+        sats = min(balance(c, acct) - fee, int(DAILY_WITHDRAW_LIMIT * COIN) - used)
+        if sats <= 0:
+            raise TipError('Nothing to withdraw: your balance is %s and the fee is %s.' % (fmt(balance(c, acct)), fmt(fee)))
+        amount_text = str(Decimal(sats) / COIN)
     d, sats = to_sats(amount_text)
     if d < MIN_WITHDRAW:
         raise TipError(f'The minimum withdrawal is {MIN_WITHDRAW} XCL.')
@@ -295,7 +316,7 @@ def solvency(c):
     return owed, held
 
 
-HELP = (
+HELP_ACTIVE = (
     'XCL tip bot\n'
     '/balance: your balance\n'
     '/deposit: your deposit address (credited after %d confirmations)\n'
@@ -312,3 +333,12 @@ HELP = (
 )
 DEPOSIT_NOTE = ('Only send to an address the bot gives you in a private chat. You can confirm it belongs to '
                 'the official bot at %s.' % OFFICIAL['site'])
+
+
+HELP = ('XCL tip bot (withdraw-only until %s)\n'
+        '/balance: your balance\n'
+        '/withdraw ADDRESS all: send your whole balance to your own XCL address (fee %s)\n'
+        '/withdraw ADDRESS AMOUNT: send part of it\n\n' % (SUNSET_DATE, WITHDRAW_FEE)
+        + SUNSET_NOTICE + '\n\n'
+        'Stay safe: the bot never asks for private keys, seed words or passwords, and never asks you to send XCL to anyone.'
+        ) if WITHDRAW_ONLY else HELP_ACTIVE
