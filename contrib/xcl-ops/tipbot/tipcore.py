@@ -21,10 +21,14 @@ MAX_TIP = Decimal('10000')
 WITHDRAW_ONLY = True
 SUNSET_DATE = 'March 5, 2027'
 SUNSET_NOTICE = ('XCL itself is not shutting down, and your coins are safe. This tip bot is now withdraw-only '
-                 'and closes on %s. Tips and deposits are off. '
-                 'Please withdraw your whole balance to your own wallet (XCL Core or XCL Wallet for Android) '
-                 'with /withdraw ADDRESS all (only the 0.01 XCL network fee is taken). Missed the date? Email '
-                 'dev@projectxcl.com and we will still send it. Help: @Projectxcldev.' % SUNSET_DATE)
+                 'and closes on %s. Use /withdraw YOURADDRESS all to move your balance to your own wallet '
+                 '(XCL Core or XCL Wallet for Android). Only the 0.01 XCL network fee is taken. Missed the date? '
+                 'Email dev@projectxcl.com and we will still send it.' % SUNSET_DATE)
+# One-time direct message to each user with a balance (sent by sunset_dm.py). No links, no request to send XCL.
+SUNSET_DM = ('Hi, this is the official XCL tip bot. XCL itself is not shutting down, but this bot is being '
+             'retired. You have %s here. Please move it to your own wallet before ' + SUNSET_DATE + ' with '
+             '/withdraw YOURADDRESS all (only the 0.01 XCL network fee is taken). Missed the date? Email '
+             'dev@projectxcl.com and we will still send it. We will never ask for your keys or seed words.')
 MIN_WITHDRAW = Decimal('1')
 SUNSET_MIN_WITHDRAW = Decimal('0.01')  # during the sunset any balance above the fee can leave
 WITHDRAW_FEE = Decimal('0.01')         # covers the network fee
