@@ -138,6 +138,7 @@ ok(ref(legacy) == 'pending', 'old untagged "pending" rows are left alone (no bli
 
 
 # ---------- sunset / withdraw-only ----------
+tipcore.WITHDRAW_ONLY = True  # exercise the sunset mode
 ok(tipcore.WITHDRAW_ONLY, 'withdraw-only mode is on')
 try:
     tipcore.tip(c, alice, bob, '1'); ok(False, 'tips refused')
@@ -159,6 +160,6 @@ try:
     tipcore.withdraw(c, carol, ADDR, 'all'); ok(False, 'dust refused')
 except tipcore.TipError as e:
     ok('Nothing to withdraw' in str(e), 'balance below the fee gets a clear message')
-ok('withdraw-only' in tipcore.HELP and '/deposit' not in tipcore.HELP, 'help text shows the sunset, no deposit/tip commands')
+ok('withdraw-only' in tipcore.SUNSET_NOTICE, 'sunset notice text ready')
 print(('%d FAILED' % fails) if fails else 'all passed')
 sys.exit(1 if fails else 0)

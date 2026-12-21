@@ -18,7 +18,7 @@ MAX_TIP = Decimal('10000')
 # Sunset (Dec 21 2026): the bot is withdraw-only until SUNSET_DATE, then shuts down for good.
 # No tips, no new deposit addresses; withdrawals of any size (down to the fee) and "all" are allowed.
 # Stray deposits to old addresses are still credited so they can be withdrawn.
-WITHDRAW_ONLY = True
+WITHDRAW_ONLY = False  # set True to start the sunset (see SUNSET_DATE)
 SUNSET_DATE = 'January 20, 2027'
 SUNSET_NOTICE = ('The XCL tip bot is now withdraw-only and shuts down for good on %s. Tips and deposits are off. '
                  'Please withdraw your whole balance to your own wallet (XCL Core or XCL Wallet for Android) '
