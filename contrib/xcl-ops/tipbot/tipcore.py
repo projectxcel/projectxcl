@@ -72,15 +72,26 @@ def fmt(sats):
 
 @locked
 def account(c, platform, uid, name=None):
+    """The account for a platform user, keeping their current username.
+
+    A username belongs to one account only: when someone takes a name, any other account still
+    holding it loses it, and an account whose user has no username any more loses its old one,
+    so /tip @name never reaches a former owner of the name (GHSA-2hqf-6rr5-2923).
+    """
     uid = str(uid)
+    name = (name or '').lstrip('@').lower() or None
     row = c.execute('SELECT id, name FROM accounts WHERE platform=? AND uid=?', (platform, uid)).fetchone()
     if row:
-        if name and name != row[1]:
-            c.execute('UPDATE accounts SET name=? WHERE id=?', (name.lower(), row[0]))
-        return row[0]
-    c.execute('INSERT INTO accounts(platform, uid, name, created) VALUES(?,?,?,?)',
-              (platform, uid, (name or '').lower() or None, int(time.time())))
-    return c.execute('SELECT last_insert_rowid()').fetchone()[0]
+        acct = row[0]
+        if name != row[1]:
+            c.execute('UPDATE accounts SET name=? WHERE id=?', (name, acct))
+    else:
+        c.execute('INSERT INTO accounts(platform, uid, name, created) VALUES(?,?,?,?)',
+                  (platform, uid, name, int(time.time())))
+        acct = c.execute('SELECT last_insert_rowid()').fetchone()[0]
+    if name:
+        c.execute('UPDATE accounts SET name=NULL WHERE platform=? AND name=? AND id!=?', (platform, name, acct))
+    return acct
 
 
 @locked
@@ -177,16 +188,73 @@ def withdraw(c, acct, address, amount_text):
     except Exception:
         c.execute('ROLLBACK')
         raise
+    c.execute('UPDATE ledger SET ref=? WHERE id=?', ('sending', row_id))
     try:
-        txid = rpc('sendtoaddress', [address, float(d), 'tipbot withdrawal'], wallet=WALLET)
-    except Exception:
-        c.execute('BEGIN IMMEDIATE')
-        c.execute('UPDATE accounts SET balance=balance+? WHERE id=?', (sats + fee, acct))
-        c.execute('UPDATE ledger SET ref="failed-refunded" WHERE id=?', (row_id,))
-        c.execute('COMMIT')
+        txid = rpc('sendtoaddress', [address, float(d), withdraw_comment(row_id)], wallet=WALLET)
+    except RuntimeError:
+        # The node answered with an error, so it sent nothing: refund now.
+        refund_withdrawal(c, row_id, acct, sats + fee)
         raise TipError('The withdrawal could not be sent right now. Your balance was not charged.')
+    except Exception:
+        # No answer (timeout, lost connection): the node may have sent it. Never refund blindly;
+        # resolve_withdrawals() settles it from the wallet's own history (GHSA-2hqf-6rr5-2923).
+        c.execute('UPDATE ledger SET ref=? WHERE id=?', ('uncertain:%d' % int(time.time()), row_id))
+        raise TipError('Your withdrawal is being confirmed. If it was not sent, your balance is '
+                       'returned automatically within %d minutes.' % UNCERTAIN_MINUTES)
     c.execute('UPDATE ledger SET ref=? WHERE id=?', (txid, row_id))
     return sats, fee, txid
+
+
+UNCERTAIN_MINUTES = 30
+
+
+def withdraw_comment(row_id):
+    return 'tipbot withdrawal #%d' % row_id
+
+
+def refund_withdrawal(c, row_id, acct, total):
+    c.execute('BEGIN IMMEDIATE')
+    c.execute('UPDATE accounts SET balance=balance+? WHERE id=?', (total, acct))
+    c.execute('UPDATE ledger SET ref="failed-refunded" WHERE id=?', (row_id,))
+    c.execute('COMMIT')
+
+
+def _wallet_sends(wanted):
+    """txid of each wanted wallet comment, searching the whole tipbot wallet history."""
+    found, skip = {}, 0
+    while True:
+        page = rpc('listtransactions', ['*', 500, skip, False], wallet=WALLET)
+        for t in page:
+            if t.get('category') == 'send' and t.get('comment') in wanted and t['comment'] not in found:
+                found[t['comment']] = t['txid']
+        if len(page) < 500 or len(found) == len(wanted):
+            return found
+        skip += 500
+
+
+@locked
+def resolve_withdrawals(c, now=None):
+    """Settle withdrawals whose send had an unknown outcome. Paid if the wallet has the tagged send;
+    refunded only if it still has none UNCERTAIN_MINUTES later. Returns (paid, refunded)."""
+    now = int(now or time.time())
+    fee = int(WITHDRAW_FEE * COIN)
+    rows = c.execute('SELECT id, src, sats, ref, at FROM ledger WHERE kind="withdraw" '
+                     'AND (ref LIKE "uncertain:%" OR (ref="sending" AND at<?))', (now - 600,)).fetchall()
+    if not rows:
+        return 0, 0
+    found = _wallet_sends({withdraw_comment(r[0]) for r in rows})
+    paid = refunded = 0
+    for row_id, acct, sats, ref, at in rows:
+        txid = found.get(withdraw_comment(row_id))
+        if txid:
+            c.execute('UPDATE ledger SET ref=? WHERE id=?', (txid, row_id))
+            paid += 1
+            continue
+        since = int(ref.split(':', 1)[1]) if ref.startswith('uncertain:') else at
+        if now - since > UNCERTAIN_MINUTES * 60:
+            refund_withdrawal(c, row_id, acct, sats + fee)
+            refunded += 1
+    return paid, refunded
 
 
 @locked
