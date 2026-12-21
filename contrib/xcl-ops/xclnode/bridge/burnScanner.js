@@ -8,6 +8,10 @@
 //  * A burn is paid only after CHAOS_CONFIRMATIONS ChaosSnail blocks.
 //  * A payout is marked "sending" before sendtoaddress and tagged with a wallet comment, so a crash
 //    can never pay the same burn twice.
+//  * Dec 20 2026 (GHSA-2hqf-6rr5-2923): only a definite refusal from the node puts a payout back in
+//    the queue. After a timeout or lost reply the payout stays "sending" and is never re-sent blindly:
+//    every loop looks for its tagged send in the wallet (paid if found). It is queued again only
+//    when the wallet still has no such send SEND_UNCERTAIN_MIN minutes later.
 //  * Pauses write RELEASES_PAUSED. Automatic pauses stay until a person checks and runs
 //    `node release-tools.js --unpause` (only ever needed after a security alarm).
 //  * `node burnScanner.js --audit` checks every past mint and prints the result; it pays nothing.
@@ -84,12 +88,17 @@ async function xclRpc(method, params) {
   try {
     const res = await axios.post(XCL_RPC_URL, { jsonrpc: "1.0", id: "burn-relayer", method, params: params || [] },
       { auth: { username: XCL_RPC_USER, password: XCL_RPC_PASS }, timeout: 30000, headers: { "content-type": "text/plain" } });
-    if (res.data && res.data.error) throw new Error("XCL RPC error: " + JSON.stringify(res.data.error));
+    if (res.data && res.data.error) { const e = new Error("XCL RPC error: " + JSON.stringify(res.data.error)); e.definitive = true; throw e; }
     return res.data.result;
   } catch (err) {
+    if (err.definitive) throw err;
     const status = err.response ? err.response.status : "NO_HTTP_RESPONSE";
     const body = err.response ? JSON.stringify(err.response.data) : "";
-    throw new Error("XCL_RPC_FAIL method=" + method + " status=" + status + " body=" + body + " msg=" + err.message);
+    const e = new Error("XCL_RPC_FAIL method=" + method + " status=" + status + " body=" + body + " msg=" + err.message);
+    // The node answered with an RPC error: it refused the call, so nothing was done.
+    // Anything else (timeout, connection lost, no reply) leaves the outcome unknown.
+    e.definitive = !!(err.response && err.response.data && err.response.data.error);
+    throw e;
   }
 }
 
@@ -213,18 +222,41 @@ function releasedLast24h(st) {
   return st.releaseLog.reduce((a, r) => a.add(ethers.BigNumber.from(r.sats)), ZERO);
 }
 
-// Recover payouts that were being sent when the process stopped: paid if the wallet has the tagged send.
-async function recoverSending(st) {
+// Wallet sends tagged "burn <key>", newest first, across the whole wallet history.
+async function taggedSends(keys) {
+  const want = {}; keys.forEach((k) => { want["burn " + k] = k; });
+  const found = {};
+  for (let skip = 0; ; skip += 500) {
+    const page = await xclRpc("listtransactions", ["*", 500, skip, false]);
+    for (const t of page) if (t.category === "send" && want[t.comment] && !found[want[t.comment]]) found[want[t.comment]] = t.txid;
+    if (page.length < 500 || Object.keys(found).length === keys.length) break;
+  }
+  return found;
+}
+
+const SEND_UNCERTAIN_MIN = Number(process.env.SEND_UNCERTAIN_MIN || 30);
+
+// Settle payouts whose send has an unknown outcome (crash, timeout, lost reply). Runs every loop.
+// Paid if the wallet has the tagged send. Queued again only if it still has none after
+// SEND_UNCERTAIN_MIN minutes; until then the payout waits and nothing is re-sent.
+async function resolveSending(st) {
   const sending = Object.keys(st.processed).filter((k) => st.processed[k].status === "sending");
-  if (!sending.length) return;
-  const txs = await xclRpc("listtransactions", ["*", 1000, 0, false]);
+  if (!sending.length) return 0;
+  const found = await taggedSends(sending); // throws if the wallet can't be read: then nothing changes
+  let waiting = 0;
   for (const k of sending) {
-    const hit = txs.find((t) => t.category === "send" && t.comment === "burn " + k);
     const p = st.processed[k];
-    if (hit) { p.status = "paid"; p.xclTxid = hit.txid; p.paidAt = new Date().toISOString(); log("Recovered payout", k, hit.txid); }
-    else { p.status = "queued"; log("Payout never left the wallet; queued again", k); }
+    if (found[k]) {
+      Object.assign(p, { status: "paid", xclTxid: found[k], paidAt: new Date().toISOString() });
+      if (!st.releaseLog.some((r) => r.key === k)) st.releaseLog.push({ t: Date.now(), sats: p.sats, key: k });
+      log("Payout confirmed in wallet", k, found[k]);
+    } else if (Date.now() - (p.sendingAtMs || Date.parse(p.sendingAt || 0)) > SEND_UNCERTAIN_MIN * 60000) {
+      Object.assign(p, { status: "queued", requeuedAt: new Date().toISOString() });
+      log("No wallet send for", k, "after", SEND_UNCERTAIN_MIN, "min; queued again");
+    } else waiting++;
   }
   saveStateAtomic(st);
+  return waiting;
 }
 
 async function main() {
@@ -247,7 +279,7 @@ async function main() {
     }, null, 2));
     return; // audit never saves state and never pays
   }
-  await recoverSending(st);
+  await resolveSending(st);
 
   while (true) {
     try {
@@ -284,7 +316,10 @@ async function main() {
       await scanMints(provider, st, safeTo);
       saveStateAtomic(st);
 
-      // 3. Pay queued burns, oldest first, while every guard holds
+      // 3. Settle uncertain sends first; while any is unresolved, pay nothing else.
+      if (await resolveSending(st)) { await new Promise((r) => setTimeout(r, pollMs)); continue; }
+
+      // 4. Pay queued burns, oldest first, while every guard holds
       const queue = Object.keys(st.processed).filter((k) => st.processed[k].status === "queued")
         .sort((a, b) => (st.processed[a].block - st.processed[b].block) || (st.processed[a].logIndex - st.processed[b].logIndex));
       for (const key of queue) {
@@ -307,16 +342,22 @@ async function main() {
         const cap = satsFromXclNumber(L.dailyReleaseXcl);
         if (!(used.isZero() || used.add(sats).lte(cap))) { if (p.holdReason !== "daily_limit_queue") { p.holdReason = "daily_limit_queue"; log("Queued for daily cap", key, p.xclAmount); } break; }
         // Send, idempotently
-        p.status = "sending"; p.sendingAt = new Date().toISOString(); delete p.holdReason;
+        p.status = "sending"; p.sendingAtMs = Date.now(); p.sendingAt = new Date(p.sendingAtMs).toISOString(); delete p.holdReason;
         saveStateAtomic(st);
         try {
           const txid = await xclRpc("sendtoaddress", [p.xclAddress.trim(), satsToXcl(sats), "burn " + key]);
           Object.assign(p, { status: "paid", xclTxid: txid, paidAt: new Date().toISOString() });
-          st.releaseLog.push({ t: Date.now(), sats: sats.toString() });
+          st.releaseLog.push({ t: Date.now(), sats: sats.toString(), key });
           log("XCL payout sent", key, p.xclAmount, "->", p.xclAddress, txid);
         } catch (err) {
-          Object.assign(p, { status: "queued", lastError: err.message, failedAt: new Date().toISOString() });
-          log("PAYOUT FAILED (will retry)", key, err.message);
+          if (err.definitive) {
+            Object.assign(p, { status: "queued", lastError: err.message, failedAt: new Date().toISOString() });
+            log("PAYOUT REFUSED by node (will retry)", key, err.message);
+          } else {
+            // The node may have sent it. Stay "sending"; resolveSending decides from the wallet.
+            Object.assign(p, { lastError: err.message, uncertainAt: new Date().toISOString() });
+            log("PAYOUT OUTCOME UNKNOWN (not re-sending; checking wallet)", key, err.message);
+          }
           saveStateAtomic(st);
           break;
         }
@@ -329,4 +370,5 @@ async function main() {
   }
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
+module.exports = { resolveSending, taggedSends, xclRpc, _main: main };
