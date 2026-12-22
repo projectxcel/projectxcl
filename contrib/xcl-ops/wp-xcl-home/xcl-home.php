@@ -2,7 +2,7 @@
 /*
  * Plugin Name: XCL Home Page
  * Description: The projectxcl.com homepage and knowledge base in the XCL design (mining, wallets, faucet, Pay with XCL, market, transparency, guides). Kept in a plugin so theme updates can't remove it.
- * Version: 1.3.0
+ * Version: 1.3.1
  * Author: Project Excelsior
  */
 if (!defined('ABSPATH')) exit;
@@ -13,7 +13,7 @@ const XCL_GUIDE_TEMPLATE = 'page-xcl-guide.php';
 const XCL_GUIDE_ALIASES = array('page-add-chaossnail-metamask.php', 'page-legal-disclaimer.php');
 
 function xclg_sections() {
-  return array(array('The basics', array('what-is-xcl', 'wallets', 'addresses-and-confirmations')), array('Get XCL', array('xcl-faucet', 'mining-pool', 'solo-mining', 'bounties')), array('Use XCL', array('pay-with-xcl')), array('Retiring services', array('tip-bot', 'bridge')), array('Stay safe', array('staying-safe')), array('Reference', array('network-facts', 'faq')));
+  return array(array('The basics', array('what-is-xcl', 'wallets', 'addresses-and-confirmations')), array('Get XCL', array('xcl-faucet', 'mining-pool', 'antminer-l3', 'mini-doge', 'solo-mining', 'bounties')), array('Use XCL', array('pay-with-xcl')), array('Retiring services', array('tip-bot', 'bridge')), array('Stay safe', array('staying-safe')), array('Reference', array('network-facts', 'faq')));
 }
 
 // Guide text ships with the plugin (kb-content.json, built from kb_content.py), so updating the

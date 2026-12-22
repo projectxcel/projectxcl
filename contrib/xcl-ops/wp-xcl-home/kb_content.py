@@ -102,6 +102,7 @@ PAGES = {
 <tr><td>Scrypt ASICs (L3+, L7, Mini DOGE…)</td><td><code>stratum+tcp://pool.projectxcl.com:3334</code></td></tr>
 </table>
 <p><b>Username:</b> <code>YOUR_XCL_ADDRESS.worker1</code> (the part after the dot is an optional worker name) &nbsp; <b>Password:</b> <code>x</code></p>
+<p>Step-by-step guides: <a href="kb:antminer-l3">Antminer L3+ and L3++</a> and <a href="kb:mini-doge">Goldshell Mini DOGE</a> (with screenshots).</p>
 <h2>Mining with a CPU</h2>
 <ol>
 <li>Download <a href="https://github.com/JayDDee/cpuminer-opt/releases" target="_blank" rel="noopener">cpuminer-opt</a> for your system.</li>
@@ -116,6 +117,83 @@ PAGES = {
 <li><b>Early-miner bonus:</b> for 90 days, the community wallet adds 50% on top of your weekly pool payouts, up to 2,000 XCL per address per week. It's paid every Tuesday, and every payment is listed in the <a href="https://community.projectxcl.com/#ledger" target="_blank" rel="noopener">public ledger</a>.</li>
 </ul>
 <p>Prefer to mine alone? See <a href="kb:solo-mining">Solo mining with XCL Core</a>.</p>
+"""),
+
+"antminer-l3": ("Dust off your Antminer L3+ and mine XCL", "Point an old Antminer L3+ or L3++ at the XCL pool in about 15 minutes.", """
+<p class="xg-lead">The Antminer L3+ was the scrypt miner of its day, and a lot of them are sitting in garages because Litecoin and Dogecoin outgrew them. On XCL, one L3+ is still a real part of the network. This guide gets yours from the shelf to mining XCL in about 15 minutes. The same steps work for the L3++.</p>
+
+<h2>What you need</h2>
+<ul>
+<li><b>The L3+</b> with all four hash boards and both fans.</li>
+<li><b>A power supply</b> that can deliver about 1,000 W at 12 V, with nine 6-pin PCIe plugs: two for each hash board and one for the control board. The Bitmain APW3 is the usual one.</li>
+<li><b>An Ethernet cable</b> from the miner to your router or network switch.</li>
+<li><b>A computer on the same network</b>, to open the miner's settings page in a browser.</li>
+<li><b>An XCL address.</b> Step 1 shows how to get one.</li>
+</ul>
+<div class="xg-note"><b>Before you plug it in:</b> an L3+ draws about 800 W and is loud, around 70 dB, like a vacuum cleaner that never stops. A garage, basement or utility room works best. It uses about 19 kWh a day, so check what that costs where you live. XCL has no exchange price yet: mine it because you want to be part of the network, not to make a profit.</div>
+
+<h2>Step 1: Get an XCL address</h2>
+<p>Your mining rewards are paid to this address, so it must be one whose wallet you control.</p>
+<ul>
+<li><b>On a computer:</b> install XCL Core from the <a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">releases page</a>. Open it, go to <b>Receive</b>, click <b>Create new receiving address</b> and copy the address. It starts with <code>xcl1</code>.</li>
+<li><b>On Android:</b> install the XCL Wallet from its <a href="https://github.com/projectxcel/androidwallet/releases" target="_blank" rel="noopener">releases page</a> and copy your receive address.</li>
+</ul>
+<p>Write down your wallet's recovery words, or back up the wallet file, and keep it offline. See <a href="kb:wallets">Wallets and recovery phrases</a>.</p>
+
+<h2>Step 2: Power and connect the miner</h2>
+<ol>
+<li>Blow the dust out first, especially from the fans and the hash board heat sinks. Years of dust is the most common reason an old L3+ runs hot.</li>
+<li>Plug two 6-pin PCIe cables into each of the four hash boards and one into the control board. Every plug should click in fully.</li>
+<li>Plug the Ethernet cable into the miner and into your router or switch.</li>
+<li>Switch the power supply on. The fans spin up loudly, then settle once the miner has started, after a minute or two.</li>
+</ol>
+<p>Use Ethernet rather than Wi-Fi. Dropped Wi-Fi connections often look like pool errors.</p>
+
+<h2>Step 3: Find the miner's IP address</h2>
+<p>The miner gets its address from your router automatically. To find it, do either of these:</p>
+<ul>
+<li>Open your router's settings page and look at the list of connected devices for one named <b>antMiner</b> or similar.</li>
+<li>Run Bitmain's <b>IP Reporter</b> tool on a computer on the same network, click <b>Start</b>, then press and hold the <b>IP Report</b> button on the miner's control board for about 5 seconds, until it beeps. The address pops up on your computer.</li>
+</ul>
+<p>The address looks like <code>192.168.0.105</code>. Type it into your browser's address bar.</p>
+
+<h2>Step 4: Log in and change the password</h2>
+<ol>
+<li>Log in with the factory username <code>root</code> and password <code>root</code>.</li>
+<li>Change the password right away, under the <b>System</b> (or <b>Administration</b>) tab. Anyone on your network can log in with the factory password and point your miner somewhere else.</li>
+</ol>
+<p>If the login doesn't work, someone changed it before you. Hold the miner's <b>Reset</b> button for about 10 seconds while it's running to go back to factory settings, then log in again.</p>
+
+<h2>Step 5: Point it at the XCL pool</h2>
+<p>Go to <b>Miner Configuration</b> and open <b>General Settings</b>. Fill in Pool 1:</p>
+<table>
+<tr><td>URL</td><td><code>stratum+tcp://pool.projectxcl.com:3334</code></td></tr>
+<tr><td>Worker</td><td><code>YOUR_XCL_ADDRESS.l3</code> (your address, a dot, then any name for this miner)</td></tr>
+<tr><td>Password</td><td><code>x</code></td></tr>
+</table>
+<p>Port <code>3334</code> is the pool port set up for ASICs. Leave Pools 2 and 3 empty, or add another XCL pool from the <a href="kb:mining-pool">pool guide</a> as a backup. Click <b>Save &amp; Apply</b>. The miner restarts its mining program, which takes about a minute.</p>
+
+<h2>Step 6: Check that it's working</h2>
+<ul>
+<li>On the miner's <b>Miner Status</b> page, the pool should show <b>Alive</b>, and the <b>Accepted</b> count should keep climbing.</li>
+<li>All four hash boards (chains) should show about 72 chips each with no <b>x</b> marks, and the speed should be around 500 MH/s.</li>
+<li>After 10 to 15 minutes, enter your address under <b>My stats</b> on <a href="https://pool.projectxcl.com/" target="_blank" rel="noopener">pool.projectxcl.com</a> to see your hashrate there.</li>
+</ul>
+<p>Pool payouts unlock after 100 confirmations (about 100 minutes) and are sent every 10 minutes once you have at least 1 XCL. Until mid-March 2027, the early-miner bonus adds 50% to your weekly pool payouts, paid every Tuesday.</p>
+
+<h2>If something's wrong</h2>
+<table>
+<tr><th>What you see</th><th>Try this</th></tr>
+<tr><td>Pool shows <b>Dead</b></td><td>Check the URL and port for typos, and that the miner's network cable is plugged in. Make sure <code>stratum+tcp://</code> is at the start.</td></tr>
+<tr><td>A hash board is missing or shows few chips</td><td>Power off, reseat both PCIe plugs on that board and its ribbon cable to the control board, then power on again. One dead board still lets the other three mine.</td></tr>
+<tr><td>Very hot, or fans at full speed all the time</td><td>Clean the dust out, give it room to breathe, and keep the room under about 35 °C.</td></tr>
+<tr><td>Lots of rejected shares</td><td>Use a wired connection, and check that the worker name has no spaces.</td></tr>
+</table>
+
+<h2>Got an L7 or L9?</h2>
+<p>Newer Antminers set up the same way: find the IP, log in, then enter the same URL, worker and password under the pool settings. They're many times faster than an L3+, and very welcome on XCL.</p>
+
+<p>Got your L3+ running? Post a photo in the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram group</a> or the <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord server</a>. Setup videos and guides for other miners can earn a <a href="kb:bounties">bounty</a>.</p>
 """),
 
 "solo-mining": ("Solo mining with XCL Core", "Run your own node and mine without the pool.", """
@@ -283,7 +361,7 @@ Anything else using the XCL name, including look-alike usernames, is not us.</li
 
 SECTIONS = [
     ("The basics", ["what-is-xcl", "wallets", "addresses-and-confirmations"]),
-    ("Get XCL", ["xcl-faucet", "mining-pool", "solo-mining", "bounties"]),
+    ("Get XCL", ["xcl-faucet", "mining-pool", "antminer-l3", "mini-doge", "solo-mining", "bounties"]),
     ("Use XCL", ["pay-with-xcl"]),
     ("Retiring services", ["tip-bot", "bridge"]),
     ("Stay safe", ["staying-safe"]),
