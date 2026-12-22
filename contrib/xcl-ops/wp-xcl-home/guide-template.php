@@ -9,8 +9,8 @@ $xh_logo_big = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAMAAAAJix
 $xh_favicon = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAwFBMVEUCDSoFyPsCEzEFqfkGuPsC+f0E1/0HiPcGl/kFJ04D5vwGSG0FNFcHaZIHltMHdpQGfPUGVnQHhLAIeakHhZcFOGoHWYwHidUHWK4HlbMHa6kHpM4EHEIHSI8GY3kGpLIHbNUHdtgIx9AFITwFLmcHQ1oGsr8GscAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC3KUy/AAAAQHRSTlP/////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkGWCKwAAA05JREFUeNrtlmmTsyAMxyFSNAJatfaw7V7P9f2/4ZOAZ6Xb7tudzUxHp87/RyAHEeLHvpdh9YcfwBb5DMMHNDaq3+WbzYd9vI5TUhW4/r/csOVQ7chKK1ZOmLJ0rgSnlVIyWX2G3AM25Ut4uhsCFJpNAa3PhP0twAbd5nV4WRLgnEu2Gr1eqWZ1gr1uNwAWBDhrr5cFeECyBojXILOn8MzzGaFfnyFYa+/B+rR/ffgjEFVVvfwj/Yww+O+MMQgFval9LD5mV+LoDhPyQBj0pnfHuH0kikB6U73uRMiWnvBC/9P593r/CQ771jiIAHz8dsO+Txuda51Xs/X7/VAcZSYeApigPaHRc72AhOxwF/B3il0g6EqUera+QJUkqogBqs3SBXHKR8K4vsBCxT0YU2lB4NATYQr6xetVF6tWX04U/SVhsX+KCOuT7CKihF3In3LYL4qTXkag12O80G8JJ20nwkyf4L1W0RN0zgSotZZWUOpz+RifUYMePidoJgireXEDNetl/ZQ+nKTPHyIYHXwnwtN6T8hnBCss0i6e148EqYlQGTxL1YCb9PaRfiBQ/rhQOEo68RW9J/jYkQ9V6F/wJT1ZqD9yYR8AopO9/jmrB71AyVtoRHDAis5+TW/RKG7Exutb0akMv6RXCoHuQZP0+iRLHhPmevIfhT30eqcytgeEOl/oqf/DQXk9tZKEASk+oedi4hziEFAmKtJT/DB9SGgmPV8Hku8wIjR9P8A0+5yw0If0C4Sx6zEhTe8RyqBvVg1sKiAikD7dRlsa+stTN/OZZtXCAiE7Rtu6Xq4vuixKYHu7B9CzG6NTqiAC61eE97uAaSZw/gZCOCTL/IHtXQ+4kYwA531XV3E5LKMPdArZNjoe1KYq+olg0O+5GY8E4C/wfm2vx2hfsJWB5fphDvGEdPABANs2OoieuBUaYcm6af1AYH2WtogI0HEitPEypOrHhktgoQ8EDj/9Lscs3W4jyUj9k4cn6axc6UcCHT/4TNym19UBeD31L4zo6Vp/D4TjheUEOMY88COsCaPo/qYBE4FPcktp4AHX9RDuh2gFpm6aplsfElyPbHBlQKycoCEfzu3ja+NI8rdoQaMxIYvE5/cHtr9B/Nj3sv+VCC6u8BfcpQAAAABJRU5ErkJggg==';
 $xg_post = get_queried_object();
 $xg_slug = $xg_post ? $xg_post->post_name : '';
-$xg_title = get_the_title($xg_post);
-$xg_desc = $xg_post && has_excerpt($xg_post) ? get_the_excerpt($xg_post) : '';
+$xg_title = xclg_title($xg_post);
+$xg_desc = xclg_excerpt($xg_post);
 $xg_body = xclg_render_content($xg_post);
 $xg_is_kb = xclg_in_kb($xg_slug);
 list($xg_prev, $xg_next) = xclg_prev_next($xg_slug);
@@ -364,7 +364,7 @@ body.xclh p{margin:0}
   <div class="xh-wrap xh-nav">
     <a class="xh-brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="Project Excelsior home">
       <img src="<?php echo $xh_logo_small; ?>" alt="" width="34" height="34">
-      <span class="xh-brand-text"><b>Project Excelsior</b><small>XCL &middot; ChaosSnail L2</small></span>
+      <span class="xh-brand-text"><b>Project Excelsior</b><small>XCL &middot; scrypt proof-of-work</small></span>
     </a>
     <button class="xh-menu-btn" type="button" aria-expanded="false" aria-controls="xh-menu" aria-label="Menu">
       <span></span><span></span><span></span>
@@ -375,7 +375,6 @@ body.xclh p{margin:0}
       <a href="<?php echo esc_url(home_url('/')); ?>#mine">Mine</a>
       <a href="<?php echo esc_url(home_url('/')); ?>#use">Use XCL</a>
       <a href="<?php echo esc_url(home_url('/')); ?>#transparency">Transparency</a>
-      <a href="<?php echo esc_url(home_url('/')); ?>#bridge">Bridge</a>
       <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">Explorer</a>
       <a class="xh-btn xh-btn-sm" href="<?php echo esc_url(xclg_url('start')); ?>">Start here</a>
     </nav>
@@ -405,8 +404,8 @@ body.xclh p{margin:0}
 <footer class="xh-footer">
   <div class="xh-wrap xh-footer-grid">
     <div class="xh-footer-brand">
-      <a class="xh-brand" href="<?php echo esc_url(home_url('/')); ?>"><img src="<?php echo $xh_logo_small; ?>" alt="" width="30" height="30"><span class="xh-brand-text"><b>Project Excelsior</b><small>XCL &middot; ChaosSnail L2</small></span></a>
-      <p>A proof-of-work base chain anyone can mine, and a fast EVM Layer 2, connected by a 1:1 bridge.</p>
+      <a class="xh-brand" href="<?php echo esc_url(home_url('/')); ?>"><img src="<?php echo $xh_logo_small; ?>" alt="" width="30" height="30"><span class="xh-brand-text"><b>Project Excelsior</b><small>XCL &middot; scrypt proof-of-work</small></span></a>
+      <p>The scrypt coin where your home miner still matters. 0% fee pool, no dev fee, open books.</p>
       <p class="xh-social"><a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram</a> &middot; <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord</a> &middot; <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">X</a> &middot; <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a></p>
     </div>
     <div>
@@ -425,16 +424,16 @@ body.xclh p{margin:0}
     </div>
     <div>
       <h4>Use XCL</h4>
-      <a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">Tip bot (@XCLTIPBOT)</a>
+      <a href="<?php echo esc_url(xclg_url('wallets')); ?>">Wallets</a>
+      <a href="https://dex.gleec.com/" target="_blank" rel="noopener">Trade on the Gleec DEX</a>
       <a href="https://pay.projectxcl.com/" target="_blank" rel="noopener">Pay with XCL</a>
-      <a href="<?php echo esc_url(home_url('/')); ?>#bridge">Bridge to wXCL</a>
       <a href="https://community.projectxcl.com/" target="_blank" rel="noopener">Transparency</a>
     </div>
     <div>
       <h4>Explore</h4>
       <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">XCL Explorer</a>
-      <a href="https://explorer.chaossnail.com" target="_blank" rel="noopener">ChaosSnail Explorer</a>
-      <a href="https://projectxcl.com/?page_id=111">.chaos names</a>
+      <a href="<?php echo esc_url(xclg_url('tip-bot')); ?>">Tip bot wind-down</a>
+      <a href="<?php echo esc_url(xclg_url('bridge')); ?>">Unwrap wXCL</a>
       <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a>
       <a href="https://projectxcl.com/?page_id=123">Terms &amp; Disclaimer</a>
       <a href="https://projectxcl.com/?page_id=3">Privacy Policy</a>

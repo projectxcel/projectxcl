@@ -16,6 +16,35 @@ function xclg_sections() {
   return array(array('The basics', array('what-is-xcl', 'wallets', 'addresses-and-confirmations')), array('Get XCL', array('xcl-faucet', 'mining-pool', 'solo-mining', 'bounties')), array('Use XCL', array('pay-with-xcl')), array('Retiring services', array('tip-bot', 'bridge')), array('Stay safe', array('staying-safe')), array('Reference', array('network-facts', 'faq')));
 }
 
+// Guide text ships with the plugin (kb-content.json, built from kb_content.py), so updating the
+// plugin updates the guides. A page's own text is used only when the bundle has no entry for it.
+function xclg_bundle() {
+  static $b = null;
+  if ($b === null) {
+    $f = __DIR__ . '/kb-content.json';
+    $b = file_exists($f) ? json_decode(file_get_contents($f), true) : array();
+    if (!is_array($b)) $b = array();
+  }
+  return $b;
+}
+
+function xclg_entry($post) {
+  if (!$post) return null;
+  $b = xclg_bundle();
+  return isset($b[$post->post_name]) ? $b[$post->post_name] : null;
+}
+
+function xclg_title($post) {
+  $e = xclg_entry($post);
+  return $e ? $e['title'] : get_the_title($post);
+}
+
+function xclg_excerpt($post) {
+  $e = xclg_entry($post);
+  if ($e) return $e['excerpt'];
+  return ($post && has_excerpt($post)) ? get_the_excerpt($post) : '';
+}
+
 function xclg_page($slug) {
   static $cache = array();
   if (!array_key_exists($slug, $cache)) {
@@ -46,7 +75,7 @@ function xclg_prev_next($slug) {
   $o = array_values(array_filter(xclg_order(), function ($s) { return xclg_page($s) !== null; }));
   $i = array_search($slug, $o, true);
   if ($i === false) return array(null, null);
-  $mk = function ($s) { $p = xclg_page($s); return $p ? array('url' => get_permalink($p), 'title' => get_the_title($p)) : null; };
+  $mk = function ($s) { $p = xclg_page($s); return $p ? array('url' => get_permalink($p), 'title' => xclg_title($p)) : null; };
   return array($i > 0 ? $mk($o[$i - 1]) : null, $i < count($o) - 1 ? $mk($o[$i + 1]) : null);
 }
 
@@ -57,7 +86,8 @@ function xclg_links($html) {
 
 function xclg_render_content($post) {
   if (!$post) return '';
-  $html = apply_filters('the_content', $post->post_content);
+  $e = xclg_entry($post);
+  $html = apply_filters('the_content', $e ? $e['content'] : $post->post_content);
   return xclg_links($html);
 }
 
@@ -65,7 +95,7 @@ function xclg_sidebar($current) {
   $a = function ($slug, $label = null) use ($current) {
     $p = xclg_page($slug);
     if (!$p) return;
-    printf('<a href="%s"%s>%s</a>', esc_url(get_permalink($p)), $slug === $current ? ' class="on" aria-current="page"' : '', esc_html($label ?: get_the_title($p)));
+    printf('<a href="%s"%s>%s</a>', esc_url(get_permalink($p)), $slug === $current ? ' class="on" aria-current="page"' : '', esc_html($label ?: xclg_title($p)));
   };
   echo '<h4>Get going</h4>';
   $a('start');
@@ -83,7 +113,7 @@ add_shortcode('xcl_kb_index', function () {
     foreach ($s[1] as $slug) {
       $p = xclg_page($slug);
       if (!$p) continue;
-      $out .= sprintf('<a href="%s">%s<span>%s</span></a>', esc_url(get_permalink($p)), esc_html(get_the_title($p)), esc_html(has_excerpt($p) ? get_the_excerpt($p) : ''));
+      $out .= sprintf('<a href="%s">%s<span>%s</span></a>', esc_url(get_permalink($p)), esc_html(xclg_title($p)), esc_html(xclg_excerpt($p)));
     }
     $out .= '</section>';
   }
