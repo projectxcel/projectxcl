@@ -1,63 +1,9 @@
 <?php
 /*
  * Template Name: XCL Home (2026)
- * Description: Redesigned homepage for Project Excelsior (XCL) + ChaosSnail L2. Same bridge plugin embed and liquidity feed as the original landing template.
+ * Description: Homepage for Project Excelsior (XCL): mining, wallets, market, transparency. ChaosSnail lives on its own site.
  */
 if (!defined('ABSPATH')) exit;
-/**
- * Enqueue and localize the Chaos Snail Bridge plugin assets (copied unchanged from template-xcl-landing.php).
- */
-add_action('wp_enqueue_scripts', function () {
-  $plugin_main = 'chaos-snail-bridge/chaos-snail-bridge.php';
-  $plugin_file_abs = WP_PLUGIN_DIR . '/' . $plugin_main;
-  $bridge_css = plugins_url('assets/bridge.css', $plugin_file_abs);
-  $bridge_js = plugins_url('assets/bridge.js', $plugin_file_abs);
-  wp_enqueue_style('csb-bridge-css', $bridge_css, [], null);
-  wp_enqueue_script(
-    'ethers-v5',
-    'https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js',
-    [],
-    '5.7.2',
-    true
-  );
-  wp_enqueue_script(
-    'csb-bridge-js',
-    $bridge_js,
-    ['ethers-v5'],
-    null,
-    true
-  );
-  $saved = get_option('csb_bridge_options', []);
-  $defaults = [
-    'api_base' => 'https://api.projectxcl.com',
-    'bridge_contract' => '',
-    'wxcl_token' => '',
-    'chain_id' => 13371337,
-    'rpc_url' => '',
-    'explorer_url' => '',
-  ];
-  $options = array_merge($defaults, is_array($saved) ? $saved : []);
-  wp_localize_script('csb-bridge-js', 'CSB_BRIDGE', [
-    'api' => [
-      'base' => rtrim($options['api_base'], '/'),
-      'depositAddressPath' => '/v1/deposit-address'
-    ],
-    'chain' => [
-      'chainId' => (int) $options['chain_id'],
-      'rpcUrl' => $options['rpc_url'],
-      'explorerUrl' => $options['explorer_url'],
-    ],
-    'contracts' => [
-      'bridge' => $options['bridge_contract'],
-      'wxcl' => $options['wxcl_token'],
-    ],
-    'ui' => [
-      'brand' => 'Chaos Snail Bridge',
-      'tagline' => 'Slow. Chaotic. Unstoppable. • XCL ↔ wXCL (Chaos Snail)',
-    ],
-  ]);
-}, 20);
-
 $xh_logo_small = 'data:image/png;base64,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';
 $xh_logo_big = 'data:image/png;base64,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';
 $xh_favicon = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAwFBMVEUCDSoFyPsCEzEFqfkGuPsC+f0E1/0HiPcGl/kFJ04D5vwGSG0FNFcHaZIHltMHdpQGfPUGVnQHhLAIeakHhZcFOGoHWYwHidUHWK4HlbMHa6kHpM4EHEIHSI8GY3kGpLIHbNUHdtgIx9AFITwFLmcHQ1oGsr8GscAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC3KUy/AAAAQHRSTlP/////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkGWCKwAAA05JREFUeNrtlmmTsyAMxyFSNAJatfaw7V7P9f2/4ZOAZ6Xb7tudzUxHp87/RyAHEeLHvpdh9YcfwBb5DMMHNDaq3+WbzYd9vI5TUhW4/r/csOVQ7chKK1ZOmLJ0rgSnlVIyWX2G3AM25Ut4uhsCFJpNAa3PhP0twAbd5nV4WRLgnEu2Gr1eqWZ1gr1uNwAWBDhrr5cFeECyBojXILOn8MzzGaFfnyFYa+/B+rR/ffgjEFVVvfwj/Yww+O+MMQgFval9LD5mV+LoDhPyQBj0pnfHuH0kikB6U73uRMiWnvBC/9P593r/CQ771jiIAHz8dsO+Txuda51Xs/X7/VAcZSYeApigPaHRc72AhOxwF/B3il0g6EqUera+QJUkqogBqs3SBXHKR8K4vsBCxT0YU2lB4NATYQr6xetVF6tWX04U/SVhsX+KCOuT7CKihF3In3LYL4qTXkag12O80G8JJ20nwkyf4L1W0RN0zgSotZZWUOpz+RifUYMePidoJgireXEDNetl/ZQ+nKTPHyIYHXwnwtN6T8hnBCss0i6e148EqYlQGTxL1YCb9PaRfiBQ/rhQOEo68RW9J/jYkQ9V6F/wJT1ZqD9yYR8AopO9/jmrB71AyVtoRHDAis5+TW/RKG7Exutb0akMv6RXCoHuQZP0+iRLHhPmevIfhT30eqcytgeEOl/oqf/DQXk9tZKEASk+oedi4hziEFAmKtJT/DB9SGgmPV8Hku8wIjR9P8A0+5yw0If0C4Sx6zEhTe8RyqBvVg1sKiAikD7dRlsa+stTN/OZZtXCAiE7Rtu6Xq4vuixKYHu7B9CzG6NTqiAC61eE97uAaSZw/gZCOCTL/IHtXQ+4kYwA531XV3E5LKMPdArZNjoe1KYq+olg0O+5GY8E4C/wfm2vx2hfsJWB5fphDvGEdPABANs2OoieuBUaYcm6af1AYH2WtogI0HEitPEypOrHhktgoQ8EDj/9Lscs3W4jyUj9k4cn6axc6UcCHT/4TNym19UBeD31L4zo6Vp/D4TjheUEOMY88COsCaPo/qYBE4FPcktp4AHX9RDuh2gFpm6aplsfElyPbHBlQKycoCEfzu3ja+NI8rdoQaMxIYvE5/cHtr9B/Nj3sv+VCC6u8BfcpQAAAABJRU5ErkJggg==';
@@ -68,10 +14,10 @@ $xh_favicon = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4H
   <meta charset="<?php bloginfo('charset'); ?>">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#020d2a">
-  <title>Project Excelsior (XCL) + ChaosSnail L2</title>
-  <meta name="description" content="Project Excelsior (XCL) is a proof-of-work base chain. ChaosSnail is its EVM Layer 2. Explorers, faucet, name service and the XCL to wXCL bridge in one place.">
-  <meta property="og:title" content="Project Excelsior (XCL) + ChaosSnail L2">
-  <meta property="og:description" content="Mine it on XCL. Build with it on ChaosSnail. Explorers, faucet and the 1:1 wXCL bridge.">
+  <title>Project Excelsior (XCL): the scrypt coin where your home miner still matters</title>
+  <meta name="description" content="Project Excelsior (XCL) is a scrypt proof-of-work coin with a 0% fee pool, no dev fee and published holdings. Mine it with a home ASIC, claim free XCL, and trade it wallet to wallet.">
+  <meta property="og:title" content="Project Excelsior (XCL)">
+  <meta property="og:description" content="The scrypt coin where your home miner still matters. 0% fee pool, no dev fee, open books.">
   <link rel="icon" type="image/png" href="<?php echo $xh_favicon; ?>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -369,7 +315,7 @@ body.xclh p{margin:0}
   <div class="xh-wrap xh-nav">
     <a class="xh-brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="Project Excelsior home">
       <img src="<?php echo $xh_logo_small; ?>" alt="" width="34" height="34">
-      <span class="xh-brand-text"><b>Project Excelsior</b><small>XCL &middot; ChaosSnail L2</small></span>
+      <span class="xh-brand-text"><b>Project Excelsior</b><small>XCL &middot; scrypt proof-of-work</small></span>
     </a>
     <button class="xh-menu-btn" type="button" aria-expanded="false" aria-controls="xh-menu" aria-label="Menu">
       <span></span><span></span><span></span>
@@ -382,7 +328,6 @@ body.xclh p{margin:0}
       <a href="#use">Use XCL</a>
       <a href="#market">Market</a>
       <a href="#transparency">Transparency</a>
-      <a href="#bridge">Bridge</a>
       <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">Explorer</a>
       <a class="xh-btn xh-btn-sm" href="<?php echo esc_url(xclg_url('start')); ?>">Start here</a>
     </nav>
@@ -398,8 +343,8 @@ body.xclh p{margin:0}
         <h1>The scrypt coin where<br><span class="xh-grad">your home miner still matters.</span></h1>
         <p class="xh-lead">
           On Litecoin and Dogecoin, warehouses full of machines set the pace. On <strong>Project Excelsior (XCL)</strong>,
-          a single Mini DOGE on your desk is a real part of the network. Fair to mine, open about who holds what, and built
-          to be used, including on <strong>ChaosSnail</strong>, its EVM Layer&nbsp;2.
+          a single Mini DOGE on your desk is a real part of the network. Fair to mine, open about who holds what,
+          and yours to hold in your own wallet.
         </p>
         <div class="xh-actions">
           <a class="xh-btn" href="<?php echo esc_url(xclg_url('start')); ?>">Start here</a>
@@ -414,35 +359,17 @@ body.xclh p{margin:0}
         </ul>
       </div>
 
-      <div class="xh-stack" aria-label="How the two layers connect">
-        <div class="xh-layer xh-layer-l2">
-          <div class="xh-layer-top">
-            <span class="xh-tag">Layer 2</span>
-            <span class="xh-live"><span class="xh-pulse"></span>Live</span>
-          </div>
-          <div class="xh-layer-name">ChaosSnail</div>
-          <div class="xh-layer-meta">EVM &middot; Blockscout &middot; ~2s blocks</div>
-          <div class="xh-layer-stat"><span>Latest block</span><b id="xhL2Block">&mdash;</b></div>
+      <div class="xh-stack" aria-label="The XCL network">
+        <div class="xh-node" style="margin:0 auto 22px;position:static;transform:none">
+          <img src="<?php echo $xh_logo_big; ?>" alt="XCL" width="120" height="120">
         </div>
-
-        <div class="xh-link">
-          <div class="xh-link-line"></div>
-          <div class="xh-node">
-            <img src="<?php echo $xh_logo_big; ?>" alt="XCL" width="88" height="88">
-          </div>
-          <div class="xh-link-label">
-            <span>wXCL bridge &middot; 1:1</span>
-            <b id="xhLiqMini">&mdash;</b>
-          </div>
-        </div>
-
         <div class="xh-layer xh-layer-l1">
           <div class="xh-layer-top">
-            <span class="xh-tag">Layer 1</span>
+            <span class="xh-tag">Mainnet</span>
             <span class="xh-live"><span class="xh-pulse"></span>Live</span>
           </div>
           <div class="xh-layer-name">Project Excelsior</div>
-          <div class="xh-layer-meta">Proof-of-work &middot; native XCL</div>
+          <div class="xh-layer-meta">Scrypt proof-of-work &middot; native XCL</div>
           <div class="xh-layer-stat"><span>Block height</span><b id="xhL1Block">&mdash;</b></div>
         </div>
       </div>
@@ -450,10 +377,27 @@ body.xclh p{margin:0}
 
     <div class="xh-wrap">
       <div class="xh-stats">
-        <div class="xh-stat"><span>Bridge liquidity</span><b id="xhStatLiq">&mdash;</b></div>
-        <div class="xh-stat"><span>L2 block time</span><b id="xhStatTime">&mdash;</b></div>
-        <div class="xh-stat"><span>L2 transactions</span><b id="xhStatTx">&mdash;</b></div>
-        <div class="xh-stat"><span>L2 addresses</span><b id="xhStatAddr">&mdash;</b></div>
+        <div class="xh-stat"><span>Block time</span><b>1 minute</b></div>
+        <div class="xh-stat"><span>Block reward</span><b>50 XCL</b></div>
+        <div class="xh-stat"><span>Max supply</span><b>~210M XCL</b></div>
+        <div class="xh-stat"><span>Pool fee</span><b>0%</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOTICE: custody wind-down -->
+  <section class="xh-section xh-section-tight" id="notice">
+    <div class="xh-wrap">
+      <div class="xh-starthere">
+        <div>
+          <span class="xh-kicker">Notice</span>
+          <h2>XCL is not shutting down. Your coins are safe.</h2>
+          <p>To keep XCL fully self-custody, we're retiring the two services that held coins for people. The tip bot is withdraw-only until <b>March 5, 2027</b>. Bridge deposits are paused, and wXCL can be unwrapped to XCL until <b>April 4, 2027</b>. Missed a date? Email dev@projectxcl.com and we'll still send your coins.</p>
+        </div>
+        <div class="xh-actions">
+          <a class="xh-btn" href="<?php echo esc_url(xclg_url('tip-bot')); ?>">Withdraw from the tip bot</a>
+          <a class="xh-btn xh-btn-ghost" href="<?php echo esc_url(xclg_url('bridge')); ?>">Unwrap wXCL</a>
+        </div>
       </div>
     </div>
   </section>
@@ -553,30 +497,30 @@ body.xclh p{margin:0}
     <div class="xh-wrap">
       <div class="xh-head">
         <span class="xh-kicker">Use XCL</span>
-        <h2>Send it, tip it, get paid in it</h2>
+        <h2>Hold it, trade it, get paid in it</h2>
         <p>XCL tools that work today. Each one runs on the open XCL chain, and you can check every transaction in the explorer.</p>
       </div>
       <div class="xh-grid">
-        <a class="xh-card" href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">
-          <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/></svg></span>
-          <span class="xh-card-tag">Telegram &middot; @XCLTIPBOT</span>
-          <h3>XCL tip bot</h3>
-          <p>Deposit a little XCL, then tip anyone in a group chat with <code>/tip</code>. Withdraw to your own wallet any time.</p>
-          <span class="xh-card-cta">Open @XCLTIPBOT &rarr;</span>
+        <a class="xh-card" href="<?php echo esc_url(xclg_url('wallets')); ?>">
+          <span class="xh-icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg></span>
+          <span class="xh-card-tag">Self-custody</span>
+          <h3>Your own wallet</h3>
+          <p>XCL Core for Windows, Mac and Linux, or XCL Wallet for Android. You hold the keys, so no one else holds your coins.</p>
+          <span class="xh-card-cta">Choose a wallet &rarr;</span>
         </a>
         <a class="xh-card" href="https://pay.projectxcl.com/" target="_blank" rel="noopener">
           <span class="xh-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span>
           <span class="xh-card-tag">For sites &amp; sellers</span>
           <h3>Pay with XCL</h3>
-          <p>Create an invoice with a QR code, get a signed webhook when it's paid, and receive the funds at your own address. Or host it yourself.</p>
+          <p>Create an invoice with a QR code and get a signed webhook when it's paid. You run it next to your own node, so payments land in your own wallet.</p>
           <span class="xh-card-cta">Accept XCL &rarr;</span>
         </a>
-        <a class="xh-card" href="#bridge">
+        <a class="xh-card" href="#market">
           <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M4 9h13l-4-4M20 15H7l4 4"/></svg></span>
-          <span class="xh-card-tag">wXCL &middot; 1:1</span>
-          <h3>Bridge &amp; trade</h3>
-          <p>Bridge XCL to wXCL on ChaosSnail to use it in contracts and swap on ChaosSwap. Every wXCL is backed by XCL held by the bridge.</p>
-          <span class="xh-card-cta">Go to the bridge &rarr;</span>
+          <span class="xh-card-tag">Atomic swaps</span>
+          <h3>Trade peer to peer</h3>
+          <p>Swap XCL wallet to wallet on the Gleec DEX. No exchange in the middle, and your coins never leave your control until the swap completes.</p>
+          <span class="xh-card-cta">See the market &rarr;</span>
         </a>
       </div>
     </div>
@@ -693,56 +637,28 @@ body.xclh p{margin:0}
       <div class="xh-head">
         <span class="xh-kicker">Ecosystem</span>
         <h2>Everything you need, in one place</h2>
-        <p>Mining, faucets, payments, explorers, name service, wallets and node software for XCL and ChaosSnail.</p>
+        <p>Mining, the faucet, payments, the explorer, wallets and node software for XCL.</p>
       </div>
       <div class="xh-grid">
         <a class="xh-card" href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">
           <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg></span>
-          <span class="xh-card-tag">XCL &middot; L1</span>
+          <span class="xh-card-tag">XCL</span>
           <h3>XCL Explorer</h3>
-          <p>Blocks, transactions and balances on the Project Excelsior base chain. Confirm deposits and withdrawals.</p>
+          <p>Blocks, transactions and balances on the XCL chain. Confirm any payment yourself.</p>
           <span class="xh-card-cta">Open explorer &rarr;</span>
-        </a>
-        <a class="xh-card" href="https://explorer.chaossnail.com/" target="_blank" rel="noopener">
-          <span class="xh-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
-          <span class="xh-card-tag">ChaosSnail &middot; L2</span>
-          <h3>ChaosSnail Explorer</h3>
-          <p>Track blocks, tokens and contracts on the L2 with Blockscout. Verify contracts when you're ready.</p>
-          <span class="xh-card-cta">Open Blockscout &rarr;</span>
-        </a>
-        <a class="xh-card" href="https://faucet.chaossnail.com/" target="_blank" rel="noopener">
-          <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7.2 6 10.5A6 6 0 016 13.5C6 10.2 9 7 12 3z"/></svg></span>
-          <span class="xh-card-tag">Test gas</span>
-          <h3>ChaosSnail Faucet</h3>
-          <p>Grab test CHAOS to pay for gas, deploy and transact. Works great with MetaMask mobile.</p>
-          <span class="xh-card-cta">Get funds &rarr;</span>
-        </a>
-        <a class="xh-card" href="https://projectxcl.com/?page_id=111">
-          <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/></svg></span>
-          <span class="xh-card-tag">.chaos names</span>
-          <h3>ChaosSnail Name Service</h3>
-          <p>Register human-readable .chaos names so you can send to a name instead of a long address.</p>
-          <span class="xh-card-cta">Register a name &rarr;</span>
-        </a>
-        <a class="xh-card" href="https://projectxcl.com/?page_id=106">
-          <span class="xh-icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg></span>
-          <span class="xh-card-tag">Wallet setup</span>
-          <h3>Add ChaosSnail to MetaMask</h3>
-          <p>A 30-second guide to connect MetaMask, Base Wallet or Trust Wallet on desktop and mobile.</p>
-          <span class="xh-card-cta">View guide &rarr;</span>
         </a>
         <a class="xh-card" href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">
           <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span>
           <span class="xh-card-tag">Core v0.21.7.3</span>
           <h3>XCL Wallets &amp; Node</h3>
-          <p>Official XCL Core wallets for Windows and Linux, plus everything you need to run a node and mine.</p>
+          <p>Official XCL Core wallets for Windows, Mac and Linux, plus everything you need to run a node and mine.</p>
           <span class="xh-card-cta">Download &rarr;</span>
         </a>
         <a class="xh-card" href="https://faucet.projectxcl.com/" target="_blank" rel="noopener">
           <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7.2 6 10.5A6 6 0 016 13.5C6 10.2 9 7 12 3z"/></svg></span>
-          <span class="xh-card-tag">XCL &middot; L1</span>
+          <span class="xh-card-tag">XCL</span>
           <h3>XCL Faucet</h3>
-          <p>Claim 2 free XCL every 24 hours to try the wallet, the tip bot and the bridge.</p>
+          <p>Claim 2 free XCL every 24 hours to try sending and receiving.</p>
           <span class="xh-card-cta">Claim XCL &rarr;</span>
         </a>
         <a class="xh-card" href="https://pool.projectxcl.com/" target="_blank" rel="noopener">
@@ -766,146 +682,6 @@ body.xclh p{margin:0}
           <p>Invoices with QR codes and signed webhooks for any site or product that wants to accept XCL.</p>
           <span class="xh-card-cta">Open &rarr;</span>
         </a>
-        <a class="xh-card" href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">
-          <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/></svg></span>
-          <span class="xh-card-tag">Telegram</span>
-          <h3>@XCLTIPBOT</h3>
-          <p>Tip XCL in Telegram chats. Deposits and withdrawals go through the real XCL chain.</p>
-          <span class="xh-card-cta">Open &rarr;</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- MARKETS (ChaosSwap) -->
-  <section class="xh-section" id="markets">
-    <div class="xh-wrap">
-      <div class="xh-head xh-head-row">
-        <div>
-          <span class="xh-kicker">Markets</span>
-          <h2>Trade wXCL on ChaosSwap</h2>
-          <p>ChaosSwap is the decentralized exchange on ChaosSnail. Swap tokens priced in wXCL, or add liquidity and earn 0.3% of every trade in the pool.</p>
-        </div>
-        <div class="xh-head-links">
-          <a href="https://dex.chaossnail.com/#stats" target="_blank" rel="noopener">All pools &rarr;</a>
-          <a href="https://dex.chaossnail.com/api/pairs" target="_blank" rel="noopener">Price API &rarr;</a>
-        </div>
-      </div>
-      <div class="xh-mkt">
-        <div class="xh-mkt-stats">
-          <div><span>Pools</span><b id="xhMktPools">&mdash;</b></div>
-          <div><span>Liquidity</span><b id="xhMktTvl">&mdash;</b></div>
-          <div><span>24h volume</span><b id="xhMktVol">&mdash;</b></div>
-        </div>
-        <div class="xh-mkt-scroll">
-          <table class="xh-mkt-table">
-            <thead><tr><th>Market</th><th class="r">Price</th><th class="r">24h</th><th class="r xh-hide-sm">Liquidity</th><th></th></tr></thead>
-            <tbody id="xhMktRows"><tr><td colspan="5" class="xh-mkt-empty">Loading live markets&hellip;</td></tr></tbody>
-          </table>
-        </div>
-        <div class="xh-mkt-cta">
-          <a class="xh-btn" href="https://dex.chaossnail.com/" target="_blank" rel="noopener">Open ChaosSwap</a>
-          <span class="xh-mkt-note">Live from the ChaosSnail chain &middot; prices in wXCL, which tracks XCL 1:1</span>
-        </div>
-      </div>
-    </div>
-  </section>
-  <script>
-  (function(){
-    var API='https://dex.chaossnail.com/api/pairs', WXCL='0xe0bc89dd2236a8705cdb4d625961c498b0802af0', WCHAOS='0x7991e025b2d711b1da1c138d25358a1ae234009c';
-    function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-    function num(n){if(n==null||!isFinite(n))return '&mdash;';var a=Math.abs(n);if(a>=1e6)return (n/1e6).toFixed(2)+'M';if(a>=1e4)return (n/1e3).toFixed(1)+'K';if(a>=1)return n.toLocaleString(undefined,{maximumFractionDigits:2});if(a===0)return '0';return String(Number(n.toPrecision(4)));}
-    function sym(t){return t.address===WCHAOS?'CHAOS':t.symbol;}
-    function load(){
-      fetch(API).then(function(r){return r.json();}).then(function(pairs){
-        var live=pairs.filter(function(p){return (p.tvl_wxcl||0)>=0.01;});
-        var tvl=0,vol=0;live.forEach(function(p){tvl+=p.tvl_wxcl||0;vol+=p.volume24h_wxcl||0;});
-        document.getElementById('xhMktPools').textContent=live.length;
-        document.getElementById('xhMktTvl').innerHTML=num(tvl)+' <small>wXCL</small>';
-        document.getElementById('xhMktVol').innerHTML=num(vol)+' <small>wXCL</small>';
-        var rows=live.map(function(p){
-          var baseIs0=p.token1.address===WXCL||(p.token0.address!==WXCL&&p.token1.address===WCHAOS);
-          var b=baseIs0?p.token0:p.token1,q=baseIs0?p.token1:p.token0;
-          var price=baseIs0?p.price0:p.price1;
-          var ch=baseIs0?p.change24h:(p.change24h>-100?100/(1+p.change24h/100)-100:0);
-          var cls=ch>=0?'up':'down';
-          return '<tr><td><b>'+esc(sym(b))+'</b> <span class="xh-mkt-q">/ '+esc(sym(q))+'</span></td><td class="r">'+num(price)+' <small>'+esc(sym(q))+'</small></td><td class="r '+cls+'">'+(ch>=0?'+':'')+ch.toFixed(2)+'%</td><td class="r xh-hide-sm">'+num(p.tvl_wxcl)+' <small>wXCL</small></td><td class="r"><a href="https://dex.chaossnail.com/" target="_blank" rel="noopener">Trade &rarr;</a></td></tr>';
-        });
-        document.getElementById('xhMktRows').innerHTML=rows.length?rows.join(''):'<tr><td colspan="5" class="xh-mkt-empty">No pools yet. Be the first to add liquidity on ChaosSwap.</td></tr>';
-      }).catch(function(){document.getElementById('xhMktRows').innerHTML='<tr><td colspan="5" class="xh-mkt-empty">Live market data is unavailable right now.</td></tr>';});
-    }
-    load();setInterval(function(){if(!document.hidden)load();},30000);
-  })();
-  </script>
-
-  <!-- HOW IT WORKS -->
-  <section class="xh-section" id="how">
-    <div class="xh-wrap">
-      <div class="xh-head">
-        <span class="xh-kicker">How it works</span>
-        <h2>Two layers, one asset</h2>
-        <p>XCL anchors value and history. ChaosSnail gives you EVM speed and familiar developer tooling.</p>
-      </div>
-      <ol class="xh-steps">
-        <li><span class="xh-step-n">01</span><h3>Hold XCL</h3><p>Mine or acquire XCL on the Project Excelsior base chain.</p></li>
-        <li><span class="xh-step-n">02</span><h3>Bridge in</h3><p>Send XCL to your bridge deposit address and receive wXCL 1:1 on ChaosSnail.</p></li>
-        <li><span class="xh-step-n">03</span><h3>Build &amp; use</h3><p>Use wXCL in apps, swaps, NFTs and your own contracts on the L2.</p></li>
-        <li><span class="xh-step-n">04</span><h3>Bridge out</h3><p>Burn wXCL whenever you like and withdraw XCL back to the base chain.</p></li>
-      </ol>
-      <div class="xh-why">
-        <div>
-          <h3>Why ChaosSnail exists</h3>
-          <p>Because building should feel fast. ChaosSnail lets you deploy without friction and test new ideas in a familiar EVM environment, while staying tied to XCL value through the bridge.</p>
-        </div>
-        <ul class="xh-badges">
-          <li>EVM-compatible</li><li>~2s blocks</li><li>MetaMask friendly</li><li>Blockscout explorer</li><li>wXCL bridge</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- BRIDGE -->
-  <section class="xh-section" id="bridge">
-    <div class="xh-wrap">
-      <div class="xh-head xh-head-row">
-        <div>
-          <span class="xh-kicker">Bridge</span>
-          <h2>Bridge XCL &#8644; wXCL</h2>
-          <p>Move value between Project Excelsior and ChaosSnail. Connect MetaMask to get your personal deposit address.</p>
-        </div>
-        <div class="xh-head-links">
-          <a href="https://projectxcl.com/?page_id=86" target="_blank" rel="noopener">Full-page bridge &rarr;</a>
-          <a href="https://explorer.chaossnail.com" target="_blank" rel="noopener">L2 explorer &rarr;</a>
-        </div>
-      </div>
-      <div class="xh-bridge-grid">
-        <div class="xh-bridge-embed">
-          <?php echo do_shortcode('[chaos_snail_bridge]'); ?>
-        </div>
-        <aside class="xh-bridge-side">
-          <div class="xh-liq" id="xclLiquidityCard">
-            <div class="xh-liq-head">
-              <span>Bridge liquidity</span>
-              <span class="xh-liq-pill" id="xclLiquidityStatus">Loading&hellip;</span>
-            </div>
-            <div class="xh-liq-label">Available XCL</div>
-            <div class="xh-liq-value" id="xclLiquidityTotal">&mdash;</div>
-            <div class="xh-liq-sub" id="xclLiquiditySub">&mdash;</div>
-            <div class="xh-liq-meta">
-              <div><span>Method</span><b id="xclLiquidityMethod">&mdash;</b></div>
-              <div><span>Updated</span><b id="xclLiquidityUpdated">&mdash;</b></div>
-            </div>
-          </div>
-          <div class="xh-tips">
-            <h3>Before you bridge</h3>
-            <ul>
-              <li>Send from a personal wallet you control, not an exchange.</li>
-              <li>Need gas on the L2? Use the <a href="https://faucet.chaossnail.com/" target="_blank" rel="noopener">faucet</a>.</li>
-              <li>New to ChaosSnail? <a href="https://projectxcl.com/?page_id=106">Add it to MetaMask</a> first.</li>
-              <li>Read the <a href="https://projectxcl.com/?page_id=123">terms &amp; disclaimer</a>.</li>
-            </ul>
-          </div>
-        </aside>
       </div>
     </div>
   </section>
@@ -915,8 +691,8 @@ body.xclh p{margin:0}
     <div class="xh-wrap">
       <div class="xh-cta">
         <div>
-          <h2>Mine it. Use it. Build with it.</h2>
-          <p>Start mining on the 0% fee pool, claim free XCL from the faucet, or bridge to ChaosSnail and build. Everything is open, and you can check all of it on chain.</p>
+          <h2>Mine it. Hold it. Use it.</h2>
+          <p>Start mining on the 0% fee pool or claim free XCL from the faucet, then keep it in your own wallet. Everything is open, and you can check all of it on chain.</p>
         </div>
         <div class="xh-actions">
           <a class="xh-btn" href="https://pool.projectxcl.com/" target="_blank" rel="noopener">Start mining</a>
@@ -930,8 +706,8 @@ body.xclh p{margin:0}
 <footer class="xh-footer">
   <div class="xh-wrap xh-footer-grid">
     <div class="xh-footer-brand">
-      <a class="xh-brand" href="<?php echo esc_url(home_url('/')); ?>"><img src="<?php echo $xh_logo_small; ?>" alt="" width="30" height="30"><span class="xh-brand-text"><b>Project Excelsior</b><small>XCL &middot; ChaosSnail L2</small></span></a>
-      <p>A proof-of-work base chain anyone can mine, and a fast EVM Layer 2, connected by a 1:1 bridge.</p>
+      <a class="xh-brand" href="<?php echo esc_url(home_url('/')); ?>"><img src="<?php echo $xh_logo_small; ?>" alt="" width="30" height="30"><span class="xh-brand-text"><b>Project Excelsior</b><small>XCL &middot; scrypt proof-of-work</small></span></a>
+      <p>The scrypt coin where your home miner still matters. 0% fee pool, no dev fee, open books.</p>
       <p class="xh-social"><a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram</a> &middot; <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord</a> &middot; <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">X</a> &middot; <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a></p>
     </div>
     <div>
@@ -950,16 +726,16 @@ body.xclh p{margin:0}
     </div>
     <div>
       <h4>Use XCL</h4>
-      <a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">Tip bot (@XCLTIPBOT)</a>
+      <a href="<?php echo esc_url(xclg_url('wallets')); ?>">Wallets</a>
+      <a href="https://dex.gleec.com/" target="_blank" rel="noopener">Trade on the Gleec DEX</a>
       <a href="https://pay.projectxcl.com/" target="_blank" rel="noopener">Pay with XCL</a>
-      <a href="#bridge">Bridge to wXCL</a>
       <a href="https://community.projectxcl.com/" target="_blank" rel="noopener">Transparency</a>
     </div>
     <div>
       <h4>Explore</h4>
       <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">XCL Explorer</a>
-      <a href="https://explorer.chaossnail.com" target="_blank" rel="noopener">ChaosSnail Explorer</a>
-      <a href="https://projectxcl.com/?page_id=111">.chaos names</a>
+      <a href="<?php echo esc_url(xclg_url('tip-bot')); ?>">Tip bot wind-down</a>
+      <a href="<?php echo esc_url(xclg_url('bridge')); ?>">Unwrap wXCL</a>
       <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a>
       <a href="https://projectxcl.com/?page_id=123">Terms &amp; Disclaimer</a>
       <a href="https://projectxcl.com/?page_id=3">Privacy Policy</a>
@@ -1002,41 +778,6 @@ body.xclh p{margin:0}
     if (min < 60) return min + 'm ago';
     return Math.floor(min / 60) + 'h ago';
   };
-
-  // Bridge liquidity (same API and element IDs as before)
-  var LIQ_API = 'https://bridgecall.projectxcl.com/v1/liquidity';
-  function loadLiquidity() {
-    var st = $('xclLiquidityStatus');
-    fetch(LIQ_API).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function (j) {
-      if (!j || j.ok !== true) throw new Error('Bad response');
-      $('xclLiquidityTotal').textContent = fmt(j.total) + ' XCL';
-      $('xclLiquiditySub').textContent = 'Confirmed ' + fmt(j.confirmed) + ' · Unconfirmed ' + fmt(j.unconfirmed) + ' · Immature ' + fmt(j.immature);
-      $('xclLiquidityMethod').textContent = j.method || '—';
-      $('xclLiquidityUpdated').textContent = timeAgo(j.updatedAt);
-      $('xclLiquidityUpdated').title = new Date(j.updatedAt).toLocaleString();
-      st.textContent = 'Online'; st.className = 'xh-liq-pill xh-ok';
-      $('xhStatLiq').textContent = fmt(j.total, 0) + ' XCL';
-      $('xhLiqMini').textContent = fmt(j.total, 0) + ' XCL available';
-    }).catch(function (e) {
-      st.textContent = 'Offline'; st.className = 'xh-liq-pill xh-bad';
-      $('xclLiquidityTotal').textContent = '—';
-      $('xclLiquiditySub').textContent = 'Could not fetch bridge liquidity.';
-      console.warn('Liquidity widget error:', e);
-    });
-  }
-
-  // ChaosSnail L2 stats (Blockscout)
-  function loadL2() {
-    fetch('https://explorer.chaossnail.com/api/v2/stats').then(function (r) { return r.json(); }).then(function (s) {
-      $('xhL2Block').textContent = '#' + fmt(s.total_blocks, 0);
-      $('xhStatTx').textContent = fmt(s.total_transactions, 0);
-      $('xhStatAddr').textContent = fmt(s.total_addresses, 0);
-      if (s.average_block_time) $('xhStatTime').textContent = fmt(s.average_block_time / 1000, 1) + 's';
-    }).catch(function () {});
-  }
 
   // XCL L1 height (explorer)
   function loadL1() {
@@ -1107,9 +848,7 @@ body.xclh p{margin:0}
     }).catch(function () { m.className = 'xh-check-msg err'; m.textContent = 'Could not check right now. Try again.'; });
   });
 
-  loadLiquidity(); loadL2(); loadL1();
-  setInterval(loadLiquidity, 10000);
-  setInterval(loadL2, 15000);
+  loadL1();
   setInterval(loadL1, 60000);
 })();
 </script>

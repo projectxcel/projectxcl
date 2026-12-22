@@ -2,28 +2,29 @@
 # the XCL Guide template at render time, so they keep working if a page moves.
 # Each entry: slug -> (title, summary, html)
 
-START = ("Start here", "New to XCL? Follow these five steps from zero to your first XCL and beyond.", """
-<p class="xg-lead">XCL is a proof-of-work cryptocurrency that anyone can mine with an ordinary computer. You don't need to buy anything to get started. Follow these steps in order. Each one takes a few minutes.</p>
+START = ("Start here", "New to XCL? Five steps from zero to your first XCL.", """
+<p class="xg-lead">XCL is a scrypt proof-of-work coin built so that a miner on your desk still counts. You don't need to buy anything to start. Follow these steps in order. Each one takes a few minutes.</p>
 
 <ol class="xg-journey">
-<li><h3>Learn what XCL is</h3><p>XCL is a small, open, mineable coin. Its sister network, ChaosSnail, is where you can build apps with it. The basics take two minutes to read.</p><p><a class="xg-btn" href="kb:what-is-xcl">What is XCL?</a></p></li>
+<li><h3>Learn what XCL is</h3><p>A small, open, mineable coin based on Litecoin, with one-minute blocks, no dev fee and published holdings. The basics take two minutes to read.</p><p><a class="xg-btn" href="kb:what-is-xcl">What is XCL?</a></p></li>
 <li><h3>Get a wallet</h3><p>Install XCL Core on Windows, Mac or Linux, or the XCL Wallet app on Android. Then write down your recovery phrase or back up your wallet file. It's the only way to get your coins back.</p><p><a class="xg-btn" href="kb:wallets">Choose a wallet</a></p></li>
-<li><h3>Claim your first XCL</h3><p>The faucet gives 2 free XCL to each address every 24 hours. That's enough to try sending, tipping and the bridge.</p><p><a class="xg-btn" href="kb:xcl-faucet">Use the faucet</a></p></li>
-<li><h3>Earn more</h3><p>Point a CPU, GPU or scrypt ASIC at the public pool, which charges no fee. Early pool miners get a 50% bonus for the first 90 days. You can also earn XCL by completing bounties.</p><p><a class="xg-btn" href="kb:mining-pool">Start mining</a> <a class="xg-btn xg-btn-ghost" href="kb:bounties">See bounties</a></p></li>
-<li><h3>Use it</h3><p>Tip friends on Telegram, accept XCL on your site, or bridge to ChaosSnail and use it in apps.</p><p><a class="xg-btn" href="kb:tip-bot">Tip bot</a> <a class="xg-btn xg-btn-ghost" href="kb:pay-with-xcl">Pay with XCL</a> <a class="xg-btn xg-btn-ghost" href="kb:bridge">Bridge</a></p></li>
+<li><h3>Claim your first XCL</h3><p>The faucet gives 2 free XCL to each address every 24 hours, enough to try sending and receiving.</p><p><a class="xg-btn" href="kb:xcl-faucet">Use the faucet</a></p></li>
+<li><h3>Mine it</h3><p>Point a scrypt ASIC, a GPU or a CPU at the public pool, which charges no fee. Pool miners get a 50% bonus on their weekly payouts until mid-March 2027. You can also earn XCL by completing bounties.</p><p><a class="xg-btn" href="kb:mining-pool">Start mining</a> <a class="xg-btn xg-btn-ghost" href="kb:bounties">See bounties</a></p></li>
+<li><h3>Hold it, trade it, use it</h3><p>Keep your XCL in your own wallet. Trade it wallet to wallet with atomic swaps on the Gleec DEX, or accept it on your own site with Pay with XCL.</p><p><a class="xg-btn" href="https://dex.gleec.com/" target="_blank" rel="noopener">Gleec DEX</a> <a class="xg-btn xg-btn-ghost" href="kb:pay-with-xcl">Pay with XCL</a></p></li>
 </ol>
 
 <div class="xg-note"><b>Before you go further:</b> read <a href="kb:staying-safe">Staying safe</a>. No one from XCL will ever message you first or ask for your recovery phrase.</div>
+<div class="xg-note"><b>Had XCL in the tip bot, or hold wXCL?</b> The tip bot is withdraw-only until March 5, 2027, and wXCL can be unwrapped to XCL until April 4, 2027. See <a href="kb:tip-bot">Tip bot: withdraw your balance</a> and <a href="kb:bridge">Unwrap wXCL to XCL</a>.</div>
 <p>Questions along the way? Ask in the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">XCL Telegram group</a> or the <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord server</a>, and follow <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a> on X for news.</p>
 """)
 
-LEARN = ("Knowledge base", "Guides for every part of XCL: wallets, mining, tipping, payments, the bridge and staying safe.", """
+LEARN = ("Knowledge base", "Guides for every part of XCL: wallets, mining, payments, trading and staying safe.", """
 <p class="xg-lead">Short, practical guides. New here? Begin with <a href="kb:start">Start here</a>.</p>
 [xcl_kb_index]
 """)
 
 PAGES = {
-"what-is-xcl": ("What is XCL?", "A quick overview of Project Excelsior (XCL), ChaosSnail and wXCL.", """
+"what-is-xcl": ("What is XCL?", "A quick overview of Project Excelsior (XCL).", """
 <p class="xg-lead">XCL (Project Excelsior) is a proof-of-work cryptocurrency based on Litecoin. Anyone can mine it, and every coin can be traced on a public explorer.</p>
 <h2>The short version</h2>
 <ul>
@@ -31,16 +32,11 @@ PAGES = {
 <li><b>Steady supply:</b> a new block every minute, 50 XCL per block. The reward halves every 2,102,400 blocks (about four years), up to about 210 million XCL in total.</li>
 <li><b>Open books:</b> who holds what is published live, including the founder's coins, the bridge reserve and the community wallet. See the <a href="https://community.projectxcl.com/" target="_blank" rel="noopener">transparency page</a>.</li>
 </ul>
-<h2>XCL, ChaosSnail and wXCL</h2>
-<table>
-<tr><th>Name</th><th>What it is</th></tr>
-<tr><td><b>XCL</b></td><td>The main chain (Layer 1). This is the coin you mine and hold.</td></tr>
-<tr><td><b>ChaosSnail</b></td><td>A separate EVM network (Layer 2) with 2-second blocks. It works with MetaMask, so you can use smart contracts and apps there.</td></tr>
-<tr><td><b>wXCL</b></td><td>XCL on ChaosSnail. Each wXCL is backed by one XCL held by the bridge.</td></tr>
-<tr><td><b>CHAOS</b></td><td>ChaosSnail's gas token, used to pay transaction fees there.</td></tr>
-</table>
+<h2>Where to get it</h2>
+<p>XCL isn't on a centralized exchange. You can mine it, claim it from the faucet, earn it with bounties, or trade for it wallet to wallet on the <a href="https://dex.gleec.com/" target="_blank" rel="noopener">Gleec DEX</a>.</p>
 <h2>Where things stand</h2>
 <p>XCL is a young network, and most coins mined so far were mined by the founder. That's why the project publishes holdings openly, set aside 100,000 XCL for the community, and runs a pool with no fee so new miners can catch up. You can check every number yourself.</p>
+<p>ChaosSnail, an EVM network built by the same team, is a separate project with its own site at <a href="https://chaossnail.com/" target="_blank" rel="noopener">chaossnail.com</a>. You don't need it to mine, hold or use XCL.</p>
 <p>Next: <a href="kb:wallets">Get a wallet</a>.</p>
 """),
 
@@ -50,8 +46,7 @@ PAGES = {
 <table>
 <tr><th>Wallet</th><th>Best for</th><th>Get it</th></tr>
 <tr><td><b>XCL Core</b> (Windows, Mac, Linux)</td><td>Full node, solo mining, the most control</td><td><a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">Download</a></td></tr>
-<tr><td><b>XCL Wallet</b> (Android)</td><td>Everyday use on your phone, XCL and ChaosSnail</td><td><a href="https://github.com/projectxcel/androidwallet/releases" target="_blank" rel="noopener">Download APK</a></td></tr>
-<tr><td><b>MetaMask</b></td><td>wXCL and apps on ChaosSnail only</td><td><a href="kb:add-to-metamask">Setup guide</a></td></tr>
+<tr><td><b>XCL Wallet</b> (Android)</td><td>Everyday use on your phone</td><td><a href="https://github.com/projectxcel/androidwallet/releases" target="_blank" rel="noopener">Download APK</a></td></tr>
 </table>
 <p>XCL addresses start with <code>xcl1</code>. You can create as many as you like. They're free.</p>
 <h2>Back it up</h2>
@@ -76,9 +71,7 @@ PAGES = {
 <table>
 <tr><th>Where</th><th>Credited after</th></tr>
 <tr><td>Your own wallet</td><td>Shows at once as pending, safe after a few confirmations</td></tr>
-<tr><td>Tip bot deposits</td><td>3 confirmations (about 3 minutes)</td></tr>
 <tr><td>Pay with XCL invoices</td><td>3 confirmations</td></tr>
-<tr><td>Bridge to wXCL</td><td>10 confirmations up to 100 XCL, 60 up to 1,000, 240 up to 5,000, 1,440 above that</td></tr>
 <tr><td>Mining rewards</td><td>100 confirmations (about 100 minutes)</td></tr>
 </table>
 <p>You can look up any address or transaction on the <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">XCL explorer</a>.</p>
@@ -97,7 +90,6 @@ PAGES = {
 <li>One claim per address and per internet connection every 24 hours.</li>
 <li>The faucet pays out up to 200 XCL per day in total. If it says the daily limit is reached, try again tomorrow.</li>
 </ul>
-<div class="xg-note"><b>Looking for CHAOS gas for ChaosSnail?</b> That's a different faucet: <a href="https://faucet.chaossnail.com/" target="_blank" rel="noopener">faucet.chaossnail.com</a>.</div>
 <p>Next: <a href="kb:mining-pool">Start mining</a>.</p>
 """),
 
@@ -121,7 +113,7 @@ PAGES = {
 <ul>
 <li>Enter your address under <i>My stats</i> on <a href="https://pool.projectxcl.com/" target="_blank" rel="noopener">the pool site</a> to see your hashrate and balance.</li>
 <li>A block's reward unlocks after 100 confirmations (about 100 minutes). Payments then run every 10 minutes once you have at least 1 XCL.</li>
-<li><b>Early-miner bonus:</b> for 90 days, the community wallet adds 50% on top of your weekly pool payouts, up to 2,000 XCL per address per week. It's paid every Monday, and every payment is listed in the <a href="https://community.projectxcl.com/#ledger" target="_blank" rel="noopener">public ledger</a>.</li>
+<li><b>Early-miner bonus:</b> for 90 days, the community wallet adds 50% on top of your weekly pool payouts, up to 2,000 XCL per address per week. It's paid every Tuesday, and every payment is listed in the <a href="https://community.projectxcl.com/#ledger" target="_blank" rel="noopener">public ledger</a>.</li>
 </ul>
 <p>Prefer to mine alone? See <a href="kb:solo-mining">Solo mining with XCL Core</a>.</p>
 """),
@@ -154,25 +146,21 @@ goto loop</pre>
 <div class="xg-note">Security bugs: please report them privately to <a href="https://t.me/Projectxcldev" target="_blank" rel="noopener">@Projectxcldev</a> first, not in the group. The largest bounty is for responsible disclosure.</div>
 """),
 
-"tip-bot": ("Tip XCL on Telegram", "Send small amounts of XCL to anyone in a Telegram chat with @XCLTIPBOT.", """
-<p class="xg-lead"><a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">@XCLTIPBOT</a> lets you tip XCL in Telegram chats. Deposits and withdrawals are real XCL transactions.</p>
-<h2>Get started</h2>
+"tip-bot": ("Tip bot: withdraw your balance", "The tip bot is withdraw-only until March 5, 2027. Move your XCL to your own wallet.", """
+<p class="xg-lead">XCL itself is not shutting down, and your coins are safe. The tip bot held balances for its users, so we're retiring it to keep XCL fully self-custody. It is <b>withdraw-only until March 5, 2027</b>.</p>
+<h2>Withdraw your balance</h2>
 <ol>
-<li>Open a private chat with <a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">@XCLTIPBOT</a> and send <code>/deposit</code>. The bot replies with your personal deposit address.</li>
-<li>Send a small amount of XCL to it. It's credited after 3 confirmations. Check with <code>/balance</code>.</li>
-<li>In a group, reply to someone's message with <code>/tip 5</code>, or use <code>/tip @username 5</code>. To tip privately, send <code>/tip @username 5</code> to the bot in a direct message.</li>
-<li>Withdraw any time with <code>/withdraw ADDRESS AMOUNT</code>.</li>
+<li>Get an <code>xcl1…</code> address from your own wallet: <a href="kb:wallets">XCL Core or XCL Wallet for Android</a>.</li>
+<li>On Telegram, send <code>/withdraw YOURADDRESS all</code> to <a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">@XCLTIPBOT</a> in a private chat. On Discord, use <code>/withdraw</code> with <i>all</i> as the amount.</li>
+<li>Only the 0.01 XCL network fee is taken. There's no minimum, and every balance fits within the daily limit.</li>
 </ol>
-<h2>On Discord</h2>
-<p>Add <b>XCL Tip Bot</b> to a server, or use it in the official XCL server. Type <code>/tip</code>, pick the person and enter an amount. Set <code>private</code> to <i>True</i> and only you and the person you tip will know. <code>/balance</code>, <code>/deposit</code> and <code>/withdraw</code> only show their answers to you. Your Discord and Telegram balances are separate.</p>
-<h2>Getting notified</h2>
-<p>When someone tips you, the bot sends you a direct message saying who tipped you and how much, even if the tip wasn't public. On Telegram this works once you've started a chat with @XCLTIPBOT.</p>
-<h2>Limits</h2>
-<table>
-<tr><td>Tips</td><td>0.01 to 10,000 XCL</td></tr>
-<tr><td>Withdrawals</td><td>Minimum 1 XCL, 0.01 XCL fee, up to 5,000 XCL per day</td></tr>
-</table>
-<div class="xg-note"><b>The bot holds your tip balance for you.</b> Keep only small amounts there and withdraw anything you want to keep. The real bot is <b>@XCLTIPBOT</b>. The only message it sends on its own is a notice that someone tipped you. Those notices never have links or ask you to do anything, and the bot never asks for keys or passwords. You can check any deposit address with the <a href="kb:staying-safe">address checker</a>.</div>
+<h2>What changed</h2>
+<ul>
+<li>Tips and new deposits are off. Coins sent to an old tip bot deposit address are still credited, so they can be withdrawn too.</li>
+<li>Telegram and Discord balances are separate. Withdraw from each one you used.</li>
+<li>After March 5, 2027 the bot stops answering commands.</li>
+</ul>
+<div class="xg-note"><b>Missed the date?</b> Your coins are not forfeited. Email <a href="mailto:dev@projectxcl.com">dev@projectxcl.com</a> with your Telegram or Discord username and the XCL address to pay, and we'll send them. We will never DM you first or ask for your keys or recovery phrase.</div>
 """),
 
 "pay-with-xcl": ("Accept XCL with Pay with XCL", "Invoices, QR codes and payment webhooks for any site or product.", """
@@ -182,52 +170,25 @@ goto loop</pre>
 <li>Your site creates an invoice through the API, for example 25 XCL for order #1042.</li>
 <li>The customer sees a payment page with an address, the amount and a QR code.</li>
 <li>After 3 confirmations, the invoice is marked paid and your site receives a signed webhook.</li>
-<li>With a hosted merchant account, the XCL is forwarded automatically to your own payout address.</li>
+<li>The XCL goes straight to a wallet you control. No one else holds it.</li>
 </ol>
-<h2>Two ways to use it</h2>
-<table>
-<tr><th>Option</th><th>Good for</th></tr>
-<tr><td><b>Hosted merchant account</b> on pay.projectxcl.com</td><td>Getting started quickly. Message <a href="https://t.me/Projectxcldev" target="_blank" rel="noopener">@Projectxcldev</a> on Telegram with your site and the XCL address to pay out to. Accounts are approved by the team.</td></tr>
-<tr><td><b>Self-hosted</b></td><td>Full control. Run the same open-source service next to your own XCL node, using the <a href="https://github.com/projectxcel/projectxcl/blob/master/contrib/xcl-ops/pay/SELF-HOSTING.md" target="_blank" rel="noopener">self-hosting guide</a>.</td></tr>
-</table>
+<h2>Run it yourself</h2>
+<p>Pay with XCL is open source and self-hosted: you run the service next to your own XCL node, so payments land in your own wallet. Follow the <a href="https://github.com/projectxcel/projectxcl/blob/master/contrib/xcl-ops/pay/SELF-HOSTING.md" target="_blank" rel="noopener">self-hosting guide</a>. Questions? Ask <a href="https://t.me/Projectxcldev" target="_blank" rel="noopener">@Projectxcldev</a>.</p>
 <p>Always confirm payments on your own server using the signed webhook or the invoice API. Never trust a "paid" message from the customer's browser.</p>
 """),
 
-"bridge": ("Bridge XCL to ChaosSnail (wXCL)", "Move XCL onto ChaosSnail as wXCL and back again.", """
-<p class="xg-lead">The bridge turns XCL into wXCL on ChaosSnail, one for one, and back again. Every wXCL is backed by XCL held by the bridge, and you can check the reserve live.</p>
-<h2>Before you start</h2>
-<ul>
-<li>Set up MetaMask with the ChaosSnail network: <a href="kb:add-to-metamask">Add ChaosSnail to MetaMask</a>.</li>
-<li>Get a little CHAOS for gas from <a href="https://faucet.chaossnail.com/" target="_blank" rel="noopener">faucet.chaossnail.com</a>. You need it to burn wXCL later.</li>
-</ul>
-<h2>XCL → wXCL</h2>
+"bridge": ("Unwrap wXCL to XCL", "Bridge deposits are paused. Unwrap wXCL to XCL 1:1 until April 4, 2027.", """
+<p class="xg-lead">XCL itself is not changing. New XCL → wXCL bridge deposits are paused, and every wXCL can still be unwrapped to XCL, one for one, <b>until April 4, 2027</b>. After that, unwrapping is by request through <a href="mailto:dev@projectxcl.com">dev@projectxcl.com</a>.</p>
+<div class="xg-note"><b>Please don't send XCL to a bridge deposit address.</b> Nothing new is minted. If you already did, email <a href="mailto:dev@projectxcl.com">dev@projectxcl.com</a> with the transaction ID and we'll return it.</div>
+<h2>wXCL in a ChaosSwap pool?</h2>
+<p>Remove your liquidity first: open <a href="https://dex.chaossnail.com/" target="_blank" rel="noopener">dex.chaossnail.com</a>, connect the wallet you added liquidity from, open your position under <i>Pool</i> and remove 100%. Your wXCL and the other token come back to your wallet. You need a little CHAOS for gas.</p>
+<h2>Unwrap</h2>
 <ol>
-<li>Open the <a href="https://projectxcl.com/#bridge">bridge</a> and connect MetaMask.</li>
-<li>Copy the XCL deposit address it shows you. It's tied to your MetaMask address.</li>
-<li>Send XCL to it from your own wallet. Don't send directly from an exchange.</li>
-<li>wXCL is minted to your MetaMask address once the deposit has enough confirmations (see below).</li>
+<li>Open the <a href="https://projectxcl.com/?page_id=86">unwrap page</a> and connect MetaMask on the ChaosSnail network.</li>
+<li>Enter your XCL address (from XCL Core or XCL Wallet for Android). Press <i>Max</i> to unwrap your whole balance, or enter an amount.</li>
+<li>Confirm the burn in MetaMask. The XCL is sent to your address automatically once the burn has confirmed.</li>
 </ol>
-<h2>How long deposits take</h2>
-<table>
-<tr><th>Deposit</th><th>wXCL minted after</th></tr>
-<tr><td>Up to 100 XCL</td><td>10 confirmations (about 10 minutes)</td></tr>
-<tr><td>100 to 1,000 XCL</td><td>60 confirmations (about 1 hour)</td></tr>
-<tr><td>1,000 to 5,000 XCL</td><td>240 confirmations (about 4 hours)</td></tr>
-<tr><td>Over 5,000 XCL</td><td>1,440 confirmations (about 1 day)</td></tr>
-</table>
-<p>It's all automatic: no one has to approve your deposit. The XCL network is still small, so bigger deposits wait longer to keep the bridge safe. A deposit can also wait longer when:</p>
-<ul>
-<li><b>A lot was bridged recently.</b> The bridge mints at most 2,000 XCL in any 24 hours. Deposits beyond that wait in line and mint in order as room frees up.</li>
-<li><b>Mining power drops suddenly.</b> Confirmations only count for the real mining work behind them, so a deposit may wait until mining picks up again. If it doesn't, the deposit still mints after 3 times its confirmations and 24 hours.</li>
-<li><b>The network rewrites recent blocks.</b> Minting stops for a few hours, then resumes by itself.</li>
-</ul>
-<p>Nothing is lost while a deposit waits. These limits will relax as more miners join.</p>
-<h2>wXCL → XCL</h2>
-<ol>
-<li>On the bridge, choose <i>Burn</i>, enter your XCL address and the amount.</li>
-<li>Confirm the burn in MetaMask. The bridge sends XCL to your address.</li>
-</ol>
-<p>Use the <i>Status</i> box on the bridge with a transaction ID to follow a transfer. Reserves are on the <a href="https://community.projectxcl.com/#reserve" target="_blank" rel="noopener">transparency page</a>.</p>
+<p>Large amounts can take longer because of daily release limits. Nothing is lost while a payout waits. The reserve backing wXCL is on the <a href="https://community.projectxcl.com/#reserve" target="_blank" rel="noopener">transparency page</a>.</p>
 """),
 
 "add-to-metamask": ("Add ChaosSnail to MetaMask", "Network settings for ChaosSnail in MetaMask and other EVM wallets.", """
@@ -262,20 +223,20 @@ goto loop</pre>
 <tr><td>Telegram group</td><td><a href="https://t.me/projectxcl" target="_blank" rel="noopener">t.me/projectxcl</a></td></tr>
 <tr><td>Discord server</td><td><a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">discord.gg/yc9zTTuB73</a></td></tr>
 <tr><td>Team on Telegram</td><td><a href="https://t.me/Projectxcldev" target="_blank" rel="noopener">@Projectxcldev</a></td></tr>
-<tr><td>Tip bot</td><td><a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">@XCLTIPBOT</a></td></tr>
+<tr><td>Tip bot (withdraw-only until March 5, 2027)</td><td><a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">@XCLTIPBOT</a></td></tr>
 <tr><td>X (Twitter)</td><td><a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a></td></tr>
 <tr><td>Code</td><td><a href="https://github.com/projectxcel" target="_blank" rel="noopener">github.com/projectxcel</a></td></tr>
 </table>
-Anything else using the XCL name, including look-alike usernames, is not us. Discord isn't set up yet. When it is, it will be listed here first.</li>
-<li><b>Keep only small amounts in custodial services</b> like the tip bot.</li>
+Anything else using the XCL name, including look-alike usernames, is not us.</li>
+<li><b>Keep your XCL in your own wallet.</b> XCL is self-custody: you hold your keys, and no service needs to hold coins for you.</li>
 </ul>
 <h2>Check an address</h2>
 <p>If someone gives you an address they say belongs to the tip bot, faucet, pool, bridge or an invoice, check it first. Use the address checker on the <a href="https://projectxcl.com/#safety">homepage</a>, on the <a href="https://community.projectxcl.com/#official" target="_blank" rel="noopener">community page</a>, or in the XCL Wallet app.</p>
 <p>If it says "Not an official XCL wallet" for an address someone claimed was official, it's a scam.</p>
 """),
 
-"network-facts": ("Network facts", "XCL and ChaosSnail parameters for developers and node runners.", """
-<h2>XCL (Layer 1)</h2>
+"network-facts": ("Network facts", "XCL parameters for developers and node runners.", """
+<h2>XCL</h2>
 <table>
 <tr><td>Algorithm</td><td>Scrypt proof-of-work</td></tr>
 <tr><td>Block time</td><td>1 minute, with per-block difficulty adjustment (LWMA)</td></tr>
@@ -291,29 +252,13 @@ Anything else using the XCL name, including look-alike usernames, is not us. Dis
 <tr><td>Current version</td><td><a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">XCL Core 0.21.7.3</a></td></tr>
 <tr><td>Explorer</td><td><a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">explorer.projectxcl.com</a></td></tr>
 </table>
-<h2>ChaosSnail (Layer 2)</h2>
-<table>
-<tr><td>Type</td><td>EVM-compatible</td></tr>
-<tr><td>Block time</td><td>About 2 seconds</td></tr>
-<tr><td>Chain ID</td><td><code>13371337</code></td></tr>
-<tr><td>RPC</td><td><code>https://rpc.chaossnail.com</code></td></tr>
-<tr><td>Gas token</td><td>CHAOS</td></tr>
-<tr><td>CHAOS block reward</td><td>0.1 CHAOS per block (half to the validator, half to the gas faucet), 20% less each year (every 15,768,000 blocks)</td></tr>
-<tr><td>CHAOS supply</td><td>About 118,000 as of December 2026: 3,000 at launch, a one-time 100,000 to the gas faucet, and block rewards since block 15,053,700</td></tr>
-<tr><td>CHAOS max supply</td><td>About 7.99 million, ever (rewards level off near 7.88 million, plus the 103,000 at the start)</td></tr>
-<tr><td>wXCL contract</td><td><code>0xe0Bc89DD2236a8705CDb4D625961c498b0802AF0</code></td></tr>
-<tr><td>Explorer</td><td><a href="https://explorer.chaossnail.com/" target="_blank" rel="noopener">explorer.chaossnail.com</a></td></tr>
-</table>
 """),
 
 "faq": ("FAQ", "Quick answers to common questions.", """
 <h2>Is XCL on an exchange?</h2>
-<p>Not yet. You can get XCL from the faucet, by mining, through bounties, or from other people. On ChaosSnail, wXCL trades on ChaosSwap.</p>
-<h2>How much CHAOS is there?</h2>
-<p>CHAOS is ChaosSnail's gas coin. About 118,000 CHAOS exists as of December 2026, and most of it sits in the <a href="https://faucet.chaossnail.com/" target="_blank" rel="noopener">gas faucet</a> so anyone can get free gas. Each ChaosSnail block creates 0.1 CHAOS, and that drops 20% every year, so the total can never go past about 7.99 million. Details are on the <a href="kb:network-facts">Network facts</a> page.</p>
-<p>CHAOS is free gas, not a trading token. There is no official CHAOS/wXCL market, and ChaosSwap doesn't list or route one. If you see a CHAOS/wXCL pool somewhere, it isn't ours, so don't add wXCL to it.</p>
-<h2>Which XCL token on ChaosSnail is the real one?</h2>
-<p>Only <b>wXCL</b> (Wrapped XCL) at <code>0xe0Bc89DD2236a8705CDb4D625961c498b0802AF0</code>. It is minted by the bridge, and every wXCL is backed by one XCL. The ChaosSnail explorer also shows an older token named "ProjectExcelsior" with the symbol XCL. That was an early test token made before the bridge existed. It isn't backed by anything, can't be bridged, and isn't part of Project XCL. The XCL mobile wallet marks the real wXCL with a ✓ and warns about other tokens that use the XCL name.</p>
+<p>Not on a centralized exchange. XCL trades wallet to wallet with atomic swaps on the <a href="https://dex.gleec.com/" target="_blank" rel="noopener">Gleec DEX</a>. You can also get XCL from the faucet, by mining, through bounties, or from other people.</p>
+<h2>What is happening to the tip bot and the bridge?</h2>
+<p>XCL is not shutting down. We're retiring the two services that held coins for people, to keep XCL fully self-custody. The tip bot is withdraw-only until March 5, 2027 (<a href="kb:tip-bot">how to withdraw</a>). Bridge deposits are paused, and wXCL can be unwrapped to XCL until April 4, 2027 (<a href="kb:bridge">how to unwrap</a>). Missed a date? Email dev@projectxcl.com and we'll still send your coins.</p>
 <h2>Do I need to buy anything?</h2>
 <p>No. A normal computer can mine XCL, and the faucet gives free XCL every day.</p>
 <h2>Who holds the most XCL?</h2>
@@ -328,7 +273,7 @@ Anything else using the XCL name, including look-alike usernames, is not us. Dis
 <h2>I mined on the pool but haven't been paid.</h2>
 <p>Block rewards need 100 confirmations, and payouts start once you reach 1 XCL. Check <i>My stats</i> on the pool site for your pending balance.</p>
 <h2>Is the code open source?</h2>
-<p>Yes. XCL Core, the services behind the pool, faucet, tip bot and payments, and the Android wallet are all on <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a>.</p>
+<p>Yes. XCL Core, the services behind the pool, faucet and payments, and the Android wallet are all on <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a>.</p>
 <h2>Where can I ask questions?</h2>
 <p>Join the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">XCL Telegram group</a> or the <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord server</a>, and follow <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a> on X for news.</p>
 <h2>Something's broken or I have an idea.</h2>
@@ -339,7 +284,8 @@ Anything else using the XCL name, including look-alike usernames, is not us. Dis
 SECTIONS = [
     ("The basics", ["what-is-xcl", "wallets", "addresses-and-confirmations"]),
     ("Get XCL", ["xcl-faucet", "mining-pool", "solo-mining", "bounties"]),
-    ("Use XCL", ["tip-bot", "pay-with-xcl", "bridge", "add-to-metamask"]),
+    ("Use XCL", ["pay-with-xcl"]),
+    ("Retiring services", ["tip-bot", "bridge"]),
     ("Stay safe", ["staying-safe"]),
     ("Reference", ["network-facts", "faq"]),
 ]
