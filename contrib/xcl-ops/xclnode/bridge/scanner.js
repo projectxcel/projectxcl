@@ -221,15 +221,22 @@ function sleep(ms) {
 }
 
 function amountToSats(voutValue) {
-  // voutValue comes as decimal XCL (e.g. 5, 28.267414)
-  // Convert safely by string -> integer sats
-  // NOTE: assumes <= 8 decimals
-  const s = voutValue.toString();
-  const parts = s.split(".");
-  const whole = parts[0];
-  const fracRaw = parts[1] || "";
-  const frac = (fracRaw + "00000000").slice(0, 8);
-  return BigInt(whole) * 100000000n + BigInt(frac);
+  // voutValue comes as decimal XCL from the node (e.g. 5, 28.267414). Convert to integer sats
+  // without floating-point error. JavaScript prints values under 0.000001 in exponent form
+  // ("9.9e-7"), which the plain split would turn into an invalid BigInt and crash the scanner
+  // on any block holding an output under 100 sats. Exponent-form and any
+  // other odd values go through toFixed(8), which is exact at that size. Returns -1n when the
+  // value can't be read, so the caller skips that output instead of crashing.
+  let s = typeof voutValue === "string" ? voutValue.trim() : String(voutValue);
+  if (/e/i.test(s)) {
+    const n = Number(s);
+    if (!Number.isFinite(n) || n < 0) return -1n;
+    s = n.toFixed(8);
+  }
+  const m = /^(\d+)(?:\.(\d+))?$/.exec(s);
+  if (!m) return -1n;
+  const frac = ((m[2] || "") + "00000000").slice(0, 8);
+  return BigInt(m[1]) * 100000000n + BigInt(frac);
 }
 
 function extractAddressesFromVout(vout) {
@@ -468,7 +475,11 @@ async function scanOnce() {
         if (!addrs.length) continue;
 
         const sats = amountToSats(vout.value);
-        if (sats <= 0n) continue;
+        if (sats < 0n) {
+          logger.warn({ txid, vout: voutIndex, value: String(vout.value) }, "Skipping output with an unreadable amount");
+          continue;
+        }
+        if (sats === 0n) continue;
 
         for (const addr of addrs) {
           const rec = deposits[addr];
@@ -551,5 +562,5 @@ if (require.main === module) {
     process.exit(1);
   });
 } else {
-  module.exports = { scanOnce, requiredConfs, workConfs, limits }; // for tests
+  module.exports = { scanOnce, requiredConfs, workConfs, limits, amountToSats }; // for tests
 }
