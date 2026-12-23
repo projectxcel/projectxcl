@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XCL 2027 Time Capsule · seal a message in the XCL blockchain</title>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<meta name="description" content="Write a message to 2028. Every message is sealed into the XCL blockchain as 2027 begins, and the capsule opens on January 1, 2028.">
+<meta property="og:type" content="website"><meta property="og:title" content="XCL 2027 Time Capsule">
+<meta property="og:description" content="Write a message to 2028. It's sealed into the XCL blockchain as 2027 begins and opens on January 1, 2028.">
+<meta property="og:image" content="https://community.projectxcl.com/capsule/og.png"><meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#020d2a;--panel:rgba(10,30,78,.55);--panel2:rgba(14,40,100,.6);--line:rgba(90,170,255,.14);--line2:rgba(90,170,255,.28);
+--text:#e8f1ff;--muted:#8fa6cf;--dim:#5f7aa8;--cyan:#00f0ff;--blue:#12a8ff;--grad:linear-gradient(120deg,#00f0ff,#12a8ff,#1a6bff);
+--green:#2ee6a6;--amber:#ffc35a;--red:#ff5d7a;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;
+background-image:radial-gradient(900px 500px at 85% -10%,rgba(18,168,255,.22),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(0,240,255,.10),transparent 60%);background-attachment:fixed}
+a{color:var(--cyan);text-decoration:none}a:hover{color:#7ff7ff}
+code{font-family:var(--mono);font-size:.88em;background:rgba(0,240,255,.07);border:1px solid var(--line);padding:1px 6px;border-radius:6px;word-break:break-all}
+.wrap{max-width:880px;margin:0 auto;padding:0 22px}
+.nav{position:sticky;top:0;z-index:20;background:rgba(2,13,42,.75);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+.brand{font-weight:800;font-size:17px;color:var(--text)}.brand span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.links{display:flex;gap:20px;font-size:14px}.links a{color:var(--muted)}.links a:hover{color:var(--text)}
+@media(max-width:620px){.links{display:none}}
+.hero{padding:52px 0 18px;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);background:rgba(0,240,255,.07);border:1px solid rgba(0,240,255,.22);padding:6px 12px;border-radius:999px;margin-bottom:18px}
+h1{font-size:clamp(32px,5.4vw,54px);line-height:1.07;font-weight:800;letter-spacing:-.03em;margin-bottom:14px}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:17.5px;max-width:640px;margin:0 auto}
+.clock{display:flex;justify-content:center;gap:12px;margin:28px 0 8px;flex-wrap:wrap}
+.clock div{min-width:84px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:14px;padding:12px 10px}
+.clock b{display:block;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.clock span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.count{color:var(--muted);font-size:15px;margin-top:6px}.count b{color:var(--text)}
+section{padding:26px 0}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:18px;padding:24px}
+h2{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.sub{color:var(--muted);margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px}
+textarea,input[type=text]{width:100%;font:500 16px Inter,system-ui,sans-serif;color:var(--text);background:#010a22;border:1px solid var(--line2);border-radius:12px;padding:13px 14px;outline:none}
+textarea{min-height:130px;resize:vertical}
+textarea:focus,input:focus{border-color:rgba(0,240,255,.6)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+.chars{font-size:13px;color:var(--dim)}
+.btn{display:inline-flex;align-items:center;gap:8px;font:700 15.5px Inter,sans-serif;color:#021033;background:var(--grad);border:0;border-radius:12px;padding:13px 22px;cursor:pointer}
+.btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.55;cursor:default}
+.btn.ghost{color:var(--text);background:rgba(18,168,255,.1);border:1px solid var(--line2)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.rules{margin-top:14px;font-size:14px;color:var(--muted)}.rules li{margin:4px 0 4px 18px}
+.msg{margin-top:12px;font-size:15px}.msg.err{color:var(--red)}.msg.ok{color:var(--green)}
+.receipt{display:none}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:14.5px;margin-top:10px}
+.kv dt{color:var(--muted)}.kv dd{word-break:break-all}
+.big{font-size:20px;font-weight:800}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid}
+.pill.wait{color:var(--amber);border-color:rgba(255,195,90,.45)}.pill.done{color:var(--green);border-color:rgba(46,230,166,.45)}
+.preview{width:100%;border-radius:12px;border:1px solid var(--line2);margin-top:14px;display:block}
+.steps{counter-reset:s;display:grid;gap:12px}
+.step{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start}
+.step::before{counter-increment:s;content:counter(s);width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:#021033;background:var(--grad)}
+.step h3{font-size:16px;margin-bottom:2px}.step p{color:var(--muted);font-size:14.5px}
+.faq h3{font-size:16px;margin:16px 0 4px}.faq p{color:var(--muted);font-size:15px}
+.wall{display:grid;gap:10px}.wall .card{padding:16px}.wall .who{font-size:13px;color:var(--dim);margin-top:6px}
+footer{border-top:1px solid var(--line);margin-top:24px;padding:24px 0 40px;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+.hide{display:none}
+</style></head><body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="https://projectxcl.com/">Project <span>Excelsior</span></a>
+  <div class="links"><a href="https://projectxcl.com/">Home</a><a href="https://pool.projectxcl.com/">Mine</a><a href="/">Transparency</a><a href="https://explorer.projectxcl.com/">Explorer</a></div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">XCL 2027 Time Capsule</div>
+  <h1>Write a message to 2028.<br><span class="grad">Seal it in the XCL blockchain.</span></h1>
+  <p class="lead" id="lead">Every message is sealed into XCL as 2027 begins, in a block found by miners like you. The capsule stays closed for a year and opens on January 1, 2028.</p>
+  <div class="clock" id="clock">
+    <div><b id="cd">–</b><span>days</span></div><div><b id="ch">–</b><span>hours</span></div><div><b id="cm">–</b><span>minutes</span></div><div><b id="cs">–</b><span>seconds</span></div>
+  </div>
+  <p class="count" id="count">&nbsp;</p>
+</div></header>
+
+<main class="wrap">
+
+<section id="write"><div class="card">
+  <h2>Your message</h2>
+  <p class="sub">A prediction, a hello to your future self, what your miner is doing tonight. Up to 280 characters. Closes at midnight UTC on December 31.</p>
+  <form id="f" autocomplete="off">
+    <label for="m">Message</label>
+    <textarea id="m" maxlength="280" required placeholder="By 2028 my old L3+ will have found..."></textarea>
+    <div class="row"><span class="chars" id="mc">0 / 280</span></div>
+    <label for="n">Name or handle (optional)</label>
+    <input type="text" id="n" maxlength="32" placeholder="Shown with your message when the capsule opens">
+    <ul class="rules">
+      <li>Nothing goes on the blockchain but a fingerprint. Your words stay private until January 1, 2028.</li>
+      <li>Don't include personal details like your address, phone number or wallet keys.</li>
+      <li>Keep it friendly. Messages that are abusive or illegal won't be shown when the capsule opens.</li>
+    </ul>
+    <div class="btns"><button class="btn" id="go" type="submit">Seal my message</button></div>
+    <p class="msg" id="fmsg"></p>
+  </form>
+</div></section>
+
+<section id="receipt" class="receipt"><div class="card">
+  <h2 id="rh">Your message is in the capsule</h2>
+  <p class="sub" id="rsub">Here's your receipt. Save it: it's how you'll prove which message is yours when the capsule opens.</p>
+  <div><span class="pill wait" id="rstate">Waiting for the seal</span></div>
+  <dl class="kv">
+    <dt>Message</dt><dd class="big" id="rnum">–</dd>
+    <dt>Receipt</dt><dd><code id="rid">–</code></dd>
+    <dt id="rblockk" class="hide">Sealed in</dt><dd id="rblock" class="hide"></dd>
+    <dt id="rmsgk" class="hide">Your words</dt><dd id="rmsg" class="hide"></dd>
+    <dt id="rcheckk" class="hide">Check</dt><dd id="rcheck" class="hide"></dd>
+  </dl>
+  <img class="preview" id="rcard" alt="Share card for this message">
+  <div class="btns">
+    <a class="btn" id="sx" target="_blank" rel="noopener">Share on X</a>
+    <a class="btn ghost" id="st" target="_blank" rel="noopener">Share on Telegram</a>
+    <button class="btn ghost" id="sc" type="button">Copy link</button>
+    <button class="btn ghost" id="sv" type="button">Save receipt</button>
+    <a class="btn ghost" id="sn" href="/capsule/">Write another</a>
+  </div>
+  <p class="msg" id="rmsgline"></p>
+</div></section>
+
+<section id="sealedbox" class="hide"><div class="card">
+  <h2>The capsule is sealed</h2>
+  <p class="sub" id="sealedtext"></p>
+</div></section>
+
+<section id="opened" class="hide">
+  <h2>Messages from 2027</h2>
+  <p class="sub">The capsule is open. Here's what people wrote as 2027 began.</p>
+  <div class="wall" id="wall"></div>
+  <div class="btns"><button class="btn ghost" id="more" type="button">Show more</button></div>
+</section>
+
+<section><div class="card">
+  <h2>How it works</h2>
+  <div class="steps" style="margin-top:12px">
+    <div class="step"><div><h3>You write a message</h3><p>It's stored privately, with a random code that only your receipt holds.</p></div></div>
+    <div class="step"><div><h3>Each message gets a fingerprint</h3><p>A SHA-256 hash of your message and your code. It proves the message exists without revealing a word of it.</p></div></div>
+    <div class="step"><div><h3>All fingerprints are sealed into XCL as 2027 begins</h3><p>Right after midnight UTC on New Year's Eve, every fingerprint is combined into one, and that single hash is written into an XCL transaction. Once it's in a block, it can't be changed.</p></div></div>
+    <div class="step"><div><h3>The capsule opens on January 1, 2028</h3><p>The messages are published, and anyone can check that each one was in the sealed capsule, using the hash on the XCL blockchain.</p></div></div>
+  </div>
+</div></section>
+
+<section class="faq"><div class="card">
+  <h2>Questions</h2>
+  <h3>Does it cost anything?</h3><p>No. You don't need a wallet or any XCL. The project pays the small network fee for the sealing transaction.</p>
+  <h3>Is my message on the blockchain?</h3><p>Only its fingerprint is, combined with everyone else's. The words themselves stay off the chain, so nothing written here is stored on XCL forever.</p>
+  <h3>Why save the receipt?</h3><p>It holds the private code that matches your message to its fingerprint. With it, you can prove your message was in the capsule, even years from now.</p>
+  <h3>What happens to my data?</h3><p>We keep your message, the optional name you give, and a scrambled form of your connection address for spam limits. The scrambled addresses are deleted once the capsule is sealed.</p>
+  <h3>What is XCL?</h3><p>A scrypt proof-of-work coin where a miner on your desk still matters. <a href="https://projectxcl.com/">Learn more</a>, or <a href="https://projectxcl.com/?page_id=219">dust off your old miner and point it at XCL</a>.</p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap"><span>XCL 2027 Time Capsule · Project Excelsior · XCL Dev</span><span><a href="https://projectxcl.com/?page_id=3">Privacy</a> · <a href="https://t.me/projectxcl">Telegram</a> · <a href="https://discord.gg/yc9zTTuB73">Discord</a></span></div></footer>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const API='/capsule/api';
+const EXP='https://explorer.projectxcl.com';
+const SITE=location.origin;
+let st=null, skew=0;
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+function pad(n){return String(n).padStart(2,'0')}
+function tick(){
+  if(!st) return;
+  const target=new Date(st.revealed||st.sealed||!st.open ? st.opensAt : st.closesAt).getTime();
+  let ms=Math.max(0,target-(Date.now()+skew));
+  const d=Math.floor(ms/864e5);ms-=d*864e5;const h=Math.floor(ms/36e5);ms-=h*36e5;const m=Math.floor(ms/6e4);ms-=m*6e4;const s=Math.floor(ms/1e3);
+  $('cd').textContent=d;$('ch').textContent=pad(h);$('cm').textContent=pad(m);$('cs').textContent=pad(s);
+}
+async function loadStatus(){
+  try{st=await fetch(API+'/status',{cache:'no-store'}).then(r=>r.json());}catch(e){return}
+  skew=new Date(st.serverTime).getTime()-Date.now();
+  const n=st.count.toLocaleString();
+  if(st.revealed){
+    $('count').innerHTML='The capsule is open. <b>'+n+'</b> messages were sealed.';
+    $('clock').classList.add('hide');
+    $('write').classList.add('hide');$('opened').classList.remove('hide');loadWall();
+  }else if(st.sealed||!st.open){
+    $('count').innerHTML='<b>'+n+'</b> messages sealed. Opens in:';
+    $('write').classList.add('hide');
+    if(st.sealed){
+      $('sealedbox').classList.remove('hide');
+      $('sealedtext').innerHTML=st.sealed.count.toLocaleString()+' messages were sealed in XCL block <a href="'+EXP+'/block/'+(st.sealed.block)+'" target="_blank" rel="noopener">#'+st.sealed.block.toLocaleString()+'</a>, in transaction <a href="'+EXP+'/tx/'+st.sealed.txid+'" target="_blank" rel="noopener"><code>'+st.sealed.txid.slice(0,16)+'…</code></a>. The fingerprint on chain is <code>'+st.sealed.root+'</code>. The capsule opens on January 1, 2028.';
+    }else{
+      $('sealedbox').classList.remove('hide');
+      $('sealedtext').textContent='Messages closed at midnight UTC. The capsule is being sealed into the XCL blockchain now. Check back in a few minutes for the block.';
+    }
+  }else{
+    $('count').innerHTML='<b>'+n+'</b> message'+(st.count===1?'':'s')+' sealed so far. The capsule closes in:';
+  }
+  tick();
+}
+
+// ----- writing -----
+$('m').addEventListener('input',()=>{$('mc').textContent=$('m').value.length+' / 280'});
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const message=$('m').value.trim(), name=$('n').value.trim();
+  if(!message){return}
+  $('go').disabled=true;$('fmsg').className='msg';$('fmsg').textContent='Sealing…';
+  try{
+    const r=await fetch(API+'/seal',{method:'POST',headers:{'Content-Type':'application/json','X-Capsule':'1'},body:JSON.stringify({message,name})});
+    const j=await r.json();
+    if(!r.ok) throw new Error(j.error||('Error '+r.status));
+    store.set('xclcap:'+j.id,j);
+    const mine=store.get('xclcap:mine')||[];mine.push(j.id);store.set('xclcap:mine',mine);
+    history.replaceState(null,'','/capsule/?r='+j.id);
+    $('f').reset();$('mc').textContent='0 / 280';$('fmsg').textContent='';
+    showReceipt(j.id,true);loadStatus();
+  }catch(err){$('fmsg').className='msg err';$('fmsg').textContent=err.message}
+  finally{$('go').disabled=false}
+});
+
+// ----- receipts -----
+async function sha256hex(bytes){const d=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+const hex2b=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+async function leafOf(id,salt,name,message){return sha256hex(new TextEncoder().encode(['xcl-capsule-2027',id,salt,name,message].join('|')))}
+async function verifyProof(leaf,proof,root){
+  let x=leaf;
+  for(const [side,sib] of proof){
+    const a=side==='L'?hex2b(sib):hex2b(x), b=side==='L'?hex2b(x):hex2b(sib);
+    const c=new Uint8Array(64);c.set(a);c.set(b,32);x=await sha256hex(c);
+  }
+  return x===root;
+}
+async function showReceipt(id,fresh){
+  const local=store.get('xclcap:'+id);
+  let r;
+  try{r=await fetch(API+'/receipt/'+id,{cache:'no-store'}).then(x=>x.json())}catch(e){return}
+  if(r.error){$('fmsg').className='msg err';$('fmsg').textContent=r.error;return}
+  $('receipt').style.display='block';
+  if(!fresh){$('rh').textContent=local?'Your message is in the capsule':'A message in the XCL 2027 Time Capsule';$('rsub').textContent=local?'This is your receipt. Keep it safe.':'This message is part of the XCL 2027 Time Capsule. Its words stay private until January 1, 2028.'}
+  $('rnum').textContent='#'+r.number.toLocaleString();$('rid').textContent=r.id;
+  $('rcard').src='/capsule/card/'+r.id+'.png?'+(r.sealed?'s':'w');
+  if(r.sealed){
+    $('rstate').className='pill done';$('rstate').textContent='Sealed';
+    $('rblockk').classList.remove('hide');$('rblock').classList.remove('hide');
+    $('rblock').innerHTML='XCL block <a href="'+EXP+'/block/'+r.sealed.block+'" target="_blank" rel="noopener">#'+r.sealed.block.toLocaleString()+'</a> · <a href="'+EXP+'/tx/'+r.sealed.txid+'" target="_blank" rel="noopener">transaction</a>';
+  }
+  if(local){
+    $('rmsgk').classList.remove('hide');$('rmsg').classList.remove('hide');$('rmsg').textContent='“'+local.message+'”'+(local.name?' — '+local.name:'');
+    const leaf=await leafOf(local.id,local.salt,local.name||'',local.message);
+    $('rcheckk').classList.remove('hide');$('rcheck').classList.remove('hide');
+    if(leaf!==r.leaf){$('rcheck').innerHTML='<span style="color:var(--red)">This receipt doesn\'t match the stored fingerprint.</span>'}
+    else if(r.sealed&&r.proof){$('rcheck').innerHTML=(await verifyProof(leaf,r.proof,r.sealed.root))?'<span style="color:var(--green)">✓ Your message is provably in the sealed capsule.</span>':'<span style="color:var(--red)">Proof check failed.</span>'}
+    else{$('rcheck').innerHTML='<span style="color:var(--green)">✓ Fingerprint recorded.</span> It will be sealed into XCL as 2027 begins.'}
+  }else if(r.message){
+    $('rmsgk').classList.remove('hide');$('rmsg').classList.remove('hide');$('rmsg').textContent='“'+r.message+'”'+(r.name?' — '+r.name:'');
+  }
+  const link=SITE+'/capsule/r/'+r.id;
+  const text=r.sealed?'My message is sealed in the XCL blockchain. It opens on January 1, 2028.':'I just sealed a message to 2028 in the XCL blockchain. It opens on January 1, 2028. Add yours before midnight UTC on Dec 31:';
+  $('sx').href='https://x.com/intent/post?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(link);
+  $('st').href='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(text);
+  $('sc').onclick=()=>{navigator.clipboard.writeText(link).then(()=>{$('sc').textContent='Copied'})};
+  $('sv').classList.toggle('hide',!local);
+  $('sv').onclick=()=>{
+    const data=JSON.stringify({capsule:'XCL 2027 Time Capsule',id:local.id,number:local.number,name:local.name,message:local.message,salt:local.salt,leaf:local.leaf,check:SITE+'/capsule/?r='+local.id},null,2);
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='xcl-capsule-receipt-'+local.id+'.json';a.click();
+  };
+  if(fresh)$('receipt').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ----- after opening -----
+let page=0;
+async function loadWall(){
+  const r=await fetch(API+'/messages?page='+page).then(x=>x.json()).catch(()=>null);
+  if(!r||!r.messages)return;
+  for(const m of r.messages){const d=document.createElement('div');d.className='card';const p=document.createElement('p');p.textContent=m.message;const w=document.createElement('div');w.className='who';w.textContent='#'+m.n+(m.name?' · '+m.name:'');d.append(p,w);$('wall').append(d)}
+  $('more').classList.toggle('hide',r.messages.length<100);page++;
+}
+$('more').onclick=loadWall;
+
+const q=new URLSearchParams(location.search).get('r');
+loadStatus().then(()=>{if(q&&/^[0-9a-f]{8}$/.test(q))showReceipt(q,false)});
+setInterval(tick,1000);setInterval(loadStatus,30000);
+})();
+</script>
+</body></html>

@@ -1,0 +1,11 @@
+[Unit]
+Description=XCL 2027 Time Capsule API
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /root/capsule/capsule_api.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

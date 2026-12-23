@@ -1,0 +1,8 @@
+[Unit]
+Description=Seal the XCL 2027 Time Capsule into the XCL chain
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c '/usr/bin/python3 /root/capsule/seal.py || /usr/bin/python3 /root/capsule/seal.py --resume'
+StandardOutput=append:/root/capsule/seal.log
+StandardError=append:/root/capsule/seal.log
