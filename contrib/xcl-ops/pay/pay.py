@@ -43,7 +43,8 @@ if not os.path.exists(KEYFILE):
 API_KEY = open(KEYFILE).read().strip()
 lock = threading.Lock()
 OFFICIAL_WALLETS = [('tipbot', 'XCL tip bot (@XCLTIPBOT) deposit address'), ('community', 'Community wallet'),
-                    ('pool', 'Mining pool wallet'), ('payments', 'Pay with XCL invoice address')]
+                    ('pool', 'Mining pool wallet'), ('payments', 'Pay with XCL invoice address'),
+                    ('capsule', 'XCL 2027 Time Capsule wallet (pays the sealing fee)')]
 _bridge = {'at': 0, 'addrs': set()}
 
 

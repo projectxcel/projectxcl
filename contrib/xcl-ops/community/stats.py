@@ -18,12 +18,16 @@ def wallet(name):
 addr = lambda f: open('/root/pool-secrets/%s.address' % f).read().strip()
 out['community'] = dict(wallet('community'), address=addr('community'))
 out['pool'] = dict(wallet('pool'), address=addr('pool'))
+try:
+    out['capsule'] = dict(wallet('capsule'), address=addr('capsule'))  # pays the 2027 time capsule sealing fee
+except Exception:
+    out['capsule'] = None
 
 # Addresses that are not the founder's: pool and community wallets, and everyone the
 # pool, faucet or community programs have paid. The explorer server uses this list
 # to work out the founder's holdings.
 known = set()
-for w in ('pool', 'community'):
+for w in ('pool', 'community', 'capsule'):
     known |= {r['address'] for r in rpc('listreceivedbyaddress', [0, True], wallet=w)}
     for g in rpc('listaddressgroupings', wallet=w):
         known |= {e[0] for e in g}

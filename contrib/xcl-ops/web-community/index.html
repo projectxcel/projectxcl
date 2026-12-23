@@ -139,7 +139,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}
       <p class="note" style="margin-top:0">Paste any XCL address someone gave you. If it belongs to an official XCL wallet (tip bot, faucet, pool, bridge, invoices), it says so here.</p>
       <form class="lookup" id="vf" style="margin-top:12px"><input id="va" placeholder="xcl1…" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Check</button></form>
       <p class="msg" id="vm" style="margin-top:12px"></p>
-      <div class="stats" style="margin-top:18px"><div class="stat"><div class="k">Tip bot holds</div><div class="v" id="tb-held">–</div><div class="s" id="tb-owed">–</div></div></div>
+      <div class="stats" style="margin-top:18px"><div class="stat"><div class="k">Tip bot holds</div><div class="v" id="tb-held">–</div><div class="s" id="tb-owed">–</div></div><div class="stat"><div class="k">Time capsule wallet</div><div class="v" id="cap-bal">–</div><div class="s">pays the fee to seal the <a href="/capsule/">2027 time capsule</a> · <code id="cap-addr" style="font-size:11px">–</code></div></div></div>
     </div>
   </div>
 </div></section>
@@ -202,9 +202,10 @@ async function load(){
    $('backing').innerHTML='<span class="'+(d>=-0.001?'ok':'warn')+'">'+(b.xcl/b.wxcl*100).toFixed(2)+'%</span>';$('backing-s').textContent=num(b.xcl,0)+' XCL behind '+num(b.wxcl,0)+' wXCL'}
   else{$('r-diff').textContent='unavailable';$('backing').textContent='–'}
   if(b.wxcl!=null)burned().then(x=>{$('r-burn').textContent=num(x,2);$('r-circ').textContent=num(b.wxcl-x,2)}).catch(()=>{$('r-burn').textContent='unavailable'});
-  const founder=s.founder?s.founder.total:0, bridge=b.xcl||0, comm=s.community.balance+s.community.pending, pool=s.pool.balance+s.pool.immature+s.pool.pending;
-  const rest=Math.max(0,c.supply-founder-bridge-comm-pool);
-  const rows=[['Founder',founder],['Bridge reserve (backs wXCL)',bridge],['Community wallet',comm],['Pool (awaiting payout)',pool],['Everyone else',rest]];
+  const founder=s.founder?s.founder.total:0, bridge=b.xcl||0, comm=s.community.balance+s.community.pending, pool=s.pool.balance+s.pool.immature+s.pool.pending, cap=s.capsule?s.capsule.balance+s.capsule.pending:0;
+  if(s.capsule){$('cap-bal').textContent=num(cap,2)+' XCL';$('cap-addr').textContent=s.capsule.address}
+  const rest=Math.max(0,c.supply-founder-bridge-comm-pool-cap);
+  const rows=[['Founder',founder],['Bridge reserve (backs wXCL)',bridge],['Community wallet',comm],['Pool (awaiting payout)',pool],['Time capsule wallet',cap],['Everyone else',rest]];
   $('dist').innerHTML=rows.map((r,i)=>`<div class="brow"><div>${r[0]}</div><div class="track"><i style="width:${(r[1]/c.supply*100).toFixed(2)}%;background:${COLORS[i]}"></i></div><div><b>${(r[1]/c.supply*100).toFixed(1)}%</b> · ${num(r[1],0)}</div></div>`).join('');
   $('dist-note').textContent='Most wXCL on ChaosSnail is also held by the founder today.';
   const p=s.programs,bo=p.bonus||{};const when=bo.start?`Runs until <b>${new Date(new Date(bo.start).getTime()+bo.days*864e5).toISOString().slice(0,10)}</b>, paid automatically every week.`:`Starts on public launch day and runs ${bo.days||90} days. The date will be announced on <a href="https://t.me/projectxcl">Telegram</a>, <a href="https://discord.gg/yc9zTTuB73">Discord</a> and <a href="https://x.com/ProjectXCL">X</a>.`;
