@@ -1,9 +1,46 @@
-{"bounties":[
- {"title":"Run a public XCL node for 30 days","details":"Keep a node reachable on port 9888 for 30 days straight. Paid once per operator.","reward":500,"status":"open"},
- {"title":"Run a second XCL mining pool","details":"An independently run public pool with open-source software and a public status page. It must stay reachable for 30 days in a row, find blocks on at least 7 different days, and pay at least 5 miner addresses that aren't Project XCL's. Kobold Pool is working toward it (started Dec 18, 2026).","reward":5000,"status":"in progress"},
- {"title":"Mining guide for a specific scrypt ASIC","details":"Step-by-step with screenshots for one ASIC model (L3+, L7, Mini DOGE, etc.) pointed at an XCL pool.","reward":750,"status":"open"},
- {"title":"Setup video: XCL Core to first mined coin","details":"Under 10 minutes, posted publicly: install XCL Core, get an address, mine on the pool.","reward":1000,"status":"open"},
- {"title":"Translate the pool or faucet page","details":"Any language, submitted as a pull request. Paid per language.","reward":300,"status":"open"},
- {"title":"Report a security bug","details":"Responsibly disclosed bug in XCL Core, the bridge, the pool or ChaosSnail. Amount depends on severity.","reward":10000,"status":"open"},
- {"title":"Find a bug in the website or wallet","details":"Reproducible bug in a site or the Android wallet, reported as a GitHub issue.","reward":100,"status":"open"}
-]}
+{
+ "bounties": [
+  {
+   "title": "Run a public XCL node for 30 days",
+   "details": "Keep a node reachable on port 9888 for 30 days straight. Paid once per operator.",
+   "reward": 500,
+   "status": "open"
+  },
+  {
+   "title": "Run a second XCL mining pool",
+   "details": "An independently run public pool with open-source software and a public status page. It must stay reachable for 30 days in a row, find blocks on at least 7 different days, and pay at least 5 miner addresses that aren't Project XCL's. Kobold Pool is working toward it (started Dec 18, 2026).",
+   "reward": 5000,
+   "status": "in progress"
+  },
+  {
+   "title": "Mining guide for a specific scrypt ASIC",
+   "details": "Step-by-step with screenshots for one ASIC model (L3+, L7, Mini DOGE, etc.) pointed at an XCL pool.",
+   "reward": 750,
+   "status": "open"
+  },
+  {
+   "title": "Setup video: XCL Core to first mined coin",
+   "details": "Under 10 minutes, posted publicly: install XCL Core, get an address, mine on the pool.",
+   "reward": 1000,
+   "status": "open"
+  },
+  {
+   "title": "Translate the pool or faucet page",
+   "details": "Any language, submitted as a pull request. Paid per language.",
+   "reward": 300,
+   "status": "open"
+  },
+  {
+   "title": "Report a security bug",
+   "details": "Responsibly disclosed bug in XCL Core, the bridge, the pool or ChaosSnail, reported privately through a GitHub security advisory. Paid by severity: Low (a crash or stall with no risk to funds, or hard to trigger) 250 to 500 XCL; Medium (a service outage anyone can easily cause) 1,000 to 2,500 XCL; High (wrong payouts, or funds at risk under specific conditions) 5,000 XCL; Critical (theft or creating coins from nothing) 10,000 XCL. Include clear steps to reproduce and the file or service involved.",
+   "reward": 10000,
+   "status": "open"
+  },
+  {
+   "title": "Find a bug in the website or wallet",
+   "details": "Reproducible bug in a site or the Android wallet, reported as a GitHub issue.",
+   "reward": 100,
+   "status": "open"
+  }
+ ]
+}
