@@ -116,6 +116,11 @@ PAGES = {
 <li>A block's reward unlocks after 100 confirmations (about 100 minutes). Payments then run every 10 minutes once you have at least 1 XCL.</li>
 <li><b>Early-miner bonus:</b> for 90 days, the community wallet adds 50% on top of your weekly pool payouts, up to 2,000 XCL per address per week. It's paid every Tuesday, and every payment is listed in the <a href="https://community.projectxcl.com/#ledger" target="_blank" rel="noopener">public ledger</a>.</li>
 </ul>
+<h2>Other pools and tools</h2>
+<ul>
+<li><b>Independent pools:</b> <a href="https://koboldpool.com/xcl/" target="_blank" rel="noopener">Kobold Pool</a> (<code>xcl.koboldpool.com:4280</code>, 0% fee) and <a href="https://zalmex.online/" target="_blank" rel="noopener">Zalmex</a> (<code>zalmex.online:3433</code>, password <code>c=XCL</code>, 0.5% fee) also mine XCL. They aren't run by Project XCL, and the early-miner bonus only counts payouts from pool.projectxcl.com.</li>
+<li><b>Mining calculator:</b> <a href="https://kissmyhash.com/coins/xcl-project-excelsior" target="_blank" rel="noopener">Kiss My Hash</a> shows the current difficulty and how much XCL to expect per day for your hashrate.</li>
+</ul>
 <p>Prefer to mine alone? See <a href="kb:solo-mining">Solo mining with XCL Core</a>.</p>
 """),
 
@@ -329,6 +334,8 @@ Anything else using the XCL name, including look-alike usernames, is not us.</li
 <tr><td>DNS seed</td><td><code>seed.projectxcl.com</code></td></tr>
 <tr><td>Current version</td><td><a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">XCL Core 0.21.7.3</a></td></tr>
 <tr><td>Explorer</td><td><a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">explorer.projectxcl.com</a></td></tr>
+<tr><td>Pools</td><td><a href="https://pool.projectxcl.com/" target="_blank" rel="noopener">pool.projectxcl.com</a> (official), <a href="https://koboldpool.com/xcl/" target="_blank" rel="noopener">Kobold Pool</a> and <a href="https://zalmex.online/" target="_blank" rel="noopener">Zalmex</a> (independent)</td></tr>
+<tr><td>Mining calculator</td><td><a href="https://kissmyhash.com/coins/xcl-project-excelsior" target="_blank" rel="noopener">Kiss My Hash</a> (independent: difficulty, expected XCL per GH/s, pools)</td></tr>
 </table>
 """),
 
