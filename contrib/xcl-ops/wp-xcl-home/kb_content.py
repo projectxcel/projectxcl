@@ -118,7 +118,7 @@ PAGES = {
 </ul>
 <h2>Other pools and tools</h2>
 <ul>
-<li><b>Independent pools:</b> <a href="https://koboldpool.com/xcl/" target="_blank" rel="noopener">Kobold Pool</a> (<code>xcl.koboldpool.com:4280</code>, 0% fee) and <a href="https://zalmex.online/" target="_blank" rel="noopener">Zalmex</a> (<code>zalmex.online:3433</code>, password <code>c=XCL</code>, 0.5% fee) also mine XCL. They aren't run by Project XCL, and the early-miner bonus only counts payouts from pool.projectxcl.com.</li>
+<li><b>Independent pools:</b> <a href="https://koboldpool.com/xcl/" target="_blank" rel="noopener">Kobold Pool</a> (<code>xcl.koboldpool.com:4280</code>, 0% fee) and <a href="https://zalmex.online/" target="_blank" rel="noopener">Zalmex</a> (<code>zalmex.online:3433</code>, password <code>c=XCL</code>, 0.5% fee) and <a href="https://theminershaven.org/coins/xcl/" target="_blank" rel="noopener">The Miners Haven</a> (<code>theminershaven.org:3931</code>, solo on <code>3941</code>, 2% fee) also mine XCL. They aren't run by Project XCL, and the early-miner bonus only counts payouts from pool.projectxcl.com.</li>
 <li><b>Mining calculator:</b> <a href="https://kissmyhash.com/coins/xcl-project-excelsior" target="_blank" rel="noopener">Kiss My Hash</a> shows the current difficulty and how much XCL to expect per day for your hashrate.</li>
 </ul>
 <p>Prefer to mine alone? See <a href="kb:solo-mining">Solo mining with XCL Core</a>.</p>
@@ -334,7 +334,7 @@ Anything else using the XCL name, including look-alike usernames, is not us.</li
 <tr><td>DNS seed</td><td><code>seed.projectxcl.com</code></td></tr>
 <tr><td>Current version</td><td><a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">XCL Core 0.21.7.3</a></td></tr>
 <tr><td>Explorer</td><td><a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">explorer.projectxcl.com</a></td></tr>
-<tr><td>Pools</td><td><a href="https://pool.projectxcl.com/" target="_blank" rel="noopener">pool.projectxcl.com</a> (official), <a href="https://koboldpool.com/xcl/" target="_blank" rel="noopener">Kobold Pool</a> and <a href="https://zalmex.online/" target="_blank" rel="noopener">Zalmex</a> (independent)</td></tr>
+<tr><td>Pools</td><td><a href="https://pool.projectxcl.com/" target="_blank" rel="noopener">pool.projectxcl.com</a> (official), <a href="https://koboldpool.com/xcl/" target="_blank" rel="noopener">Kobold Pool</a>, <a href="https://zalmex.online/" target="_blank" rel="noopener">Zalmex</a> and <a href="https://theminershaven.org/coins/xcl/" target="_blank" rel="noopener">The Miners Haven</a> (independent)</td></tr>
 <tr><td>Mining calculator</td><td><a href="https://kissmyhash.com/coins/xcl-project-excelsior" target="_blank" rel="noopener">Kiss My Hash</a> (independent: difficulty, expected XCL per GH/s, pools)</td></tr>
 </table>
 """),

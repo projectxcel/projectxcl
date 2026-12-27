@@ -446,7 +446,7 @@ body.xclh p{margin:0}
       <div class="xh-head">
         <span class="xh-kicker">Mine XCL</span>
         <h2>Anyone can mine XCL</h2>
-        <p>XCL is proof-of-work (scrypt), with a 50 XCL block reward every minute. Mine through the public pool, which charges no fee, through the independent Kobold Pool or Zalmex, or run your own node and mine solo.</p>
+        <p>XCL is proof-of-work (scrypt), with a 50 XCL block reward every minute. Mine through the public pool, which charges no fee, through the independent Kobold Pool, Zalmex or The Miners Haven, or run your own node and mine solo.</p>
       </div>
       <div class="xh-grid">
         <a class="xh-card" href="https://pool.projectxcl.com/" target="_blank" rel="noopener">
@@ -469,6 +469,13 @@ body.xclh p{margin:0}
           <h3>Zalmex</h3>
           <p>A multi-coin pool run by Zalmex, not by Project XCL. Use zalmex.online:3433 with your XCL address as the user and c=XCL as the password. Hourly payouts. Test with a small amount first.</p>
           <span class="xh-card-cta">Open Zalmex &rarr;</span>
+        </a>
+        <a class="xh-card" href="https://theminershaven.org/coins/xcl/" target="_blank" rel="noopener">
+          <span class="xh-icon"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 11l7.4-4M8.3 13l7.4 4"/></svg></span>
+          <span class="xh-card-tag">Independent &middot; 2% fee</span>
+          <h3>The Miners Haven</h3>
+          <p>A multi-coin pool run by The Miners Haven, not by Project XCL. PPLNS on theminershaven.org:3931 (3932 for large rigs), solo on port 3941 (3942 for large rigs). Test with a small amount first.</p>
+          <span class="xh-card-cta">Open The Miners Haven &rarr;</span>
         </a>
         <a class="xh-card" href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">
           <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></span>
