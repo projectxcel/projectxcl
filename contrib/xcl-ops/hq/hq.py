@@ -2,7 +2,7 @@
 """XCL HQ: the shared growth dashboard for Jason, Claude and Grok.
 
 Runs every 2 minutes on the pool server. Reads the plan status (status.json,
-kept up to date by hand) and live numbers (our pool, Kobold Pool, the chain,
+kept up to date by hand) and live numbers (our pool, Kobold Pool, Zalmex, the chain,
 the DEX market, the BasicSwap PR), then writes:
 
   /var/www/pool/hq/index.html   full page, readable without JavaScript
@@ -84,6 +84,16 @@ def collect():
             "blocks": k.get("blocks_accepted"),
             "online": bool(k.get("node_online")) and not k.get("stale"),
             "fee": k.get("fee_percent"),
+        }
+
+    z = get("https://zalmex.online/api/currencies")
+    zx = (z or {}).get("XCL") if isinstance(z, dict) else None
+    if zx:
+        live["zalmex"] = {
+            "miners": int(zx.get("miners") or 0),
+            "hashrate": float(zx.get("hashrate") or 0),
+            "blocks24h": zx.get("24h_blocks"),
+            "fee": zx.get("fees"),
         }
 
     s = load("/var/www/community/data/stats.json") or get("https://community.projectxcl.com/data/stats.json")
@@ -179,7 +189,7 @@ def render(st, live):
     done = sum(1 for i in items if i["status"] == "done")
     pct_done = done / len(items) if items else 0
 
-    pool, kob = live.get("pool", {}), live.get("kobold", {})
+    pool, kob, zal = live.get("pool", {}), live.get("kobold", {}), live.get("zalmex", {})
     chain, mkt = live.get("chain", {}), live.get("market", {})
 
     def target_row(t):
@@ -391,6 +401,7 @@ select.pill option{{background:#0b1220;color:#e6edf7}}
   <div class="stat"><span>Pool hashrate</span><b data-live="pool.hashrate">{hashrate(pool.get("hashrate"))}</b><small>our pool</small></div>
   <div class="stat"><span>Network</span><b data-live="pool.networkHashrate">{hashrate(pool.get("networkHashrate"))}</b><small>block <span data-live="pool.height">{num(pool.get("height"))}</span></small></div>
   <div class="stat"><span>Kobold Pool</span><b data-live="kobold.hashrate">{hashrate(kob.get("hashrate"))}</b><small><span data-live="kobold.miners">{num(kob.get("miners"))}</span> miners · <span class="{'st-on' if kob_state=='online' else 'st-off'}">{kob_state}</span></small></div>
+  <div class="stat"><span>Zalmex</span><b data-live="zalmex.hashrate">{hashrate(zal.get("hashrate"))}</b><small><span data-live="zalmex.miners">{num(zal.get("miners"))}</span> miners · <span data-live="zalmex.blocks24h">{num(zal.get("blocks24h"))}</span> blocks/24h</small></div>
   <div class="stat"><span>Mined so far</span><b>{num(chain.get("supply"))}</b><small>of {num(chain.get("maxSupply"))} XCL</small></div>
   <div class="stat"><span>Last DEX trade</span><b>{"$%.6f" % mkt["lastUsd"] if mkt.get("lastUsd") else "–"}</b><small>{num(mkt.get("trades"))} trade(s) recorded</small></div>
 </div>
@@ -422,7 +433,7 @@ select.pill option{{background:#0b1220;color:#e6edf7}}
 <script>
 function hr(h){{if(h==null)return"–";const u=["H/s","kH/s","MH/s","GH/s","TH/s","PH/s"];let i=0;while(Math.abs(h)>=1000&&i<u.length-1){{h/=1000;i++}}return(h<100?h.toFixed(2):h.toFixed(0))+" "+u[i]}}
 async function tick(){{try{{const r=await fetch("live.json?t="+Date.now());const L=await r.json();
-const f={{"pool.miners":L.pool?.miners,"pool.hashrate":hr(L.pool?.hashrate),"pool.networkHashrate":hr(L.pool?.networkHashrate),"pool.height":L.pool?.height?.toLocaleString(),"kobold.hashrate":hr(L.kobold?.hashrate),"kobold.miners":L.kobold?.miners,"updated":(L.updatedAt||"").slice(11,16)+" UTC"}};
+const f={{"pool.miners":L.pool?.miners,"pool.hashrate":hr(L.pool?.hashrate),"pool.networkHashrate":hr(L.pool?.networkHashrate),"pool.height":L.pool?.height?.toLocaleString(),"kobold.hashrate":hr(L.kobold?.hashrate),"kobold.miners":L.kobold?.miners,"zalmex.hashrate":hr(L.zalmex?.hashrate),"zalmex.miners":L.zalmex?.miners,"zalmex.blocks24h":L.zalmex?.blocks24h,"updated":(L.updatedAt||"").slice(11,16)+" UTC"}};
 document.querySelectorAll("[data-live]").forEach(el=>{{const v=f[el.dataset.live];if(v!=null)el.textContent=v}})}}catch(e){{}}}}
 setInterval(tick,60000);
 const toast=document.createElement("div");toast.className="toast";document.body.appendChild(toast);
