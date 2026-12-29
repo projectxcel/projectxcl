@@ -272,6 +272,29 @@ goto loop</pre>
 <li>Confirm the burn in MetaMask. The XCL is sent to your address automatically once the burn has confirmed.</li>
 </ol>
 <p>Large amounts can take longer because of daily release limits. Nothing is lost while a payout waits. The reserve backing wXCL is on the <a href="https://community.projectxcl.com/#reserve" target="_blank" rel="noopener">transparency page</a>.</p>
+<h2>How unwrapping works</h2>
+<p>You can check every step yourself without connecting a wallet.</p>
+<ol>
+<li><b>You burn wXCL.</b> The unwrap page calls <code>burnToXCL(amount, xclAddress)</code> on the bridge contract <a href="https://explorer.chaossnail.com/address/0xf343b089b78b6838d693d4baacacf4c7f288da34" target="_blank" rel="noopener"><code>0xf343b089b78b6838d693d4baacacf4c7f288da34</code></a>. Your wXCL (token contract <a href="https://explorer.chaossnail.com/token/0xe0Bc89DD2236a8705CDb4D625961c498b0802AF0" target="_blank" rel="noopener"><code>0xe0Bc89DD2236a8705CDb4D625961c498b0802AF0</code></a>) is destroyed and the XCL address you entered is recorded on chain.</li>
+<li><b>The bridge waits for confirmations.</b> After 12 ChaosSnail blocks (about 30 seconds), the bridge's payout service picks up the burn.</li>
+<li><b>XCL is sent from the reserve.</b> The same amount of XCL is sent from the bridge reserve to your XCL address. Each burn is paid once; the service checks the reserve wallet for an existing payout before it sends.</li>
+</ol>
+<h2>Limits and timing</h2>
+<ul>
+<li>Most unwraps are paid within a few minutes of the burn.</li>
+<li>Up to 10,000 XCL is released in any rolling 24 hours, across everyone. Burns beyond that wait in a queue, oldest first, and are paid as room frees up. A single burn over 10,000 XCL is paid on its own.</li>
+<li>A single burn over 50,000 XCL is held for a manual check before it's paid. (All the wXCL still outstanding is well below this.)</li>
+<li>If a payout hasn't arrived 24 hours after your burn confirmed, email <a href="mailto:dev@projectxcl.com">dev@projectxcl.com</a> with the burn transaction ID.</li>
+</ul>
+<h2>Check the bridge yourself</h2>
+<ul>
+<li><b>Status:</b> <a href="https://bridgecall.projectxcl.com/v1/health" target="_blank" rel="noopener">bridgecall.projectxcl.com/v1/health</a> shows <code>bridgePaused: true</code> (no new deposits) and <code>releasesPaused: false</code> (unwrapping is running).</li>
+<li><b>Reserve:</b> the <a href="https://community.projectxcl.com/#reserve" target="_blank" rel="noopener">transparency page</a> lists every reserve address and its balance next to the wXCL supply. On December 29, 2026 the reserve held 4,754.70 XCL against 4,754.70 wXCL.</li>
+<li><b>Deposits:</b> the old deposit-address service now answers <code>bridge_deposits_paused</code> and no longer issues addresses.</li>
+</ul>
+<h2>After April 4, 2027</h2>
+<p>April 4, 2027 is the date we commit to. We plan to keep the unwrap page and automatic payouts running after that, for as long as wXCL is outstanding. If automatic unwrapping is ever switched off, you can still unwrap by emailing <a href="mailto:dev@projectxcl.com">dev@projectxcl.com</a> with your ChaosSnail address, your XCL address and the amount. Your wXCL is never forfeited, and any change will be announced here first.</p>
+<p class="xg-muted">Last updated December 29, 2026.</p>
 """),
 
 "add-to-metamask": ("Add ChaosSnail to MetaMask", "Network settings for ChaosSnail in MetaMask and other EVM wallets.", """
@@ -291,7 +314,7 @@ goto loop</pre>
 <li>Get free CHAOS for gas from <a href="https://faucet.chaossnail.com/" target="_blank" rel="noopener">faucet.chaossnail.com</a>.</li>
 <li>To see wXCL, import the token by its contract address: <code>0xe0Bc89DD2236a8705CDb4D625961c498b0802AF0</code>.</li>
 </ol>
-<p>The <a href="https://projectxcl.com/#bridge">bridge</a> can also add the network for you with its <i>Switch/Add Network</i> button.</p>
+<p>The <a href="https://projectxcl.com/?page_id=86">unwrap page</a> can also add the network for you with its <i>Switch/Add Network</i> button.</p>
 """),
 
 "staying-safe": ("Staying safe", "How to spot scams and protect your XCL.", """
