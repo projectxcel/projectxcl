@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#020d2a">
+  <title>ChaosSwap · Swap tokens on ChaosSnail</title>
+  <meta name="description" content="ChaosSwap is the decentralized exchange on ChaosSnail, the EVM Layer 2 of Project Excelsior (XCL). Swap CHAOS, wXCL and ChaosSnail tokens and provide liquidity.">
+  <meta property="og:title" content="ChaosSwap · Swap tokens on ChaosSnail">
+  <meta property="og:description" content="Swap CHAOS, wXCL and ChaosSnail tokens. Provide liquidity and earn 0.3% on every trade.">
+  <link rel="icon" href="https://projectxcl.com/wp-content/uploads/2025/12/ChatGPT-Image-Dec-28-2025-03_16_30-PM.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="./">
+      <img src="https://explorer.chaossnail.com/brand/logo-dark.svg" alt="ChaosSnail" height="24">
+      <span class="brand-tag">Swap</span>
+    </a>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="swap" role="tab">Swap</button>
+      <button class="tab" data-view="pools" role="tab">Pools</button>
+      <button class="tab" data-view="stats" role="tab">Explore</button>
+      <button class="tab" data-view="bridge" role="tab">Unwrap</button>
+      <button class="tab" data-view="launch" role="tab">Launch</button>
+      <button class="tab tab-wide" data-view="portfolio" role="tab">Portfolio</button>
+    </nav>
+    <button class="btn btn-sm" id="connectBtn">Connect wallet</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="notice" id="notice" hidden></div>
+  <div class="ticker" id="ticker" hidden><div class="ticker-track" id="tickerTrack"></div></div>
+
+  <!-- SWAP -->
+  <section class="view" id="view-swap">
+   <div class="swap-layout">
+    <div class="card market" id="market">
+      <div class="mkt-top">
+        <div class="mkt-head" id="mktHead"><div class="muted small">Loading market…</div></div>
+        <div class="seg seg-sm" role="group" aria-label="Chart interval">
+          <button data-int="300">5m</button><button data-int="900">15m</button><button data-int="3600" class="on">1H</button><button data-int="14400">4H</button><button data-int="86400">1D</button>
+        </div>
+      </div>
+      <div class="chart-wrap"><div id="chart" class="chart"></div><div class="chart-empty muted small" id="chartEmpty" hidden>No trades in this pool yet.</div></div>
+      <h3 class="mkt-sub mkt-sub-row">Recent trades <a href="#stats" class="mkt-all">All tokens &amp; charts →</a></h3>
+      <div class="table-wrap trades-wrap">
+        <table class="pools trades"><thead id="tradeHead"></thead><tbody id="tradeRows"></tbody></table>
+      </div>
+    </div>
+    <div class="card swap-card">
+      <div class="card-head">
+        <h1>Swap</h1>
+        <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Slippage settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+        </button>
+      </div>
+      <div class="settings" id="settings" hidden>
+        <span>Slippage tolerance</span>
+        <div class="seg">
+          <button data-slip="0.1">0.1%</button><button data-slip="0.5" class="on">0.5%</button><button data-slip="1">1%</button>
+          <input id="slipCustom" inputmode="decimal" placeholder="Custom" aria-label="Custom slippage">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-top"><span>You pay</span><span class="bal" id="balIn"></span></div>
+        <div class="field-row">
+          <input class="amt" id="amtIn" inputmode="decimal" placeholder="0" autocomplete="off">
+          <button class="tok" id="tokIn"></button>
+        </div>
+      </div>
+      <button class="flip" id="flipBtn" aria-label="Switch tokens">
+        <svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg>
+      </button>
+      <div class="field">
+        <div class="field-top"><span>You receive</span><span class="bal" id="balOut"></span></div>
+        <div class="field-row">
+          <input class="amt" id="amtOut" placeholder="0" readonly tabindex="-1">
+          <button class="tok" id="tokOut"></button>
+        </div>
+      </div>
+
+      <div class="quote" id="quote" hidden>
+        <div><span>Rate</span><b id="qRate"></b></div>
+        <div><span>Price impact</span><b id="qImpact"></b></div>
+        <div><span>Minimum received</span><b id="qMin"></b></div>
+        <div><span>Route</span><b id="qRoute"></b></div>
+        <div><span>LP fee</span><b>0.3%</b></div>
+      </div>
+
+      <button class="btn btn-block" id="swapBtn" disabled>Enter an amount</button>
+    </div>
+   </div>
+  </section>
+
+  <!-- POOLS -->
+  <section class="view" id="view-pools" hidden>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h1>Add liquidity</h1></div>
+        <p class="muted small">Deposit two tokens in equal value. You earn 0.3% of every trade in the pool, in proportion to your share.</p>
+        <div class="field">
+          <div class="field-top"><span>Token A</span><span class="bal" id="balA"></span></div>
+          <div class="field-row">
+            <input class="amt" id="amtA" inputmode="decimal" placeholder="0" autocomplete="off">
+            <button class="tok" id="tokA"></button>
+          </div>
+        </div>
+        <div class="plus">+</div>
+        <div class="field">
+          <div class="field-top"><span>Token B</span><span class="bal" id="balB"></span></div>
+          <div class="field-row">
+            <input class="amt" id="amtB" inputmode="decimal" placeholder="0" autocomplete="off">
+            <button class="tok" id="tokB"></button>
+          </div>
+        </div>
+        <div class="quote" id="poolInfo" hidden></div>
+        <button class="btn btn-block" id="addBtn" disabled>Enter amounts</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h1>Your positions</h1><button class="link-btn" id="refreshPos">Refresh</button></div>
+        <div id="positions" class="positions"><p class="muted">Connect your wallet to see your liquidity.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="view" id="view-stats" hidden>
+    <div class="card x-detail" id="xDetail" hidden>
+      <div class="mkt-top">
+        <div class="mkt-head" id="xHead"></div>
+        <button class="icon-btn" id="xClose" aria-label="Close token" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="x-bar">
+        <div class="seg seg-sm x-pools" id="xPools" role="group" aria-label="Pool" hidden></div>
+        <div class="seg seg-sm" role="group" aria-label="Chart interval">
+          <button data-xint="300">5m</button><button data-xint="900">15m</button><button data-xint="3600" class="on">1H</button><button data-xint="14400">4H</button><button data-xint="86400">1D</button>
+        </div>
+      </div>
+      <div class="chart-wrap"><div id="xChart" class="chart"></div><div class="chart-empty muted small" id="xChartEmpty" hidden>No trades in this pool yet.</div></div>
+      <div class="x-actions">
+        <button class="btn" id="xTradeBtn">Trade</button>
+        <button class="btn btn-ghost" id="xAddLiq">Add liquidity</button>
+        <button class="btn btn-ghost" id="xWatch">Add to wallet</button>
+        <button class="btn btn-ghost" id="xLogoBtn">Set logo</button>
+        <a class="link-btn" id="xTokLink" target="_blank" rel="noopener">Token ↗</a>
+        <a class="link-btn" id="xPoolLink" target="_blank" rel="noopener">Pool ↗</a>
+      </div>
+      <h3 class="mkt-sub">Recent trades</h3>
+      <div class="table-wrap trades-wrap">
+        <table class="pools trades"><thead id="xTradeHead"></thead><tbody id="xTradeRows"></tbody></table>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-head"><h1>Tokens</h1><span class="muted small" id="tokMeta"></span></div>
+      <div class="x-search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+        <input id="tokFilter" type="search" placeholder="Search by name, symbol or address" autocomplete="off" spellcheck="false" aria-label="Search tokens">
+      </div>
+      <div class="table-wrap">
+        <table class="pools tok-table" id="tokTable">
+          <thead><tr><th data-sort="name">Token</th><th class="r" data-sort="price">Price</th><th class="r" data-sort="change">24h</th><th class="r hide-sm" data-sort="liq">Liquidity</th><th class="r hide-sm" data-sort="vol">24h volume</th></tr></thead>
+          <tbody id="tokRows"><tr><td colspan="5" class="muted">Loading tokens…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h1>All pools</h1><span class="muted small" id="statsMeta"></span></div>
+      <div class="table-wrap">
+        <table class="pools">
+          <thead><tr><th>Pool</th><th class="r">Liquidity</th><th class="r hide-sm">24h volume</th><th class="r">Price</th><th class="r hide-sm">Reserves</th><th></th></tr></thead>
+          <tbody id="poolRows"><tr><td colspan="6" class="muted">Loading pools…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <div class="card-head"><h1>Live activity</h1><span class="muted small">All pools · updates every 15s</span></div>
+      <div class="table-wrap">
+        <table class="pools"><tbody id="activityRows"><tr><td colspan="3" class="muted">Loading…</td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+  <!-- PORTFOLIO -->
+  <section class="view" id="view-portfolio" hidden>
+    <div class="pf-head">
+      <div><h1>Portfolio</h1><span class="muted small" id="pfAddr"></span></div>
+      <button class="link-btn" id="pfRefresh">Refresh</button>
+    </div>
+    <div id="pfBody"></div>
+  </section>
+
+  <!-- BRIDGE -->
+  <section class="view" id="view-bridge" hidden>
+    <div class="card swap-card bridge-card">
+      <div class="card-head"><h1>Unwrap wXCL</h1><span class="muted small">wXCL → XCL · 1:1</span></div>
+      <div class="bridge-notice" role="alert" style="margin:0 0 14px;padding:12px 14px;border:1px solid #f5b942;border-radius:10px;background:rgba(245,185,66,.12);font-size:14px;line-height:1.5"><strong>New XCL to wXCL bridge deposits are paused.</strong> Do not send XCL to any bridge deposit address. Nothing new is minted. wXCL can be unwrapped 1:1 to XCL until April 4, 2027; after that, unwrapping is by request through <a href="mailto:dev@projectxcl.com">dev@projectxcl.com</a>. If you already sent XCL to a bridge deposit address, email dev@projectxcl.com with the transaction ID. <a href="https://projectxcl.com/?page_id=149" target="_blank" rel="noopener">More info</a></div>
+      <div id="bWithdraw">
+        <p class="muted small">Burn wXCL on ChaosSnail and receive the same amount of XCL at your XCL address.</p>
+        <div class="field">
+          <div class="field-top"><span>Amount</span><span class="bal" id="bBal"></span></div>
+          <div class="field-row"><input class="amt" id="bAmt" inputmode="decimal" placeholder="0" autocomplete="off"><button class="link-btn" id="bMax">Max</button><span class="tok-static">wXCL</span></div>
+        </div>
+        <div class="field">
+          <div class="field-top"><span>Send XCL to</span></div>
+          <div class="field-row"><input class="mono bridge-addr" id="bTo" placeholder="xcl1…" autocomplete="off" spellcheck="false"></div>
+        </div>
+        <button class="btn btn-block" id="bBurnBtn" disabled>Connect wallet</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAUNCH -->
+  <section class="view" id="view-launch" hidden>
+    <div class="launch-grid">
+      <div class="card">
+        <div class="card-head"><h1>Launch a token</h1></div>
+        <p class="muted small">Create your own token on ChaosSnail in one transaction, then give it a market by pairing it with wXCL.</p>
+        <form id="launchForm" autocomplete="off">
+          <label class="lf"><span>Name</span><input id="lName" maxlength="40" placeholder="Snail Shell" required></label>
+          <label class="lf"><span>Symbol</span><input id="lSymbol" maxlength="12" placeholder="SHELL" required></label>
+          <label class="lf"><span>Total supply</span><input id="lSupply" inputmode="decimal" placeholder="1000000" required></label>
+          <p class="muted small" id="lSummary"></p>
+          <label class="lcheck"><input type="checkbox" id="lAgree"> <span>I understand this creates a public token I'm responsible for, and that it can't be changed or deleted afterwards.</span></label>
+          <button class="btn btn-block" id="launchBtn" type="submit">Connect wallet</button>
+        </form>
+        <div class="launch-result" id="launchResult" hidden></div>
+      </div>
+      <div class="card launch-info">
+        <h2>What you get</h2>
+        <ul class="ticks">
+          <li><b>Fixed supply.</b> Every token is minted once, to you. Nobody can mint more.</li>
+          <li><b>No owner powers.</b> No fees, blacklist, pause or upgrade. Holders can burn their own tokens.</li>
+          <li><b>Verified source.</b> The contract is published on the explorer automatically so anyone can read it.</li>
+          <li><b>18 decimals,</b> standard ERC-20, works with MetaMask and ChaosSwap.</li>
+        </ul>
+        <h2>Then make it tradable</h2>
+        <p class="muted small">After launch, create a pool with your token and wXCL. The amounts you deposit set the starting price: 1,000,000 tokens with 1,000 wXCL starts at 0.001 wXCL each.</p>
+        <p class="muted small">Gas for launching is tiny (well under 0.01 CHAOS). Need CHAOS? Use the <a href="https://faucet.chaossnail.com" target="_blank" rel="noopener">faucet</a>.</p>
+        <p class="muted small">Your launches on this device</p>
+        <div id="myLaunches" class="my-launches"><p class="muted small">None yet.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <span>ChaosSwap on ChaosSnail L2 · Uniswap V2 contracts · 0.3% LP fee · Operated by MemeCoins, LLC</span>
+    <span class="foot-links">
+      <a href="https://explorer.chaossnail.com" target="_blank" rel="noopener">Explorer</a>
+      <a href="https://faucet.chaossnail.com" target="_blank" rel="noopener">Faucet</a>
+      <a href="#bridge">Unwrap wXCL</a>
+      <a href="https://projectxcl.com/?page_id=123" target="_blank" rel="noopener">Terms</a>
+    </span>
+  </div>
+</footer>
+
+<!-- token picker -->
+<div class="modal" id="tokModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="tokModalTitle">
+    <div class="card-head"><h2 id="tokModalTitle">Select a token</h2><button class="icon-btn" id="tokClose" aria-label="Close">✕</button></div>
+    <input class="search" id="tokSearch" placeholder="Search name or paste address" autocomplete="off" spellcheck="false">
+    <div class="tok-list" id="tokList"></div>
+  </div>
+</div>
+
+<!-- remove liquidity -->
+<div class="modal" id="rmModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+    <div class="card-head"><h2 id="rmTitle">Remove liquidity</h2><button class="icon-btn" id="rmClose" aria-label="Close">✕</button></div>
+    <div class="rm-pct"><b id="rmPct">50%</b></div>
+    <input type="range" id="rmRange" min="1" max="100" value="50">
+    <div class="seg seg-full"><button data-pct="25">25%</button><button data-pct="50">50%</button><button data-pct="75">75%</button><button data-pct="100">Max</button></div>
+    <div class="quote" id="rmInfo"></div>
+    <button class="btn btn-block" id="rmBtn">Remove</button>
+  </div>
+</div>
+
+<div class="modal" id="logoModal" hidden>
+  <div class="modal-card logo-card">
+    <div class="card-head"><h1>Token logo</h1><button class="icon-btn" id="logoClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="muted small">Only the wallet that created this token can set its logo. You'll sign a free message to prove it; no transaction or gas.</p>
+    <div class="logo-drop" id="logoDrop">
+      <div class="logo-preview" id="logoPreview"><span class="muted small">Square PNG, JPG, WEBP or GIF<br>256 KB max</span></div>
+      <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/gif">
+    </div>
+    <div class="muted small" id="logoInfo"></div>
+    <button class="btn btn-block" id="logoSave" disabled>Choose an image</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<script src="config.js?v=2"></script>
+<script src="tokens.js?v=2"></script>
+<script src="app.js?v=6"></script>
+<script src="market.js?v=2"></script>
+<script src="launch.js?v=1"></script>
+<script src="farm.js?v=2"></script>
+<script src="bridge.js?v=2"></script>
+<script src="explore.js?v=2"></script>
+<script src="gas.js?v=1"></script>
+<script src="portfolio.js?v=1"></script>
+</body>
+</html>
