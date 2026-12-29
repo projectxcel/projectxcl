@@ -29,7 +29,7 @@ list($xg_prev, $xg_next) = xclg_prev_next($xg_slug);
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
-  <?php wp_head(); ?>
+  <?php remove_action('wp_head', '_wp_render_title_tag', 1); wp_head(); ?>
   <style>
 :root{
   --bg:#020d2a;--bg2:#05163a;--surface:rgba(10,30,72,.55);--surface-solid:#0a1d45;

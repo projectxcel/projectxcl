@@ -228,7 +228,7 @@
     if (!me || !onChain || !bal.wxcl) return "";
     const parts = [];
     if (bal.wxcl.lt(price)) {
-      parts.push(`You have ${fmt(bal.wxcl, wxclDec)} wXCL and need ${fmt(price, wxclDec)}. <a href="${esc(CFG.bridgeUrl)}">Bridge XCL to get wXCL</a>.`);
+      parts.push(`You have ${fmt(bal.wxcl, wxclDec)} wXCL and need ${fmt(price, wxclDec)}. New bridge deposits are paused.`);
     }
     if (bal.chaos && bal.chaos.isZero()) {
       parts.push(`You need a little CHAOS for gas. <a href="${esc(CFG.faucetUrl)}" target="_blank" rel="noopener">Get it free from the faucet</a>.`);
@@ -309,7 +309,7 @@
       const s = await lookupState(label);
       if (kind === "register" && !s.available) { status(`${esc(label)}.chaos was just taken. Try another name.`, "error"); return; }
       await refreshBalances();
-      if (bal.wxcl.lt(s.price)) { status(`You need ${fmt(s.price, wxclDec)} wXCL and have ${fmt(bal.wxcl, wxclDec)}. <a href="${esc(CFG.bridgeUrl)}">Bridge XCL to get wXCL</a>.`, "error"); return; }
+      if (bal.wxcl.lt(s.price)) { status(`You need ${fmt(s.price, wxclDec)} wXCL and have ${fmt(bal.wxcl, wxclDec)}. New bridge deposits are paused.`, "error"); return; }
 
       const token = new ethers.Contract(wxclAddr, ERC20_ABI, read);
       const needsApprove = (await token.allowance(me, CFG.nameService)).lt(s.price);

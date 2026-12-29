@@ -2,14 +2,14 @@
 /*
 Plugin Name: ChaosSnail Name Service UI
 Description: Search, register, renew and point .chaos names on ChaosSnail. Use the [chaos_snail_name_service] shortcode.
-Version: 1.1.1
+Version: 1.1.2
 Author: Project Excelsior Dev
 */
 
 if (!defined('ABSPATH')) exit;
 
 class ChaosSnail_NameService_UI {
-  const VERSION = '1.1.1';
+  const VERSION = '1.1.2';
 
   // ---- UPDATE THESE IF YOU REDEPLOY ----
   private $RPC_URL         = 'https://rpc.chaossnail.com';
@@ -124,7 +124,7 @@ class ChaosSnail_NameService_UI {
     <h2 class="csn-h">What you need</h2>
     <ul class="csn-list">
       <li><b>MetaMask on ChaosSnail.</b> The Connect button adds the network for you, or follow <a href="<?php echo esc_url(get_permalink(get_page_by_path('add-to-metamask'))); ?>">Add ChaosSnail to MetaMask</a>.</li>
-      <li><b>wXCL to pay for the name.</b> Bridge XCL to get it: <a href="<?php echo esc_url(get_permalink(get_page_by_path('bridge'))); ?>">Bridge XCL to ChaosSnail</a>.</li>
+      <li><b>wXCL to pay for the name.</b> New XCL to wXCL bridge deposits are paused, so this needs wXCL you already hold. Do not send XCL to any bridge deposit address.</li>
       <li><b>A little CHAOS for gas.</b> It's free from <a href="https://faucet.chaossnail.com" target="_blank" rel="noopener">faucet.chaossnail.com</a>.</li>
     </ul>
     <p class="csn-muted">The first registration takes two wallet confirmations: one to let the name service take the exact wXCL price, and one to register. When a name expires, it has a short grace period in which only its owner can renew it.</p>
