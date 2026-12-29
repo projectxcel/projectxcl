@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChaosSnail | The EVM L2 for Project Excelsior (XCL)</title>
+  <meta name="description" content="ChaosSnail is the fast EVM Layer 2 for Project Excelsior (XCL). Trade on ChaosSwap, launch tokens and build with standard EVM tools.">
+  <meta name="theme-color" content="#020d2a">
+  <meta property="og:title" content="ChaosSnail: the EVM L2 for Project Excelsior">
+  <meta property="og:description" content="Trade on ChaosSwap, launch tokens and deploy contracts on a fast EVM chain.">
+  <meta property="og:url" content="https://chaossnail.com/">
+  <link rel="icon" href="images/chaossnaillogo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=2">
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="nav" id="top">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="ChaosSnail home">
+      <img src="https://explorer.chaossnail.com/brand/logo-dark.svg" alt="ChaosSnail" width="136" height="30">
+    </a>
+    <nav class="menu" id="menu" aria-label="Main">
+      <a href="#ecosystem">Ecosystem</a>
+      <a href="#network">Network</a>
+      <a href="#how">How it works</a>
+      <a href="#build">Build</a>
+      <a class="btn btn-sm" href="https://dex.chaossnail.com/" target="_blank" rel="noopener">Launch app</a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+  <!-- BRIDGE NOTICE -->
+  <div role="alert" style="position:relative;z-index:2;max-width:1100px;margin:16px auto 0;padding:14px 18px;border:1px solid #f5b942;border-radius:12px;background:rgba(245,185,66,.12);color:#fff;font-size:15px;line-height:1.5">
+    <strong>Bridge notice:</strong> New XCL to wXCL bridge deposits are paused. <strong>Do not send XCL to any bridge deposit address.</strong> Nothing new is minted. wXCL can be unwrapped 1:1 to XCL until April 4, 2027; after that, unwrapping is by request through <a href="mailto:dev@projectxcl.com" style="color:#f5b942">dev@projectxcl.com</a>. If you already sent XCL to a bridge deposit address, email dev@projectxcl.com with the transaction ID. <a href="https://projectxcl.com/?page_id=149" style="color:#f5b942;font-weight:600">Unwrap wXCL &rarr;</a>
+  </div>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span>Slow. Chaotic. Unstoppable.</div>
+        <h1>The EVM Layer 2 for <span class="grad">Project Excelsior</span></h1>
+        <p class="lead">ChaosSnail gives XCL a fast, familiar home for apps. Trade on ChaosSwap, launch a token in one click, or deploy your own contracts with the tools you already use.</p>
+        <div class="actions">
+          <button class="btn" id="addNet">Add ChaosSnail to MetaMask</button>
+          <a class="btn btn-ghost" href="https://dex.chaossnail.com/" target="_blank" rel="noopener">Open ChaosSwap</a>
+        </div>
+        <p class="note" id="addNote">Free to try: grab gas from the <a href="https://faucet.chaossnail.com/" target="_blank" rel="noopener">faucet</a>.</p>
+      </div>
+
+      <aside class="live" aria-label="Live network stats">
+        <div class="live-head">
+          <span>ChaosSnail network</span>
+          <span class="pill"><span class="dot"></span><span id="liveState">Connecting…</span></span>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Latest block</span><b id="sBlock">—</b></div>
+          <div class="stat"><span>Block time</span><b id="sTime">—</b></div>
+          <div class="stat"><span>Transactions</span><b id="sTx">—</b></div>
+          <div class="stat"><span>Wallets</span><b id="sWallets">—</b></div>
+        </div>
+        <div class="live-sub">ChaosSwap</div>
+        <div class="stats">
+          <div class="stat"><span>DEX liquidity</span><b id="sTvl">—</b></div>
+          <div class="stat"><span>24h volume</span><b id="sVol">—</b></div>
+        </div>
+        <div class="markets" id="markets"></div>
+        <a class="live-link" href="https://explorer.chaossnail.com/" target="_blank" rel="noopener">View in explorer &rarr;</a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ECOSYSTEM -->
+  <section class="section" id="ecosystem">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">Ecosystem</span>
+        <h2>Everything live on ChaosSnail</h2>
+        <p>One chain, a growing set of apps. All of them work with MetaMask and wXCL.</p>
+      </div>
+      <div class="cards">
+        <a class="card card-feature" href="https://dex.chaossnail.com/" target="_blank" rel="noopener">
+          <div class="card-ico"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></div>
+          <span class="tag">DEX</span>
+          <h3>ChaosSwap</h3>
+          <p>Swap any ChaosSnail token, add liquidity and earn 0.3% of every trade in your pool. Live charts and trade history built in.</p>
+          <span class="cta">Trade now &rarr;</span>
+        </a>
+        <a class="card" href="https://dex.chaossnail.com/#pools" target="_blank" rel="noopener">
+          <div class="card-ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 10l7-7 7 7"/></svg></div>
+          <span class="tag">Earn</span>
+          <h3>Farms</h3>
+          <p>Stake your liquidity tokens to earn extra token rewards every second, on top of trading fees. Unstake any time.</p>
+          <span class="cta">See farms &rarr;</span>
+        </a>
+        <a class="card" href="https://dex.chaossnail.com/#launch" target="_blank" rel="noopener">
+          <div class="card-ico"><svg viewBox="0 0 24 24"><path d="M12 2c3 3 4 7 3 11l-3 3-3-3c-1-4 0-8 3-11zM9 16l-3 5M15 16l3 5"/></svg></div>
+          <span class="tag">Create</span>
+          <h3>Token launcher</h3>
+          <p>Name it, set the supply, launch. Fixed supply, no owner powers, source verified on the explorer automatically.</p>
+          <span class="cta">Launch a token &rarr;</span>
+        </a>
+        <a class="card" href="https://projectxcl.com/?page_id=149" target="_blank" rel="noopener">
+          <div class="card-ico"><svg viewBox="0 0 24 24"><path d="M3 17c4-8 14-8 18 0M3 17h18M8 17v-4M16 17v-4M12 17v-6"/></svg></div>
+          <span class="tag">Unwrap</span>
+          <h3>Unwrap wXCL</h3>
+          <p>New bridge deposits are paused: do not send XCL to a deposit address. Unwrap wXCL 1:1 to XCL until April 4, 2027.</p>
+          <span class="cta">How to unwrap &rarr;</span>
+        </a>
+        <a class="card" href="https://explorer.chaossnail.com/" target="_blank" rel="noopener">
+          <div class="card-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></div>
+          <span class="tag">Explore</span>
+          <h3>Explorer</h3>
+          <p>Blocks, transactions, tokens and verified contracts, powered by Blockscout.</p>
+          <span class="cta">Open explorer &rarr;</span>
+        </a>
+        <a class="card" href="https://faucet.chaossnail.com/" target="_blank" rel="noopener">
+          <div class="card-ico"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/></svg></div>
+          <span class="tag">Gas</span>
+          <h3>Faucet</h3>
+          <p>Get a little CHAOS to pay for gas so you can start using ChaosSnail right away.</p>
+          <span class="cta">Get CHAOS &rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- NETWORK -->
+  <section class="section" id="network">
+    <div class="wrap net-grid">
+      <div>
+        <span class="kicker">Network</span>
+        <h2>Add ChaosSnail to your wallet</h2>
+        <p class="muted">One click with MetaMask, Base Wallet or any EVM wallet in your browser. On mobile, open this page in your wallet's built-in browser, or add the network by hand with the details here.</p>
+        <button class="btn" id="addNet2">Add ChaosSnail to MetaMask</button>
+        <ol class="steps">
+          <li><b>Manual setup:</b> open your wallet's network settings and choose <em>Add network</em>.</li>
+          <li>Copy in the details from this panel and save.</li>
+          <li>Switch to ChaosSnail, then grab gas from the faucet.</li>
+        </ol>
+      </div>
+      <div class="netcard">
+        <div class="row"><span>Network name</span><code>ChaosSnail</code><button class="copy" data-copy="ChaosSnail" aria-label="Copy network name">Copy</button></div>
+        <div class="row"><span>RPC URL</span><code>https://rpc.chaossnail.com</code><button class="copy" data-copy="https://rpc.chaossnail.com" aria-label="Copy RPC URL">Copy</button></div>
+        <div class="row"><span>Chain ID</span><code>13371337</code><button class="copy" data-copy="13371337" aria-label="Copy chain ID">Copy</button></div>
+        <div class="row"><span>Currency symbol</span><code>CHAOS</code><button class="copy" data-copy="CHAOS" aria-label="Copy currency symbol">Copy</button></div>
+        <div class="row"><span>Block explorer</span><code>https://explorer.chaossnail.com</code><button class="copy" data-copy="https://explorer.chaossnail.com" aria-label="Copy explorer URL">Copy</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker">How it works</span>
+        <h2>Two layers, one asset</h2>
+        <p>XCL secures value on its own proof-of-work chain. ChaosSnail adds EVM speed on top. New bridge deposits are paused; existing wXCL can be unwrapped to XCL.</p>
+      </div>
+      <ol class="flow">
+        <li><span class="n">01</span><h3>Hold XCL</h3><p>Mine or acquire XCL on the Project Excelsior base chain.</p></li>
+        <li><span class="n">02</span><h3>Use it</h3><p>Trade on ChaosSwap, provide liquidity, farm rewards or launch your own token.</p></li>
+        <li><span class="n">03</span><h3>Unwrap</h3><p>Unwrap wXCL 1:1 to XCL on the base chain until April 4, 2027. After that, by request through dev@projectxcl.com.</p></li>
+      </ol>
+      <div class="badges">
+        <span>EVM-compatible</span><span>~2s blocks</span><span>MetaMask friendly</span><span>Blockscout explorer</span><span>1:1 wXCL unwrap</span><span>Uniswap V2 DEX</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUILD -->
+  <section class="section" id="build">
+    <div class="wrap build">
+      <div>
+        <span class="kicker">For builders</span>
+        <h2>Ship on ChaosSnail</h2>
+        <p class="muted">It's a standard EVM chain: Hardhat, Foundry, Remix and ethers.js all work unchanged. Point them at the RPC and deploy.</p>
+        <ul class="ticks">
+          <li><b>Verify contracts</b> on the explorer so users can read your source.</li>
+          <li><b>Use ChaosSwap</b> as your liquidity layer: Router <code class="inl">0xDf3d…8fc7</code>, Factory <code class="inl">0x097c…195E</code>.</li>
+          <li><b>Read prices</b> from the public ChaosSwap API: pairs, tokens, trades and candles.</li>
+          <li><b>Compile for Istanbul</b> (Solidity ≤ 0.8.19, or set <code class="inl">evmVersion</code>), since the chain doesn't support PUSH0 yet.</li>
+        </ul>
+        <div class="actions">
+          <a class="btn btn-ghost" href="https://dex.chaossnail.com/api/pairs" target="_blank" rel="noopener">Price API</a>
+          <a class="btn btn-ghost" href="https://explorer.chaossnail.com/" target="_blank" rel="noopener">Explorer</a>
+        </div>
+      </div>
+      <pre class="code" aria-label="Hardhat network example"><code><span class="c">// hardhat.config.js</span>
+networks: {
+  chaossnail: {
+    url: <span class="s">"https://rpc.chaossnail.com"</span>,
+    chainId: <span class="n">13371337</span>,
+    accounts: [process.env.PRIVATE_KEY],
+  },
+},
+solidity: {
+  version: <span class="s">"0.8.19"</span>,
+  settings: { evmVersion: <span class="s">"istanbul"</span> },
+},</code></pre>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section">
+    <div class="wrap cta-box">
+      <h2>Ready to get chaotic?</h2>
+      <p>Add the network, grab some gas, and make your first swap in a couple of minutes.</p>
+      <div class="actions center">
+        <button class="btn" id="addNet3">Add to MetaMask</button>
+        <a class="btn btn-ghost" href="https://faucet.chaossnail.com/" target="_blank" rel="noopener">Get CHAOS</a>
+        <a class="btn btn-ghost" href="https://dex.chaossnail.com/" target="_blank" rel="noopener">Open ChaosSwap</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <img src="https://explorer.chaossnail.com/brand/logo-dark.svg" alt="ChaosSnail" width="118" height="26">
+      <p>The EVM L2 for <a href="https://projectxcl.com/" target="_blank" rel="noopener">Project Excelsior (XCL)</a>.</p>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="https://dex.chaossnail.com/" target="_blank" rel="noopener">ChaosSwap</a>
+      <a href="https://projectxcl.com/?page_id=149" target="_blank" rel="noopener">Unwrap wXCL</a>
+      <a href="https://explorer.chaossnail.com/" target="_blank" rel="noopener">Explorer</a>
+      <a href="https://faucet.chaossnail.com/" target="_blank" rel="noopener">Faucet</a>
+      <a href="https://projectxcl.com/" target="_blank" rel="noopener">Project XCL</a>
+    </nav>
+    <div class="copyright">&copy; <span id="yr">2026</span> ChaosSnail is operated by MemeCoins, LLC. All rights reserved.</div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var CHAIN = {
+    chainId: '0xcc07c9', chainName: 'ChaosSnail',
+    nativeCurrency: { name: 'CHAOS', symbol: 'CHAOS', decimals: 18 },
+    rpcUrls: ['https://rpc.chaossnail.com'], blockExplorerUrls: ['https://explorer.chaossnail.com']
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var toastTimer;
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3500); }
+  $('yr').textContent = new Date().getFullYear();
+
+  // menu
+  $('menuBtn').addEventListener('click', function () {
+    var open = document.body.classList.toggle('menu-open');
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.querySelectorAll('#menu a').forEach(function (a) { a.addEventListener('click', function () { document.body.classList.remove('menu-open'); }); });
+
+  // add network
+  async function addNetwork() {
+    if (!window.ethereum) { toast('No browser wallet found. Use the network details below to add it by hand.'); location.hash = 'network'; return; }
+    try {
+      await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN.chainId }] });
+      toast('Switched to ChaosSnail.');
+    } catch (e) {
+      if (e && (e.code === 4902 || /Unrecognized|not been added/i.test(e.message || ''))) {
+        try { await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [CHAIN] }); toast('ChaosSnail added to your wallet.'); }
+        catch (e2) { toast(e2 && e2.code === 4001 ? 'Request cancelled.' : 'Could not add the network.'); }
+      } else { toast(e && e.code === 4001 ? 'Request cancelled.' : 'Could not switch networks.'); }
+    }
+  }
+  ['addNet', 'addNet2', 'addNet3'].forEach(function (id) { $(id).addEventListener('click', addNetwork); });
+
+  // copy buttons
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-copy');
+      (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () {
+        b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1200);
+      }).catch(function () { toast(v); });
+    });
+  });
+
+  // live stats
+  function num(n) {
+    if (n == null || !isFinite(n)) return '—';
+    var a = Math.abs(n);
+    if (a >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+    if (a >= 1e4) return (n / 1e3).toFixed(1) + 'K';
+    if (a >= 1) return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    return a === 0 ? '0' : String(Number(n.toPrecision(3)));
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var WXCL = '0xe0bc89dd2236a8705cdb4d625961c498b0802af0', WCHAOS = '0x7991e025b2d711b1da1c138d25358a1ae234009c';
+  function block() {
+    return fetch('https://rpc.chaossnail.com', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_blockNumber', params: [] }) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        $('sBlock').textContent = parseInt(j.result, 16).toLocaleString();
+        $('liveState').textContent = 'Live'; document.querySelector('.pill').classList.add('ok');
+      }).catch(function () { $('liveState').textContent = 'Offline'; });
+  }
+  function explorer() {
+    fetch('https://explorer.chaossnail.com/api/v2/stats').then(function (r) { return r.json(); }).then(function (s) {
+      if (s.average_block_time) $('sTime').textContent = (s.average_block_time / 1000).toFixed(1) + 's';
+      if (s.total_transactions) $('sTx').textContent = num(Number(s.total_transactions));
+      if (s.total_addresses) $('sWallets').textContent = num(Number(s.total_addresses));
+    }).catch(function () {});
+  }
+  function dex() {
+    fetch('https://dex.chaossnail.com/api/pairs').then(function (r) { return r.json(); }).then(function (pairs) {
+      var live = pairs.filter(function (p) { return (p.tvl_wxcl || 0) >= 0.01; });
+      var tvl = 0, vol = 0;
+      live.forEach(function (p) { tvl += p.tvl_wxcl || 0; vol += p.volume24h_wxcl || 0; });
+      $('sTvl').innerHTML = num(tvl) + ' <small>wXCL</small>';
+      $('sVol').innerHTML = num(vol) + ' <small>wXCL</small>';
+      $('markets').innerHTML = live.slice(0, 3).map(function (p) {
+        var baseIs0 = p.token1.address === WXCL || (p.token0.address !== WXCL && p.token1.address === WCHAOS);
+        var b = baseIs0 ? p.token0 : p.token1, q = baseIs0 ? p.token1 : p.token0;
+        var sym = function (t) { return t.address === WCHAOS ? 'CHAOS' : t.symbol; };
+        var ch = baseIs0 ? p.change24h : (p.change24h > -100 ? 100 / (1 + p.change24h / 100) - 100 : 0);
+        return '<div class="mk"><span><b>' + esc(sym(b)) + '</b> / ' + esc(sym(q)) + '</span><span>' + num(baseIs0 ? p.price0 : p.price1) + '</span><span class="' + (ch >= 0 ? 'up' : 'down') + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(2) + '%</span></div>';
+      }).join('');
+    }).catch(function () {});
+  }
+  block(); explorer(); dex();
+  setInterval(function () { if (!document.hidden) block(); }, 4000);
+  setInterval(function () { if (!document.hidden) { explorer(); dex(); } }, 30000);
+})();
+</script>
+</body>
+</html>
