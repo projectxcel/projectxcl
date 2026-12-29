@@ -14,7 +14,6 @@ $xh_favicon = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4H
   <meta charset="<?php bloginfo('charset'); ?>">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#020d2a">
-  <title>Project Excelsior (XCL): the scrypt coin where your home miner still matters</title>
   <meta name="description" content="Project Excelsior (XCL) is a scrypt proof-of-work coin with a 0% fee pool, no dev fee and published holdings. Mine it with a home ASIC, claim free XCL, and trade it wallet to wallet.">
   <meta property="og:title" content="Project Excelsior (XCL)">
   <meta property="og:description" content="The scrypt coin where your home miner still matters. 0% fee pool, no dev fee, open books.">
@@ -22,7 +21,7 @@ $xh_favicon = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4H
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
-  <?php remove_action('wp_head', '_wp_render_title_tag', 1); wp_head(); ?>
+  <?php $xclh_doc_title = 'Project Excelsior (XCL): the scrypt coin where your home miner still matters'; add_filter('pre_get_document_title', function () use ($xclh_doc_title) { return $xclh_doc_title; }, 99); wp_head(); ?>
   <style>
 :root{
   --bg:#020d2a;--bg2:#05163a;--surface:rgba(10,30,72,.55);--surface-solid:#0a1d45;
