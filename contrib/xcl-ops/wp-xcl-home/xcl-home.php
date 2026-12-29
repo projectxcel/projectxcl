@@ -2,7 +2,7 @@
 /*
  * Plugin Name: XCL Home Page
  * Description: The projectxcl.com homepage and knowledge base in the XCL design (mining, wallets, faucet, Pay with XCL, market, transparency, guides). Kept in a plugin so theme updates can't remove it.
- * Version: 1.3.7
+ * Version: 1.3.8
  * Author: Project Excelsior
  */
 if (!defined('ABSPATH')) exit;

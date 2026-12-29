@@ -391,7 +391,7 @@ body.xclh p{margin:0}
         <div>
           <span class="xh-kicker">Notice</span>
           <h2>XCL is not shutting down. Your coins are safe.</h2>
-          <p>To keep XCL fully self-custody, we're retiring the two services that held coins for people. The tip bot is withdraw-only until <b>March 5, 2027</b>. Bridge deposits are paused, and wXCL can be unwrapped to XCL until <b>April 4, 2027</b>. Missed a date? Email dev@projectxcl.com and we'll still send your coins.</p>
+          <p>To keep XCL fully self-custody, we're retiring the two services that held coins for people. The tip bot is withdraw-only until <b>March 5, 2027</b>. Bridge deposits are paused. Unwrapping wXCL to XCL is guaranteed until <b>April 4, 2027</b>, and we plan to keep it running after that while wXCL is outstanding. Missed a date? Email dev@projectxcl.com and we'll still send your coins.</p>
         </div>
         <div class="xh-actions">
           <a class="xh-btn" href="<?php echo esc_url(xclg_url('tip-bot')); ?>">Withdraw from the tip bot</a>

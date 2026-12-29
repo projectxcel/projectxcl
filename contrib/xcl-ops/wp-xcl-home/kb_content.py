@@ -14,7 +14,7 @@ START = ("Start here", "New to XCL? Five steps from zero to your first XCL.", ""
 </ol>
 
 <div class="xg-note"><b>Before you go further:</b> read <a href="kb:staying-safe">Staying safe</a>. No one from XCL will ever message you first or ask for your recovery phrase.</div>
-<div class="xg-note"><b>Had XCL in the tip bot, or hold wXCL?</b> The tip bot is withdraw-only until March 5, 2027, and wXCL can be unwrapped to XCL until April 4, 2027. See <a href="kb:tip-bot">Tip bot: withdraw your balance</a> and <a href="kb:bridge">Unwrap wXCL to XCL</a>.</div>
+<div class="xg-note"><b>Had XCL in the tip bot, or hold wXCL?</b> The tip bot is withdraw-only until March 5, 2027, and unwrapping wXCL to XCL is guaranteed until April 4, 2027, and we plan to keep it running after that while wXCL is outstanding. See <a href="kb:tip-bot">Tip bot: withdraw your balance</a> and <a href="kb:bridge">Unwrap wXCL to XCL</a>.</div>
 <p>Questions along the way? Ask in the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">XCL Telegram group</a> or the <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord server</a>, and follow <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a> on X for news.</p>
 """)
 
@@ -260,8 +260,8 @@ goto loop</pre>
 <p>Always confirm payments on your own server using the signed webhook or the invoice API. Never trust a "paid" message from the customer's browser.</p>
 """),
 
-"bridge": ("Unwrap wXCL to XCL", "Bridge deposits are paused. Unwrap wXCL to XCL 1:1 until April 4, 2027.", """
-<p class="xg-lead">XCL itself is not changing. New XCL → wXCL bridge deposits are paused, and every wXCL can still be unwrapped to XCL, one for one, <b>until April 4, 2027</b>. After that, unwrapping is by request through <a href="mailto:dev@projectxcl.com">dev@projectxcl.com</a>.</p>
+"bridge": ("Unwrap wXCL to XCL", "Bridge deposits are paused. Unwrapping wXCL to XCL 1:1 is guaranteed until April 4, 2027, and planned to continue after.", """
+<p class="xg-lead">XCL itself is not changing. New XCL → wXCL bridge deposits are paused, and every wXCL can still be unwrapped to XCL, one for one. Unwrapping is <b>guaranteed until April 4, 2027</b>, and we plan to keep it running after that while wXCL is outstanding. If it ever stops, you can unwrap by emailing <a href="mailto:dev@projectxcl.com">dev@projectxcl.com</a>.</p>
 <div class="xg-note"><b>Please don't send XCL to a bridge deposit address.</b> Nothing new is minted. If you already did, email <a href="mailto:dev@projectxcl.com">dev@projectxcl.com</a> with the transaction ID and we'll return it.</div>
 <h2>wXCL in a ChaosSwap pool?</h2>
 <p>Remove your liquidity first: open <a href="https://dex.chaossnail.com/" target="_blank" rel="noopener">dex.chaossnail.com</a>, connect the wallet you added liquidity from, open your position under <i>Pool</i> and remove 100%. Your wXCL and the other token come back to your wallet. You need a little CHAOS for gas.</p>
@@ -366,7 +366,7 @@ Anything else using the XCL name, including look-alike usernames, is not us.</li
 <h2>Is XCL on an exchange?</h2>
 <p>Not on a centralized exchange. XCL trades wallet to wallet with atomic swaps on the <a href="https://dex.gleec.com/" target="_blank" rel="noopener">Gleec DEX</a>. You can also get XCL from the faucet, by mining, through bounties, or from other people.</p>
 <h2>What is happening to the tip bot and the bridge?</h2>
-<p>XCL is not shutting down. We're retiring the two services that held coins for people, to keep XCL fully self-custody. The tip bot is withdraw-only until March 5, 2027 (<a href="kb:tip-bot">how to withdraw</a>). Bridge deposits are paused, and wXCL can be unwrapped to XCL until April 4, 2027 (<a href="kb:bridge">how to unwrap</a>). Missed a date? Email dev@projectxcl.com and we'll still send your coins.</p>
+<p>XCL is not shutting down. We're retiring the two services that held coins for people, to keep XCL fully self-custody. The tip bot is withdraw-only until March 5, 2027 (<a href="kb:tip-bot">how to withdraw</a>). Bridge deposits are paused. Unwrapping wXCL to XCL is guaranteed until April 4, 2027, and we plan to keep it running after that while wXCL is outstanding (<a href="kb:bridge">how to unwrap</a>). Missed a date? Email dev@projectxcl.com and we'll still send your coins.</p>
 <h2>Do I need to buy anything?</h2>
 <p>No. A normal computer can mine XCL, and the faucet gives free XCL every day.</p>
 <h2>Who holds the most XCL?</h2>

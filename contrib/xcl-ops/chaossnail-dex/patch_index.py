@@ -3,7 +3,7 @@
 import sys
 p = sys.argv[1]
 h = open(p, encoding='utf-8').read()
-NOTICE = '<div class="bridge-notice" role="alert" style="margin:0 0 14px;padding:12px 14px;border:1px solid #f5b942;border-radius:10px;background:rgba(245,185,66,.12);font-size:14px;line-height:1.5"><strong>New XCL to wXCL bridge deposits are paused.</strong> Do not send XCL to any bridge deposit address. Nothing new is minted. wXCL can be unwrapped 1:1 to XCL until April 4, 2027; after that, unwrapping is by request through <a href="mailto:dev@projectxcl.com">dev@projectxcl.com</a>. If you already sent XCL to a bridge deposit address, email dev@projectxcl.com with the transaction ID. <a href="https://projectxcl.com/?page_id=149" target="_blank" rel="noopener">More info</a></div>'
+NOTICE = '<div class="bridge-notice" role="alert" style="margin:0 0 14px;padding:12px 14px;border:1px solid #f5b942;border-radius:10px;background:rgba(245,185,66,.12);font-size:14px;line-height:1.5"><strong>New XCL to wXCL bridge deposits are paused.</strong> Do not send XCL to any bridge deposit address. Nothing new is minted. Unwrapping wXCL 1:1 to XCL is guaranteed until April 4, 2027, and we plan to keep it running after that while wXCL is outstanding. If it ever stops, unwrap by emailing <a href="mailto:dev@projectxcl.com">dev@projectxcl.com</a>. If you already sent XCL to a bridge deposit address, email dev@projectxcl.com with the transaction ID. <a href="https://projectxcl.com/?page_id=149" target="_blank" rel="noopener">More info</a></div>'
 def R(a, b):
     global h
     n = h.count(a)
