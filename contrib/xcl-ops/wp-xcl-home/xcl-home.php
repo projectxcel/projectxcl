@@ -2,7 +2,7 @@
 /*
  * Plugin Name: XCL Home Page
  * Description: The projectxcl.com homepage and knowledge base in the XCL design (mining, wallets, faucet, Pay with XCL, market, transparency, guides). Kept in a plugin so theme updates can't remove it.
- * Version: 1.3.3
+ * Version: 1.3.4
  * Author: Project Excelsior
  */
 if (!defined('ABSPATH')) exit;
@@ -121,6 +121,27 @@ add_shortcode('xcl_kb_index', function () {
 });
 
 add_action('init', function () { add_post_type_support('page', 'excerpt'); });
+
+// Nostr NIP-05: lets the Project XCL Nostr account show as xcl@projectxcl.com.
+// Public keys only (hex form of the account's npub).
+function xclh_nostr_names() {
+    return array(
+        'xcl' => '5fd471fd4e34164e6e031163dd9911ad1eec6f1b22bb796d6940c773436612db',
+        '_'   => '5fd471fd4e34164e6e031163dd9911ad1eec6f1b22bb796d6940c773436612db',
+    );
+}
+add_action('parse_request', function () {
+    $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+    if (rtrim((string) $path, '/') !== '/.well-known/nostr.json') return;
+    $names = xclh_nostr_names();
+    $want = isset($_GET['name']) ? strtolower(sanitize_text_field(wp_unslash($_GET['name']))) : '';
+    $out = ($want !== '' && isset($names[$want])) ? array($want => $names[$want]) : ($want === '' ? $names : array());
+    nocache_headers();
+    header('Access-Control-Allow-Origin: *');
+    header('Content-Type: application/json; charset=utf-8');
+    echo wp_json_encode(array('names' => (object) $out));
+    exit;
+}, 0);
 
 add_filter('theme_page_templates', function ($templates) {
   $templates[XCL_HOME_TEMPLATE] = 'XCL Home (2026)';
