@@ -359,6 +359,7 @@ Anything else using the XCL name, including look-alike usernames, is not us.</li
 <tr><td>Explorer</td><td><a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">explorer.projectxcl.com</a></td></tr>
 <tr><td>Pools</td><td><a href="https://pool.projectxcl.com/" target="_blank" rel="noopener">pool.projectxcl.com</a> (official), <a href="https://koboldpool.com/xcl/" target="_blank" rel="noopener">Kobold Pool</a>, <a href="https://zalmex.online/" target="_blank" rel="noopener">Zalmex</a> and <a href="https://theminershaven.org/coins/xcl/" target="_blank" rel="noopener">The Miners Haven</a> (independent)</td></tr>
 <tr><td>Mining calculator</td><td><a href="https://kissmyhash.com/coins/xcl-project-excelsior" target="_blank" rel="noopener">Kiss My Hash</a> (independent: difficulty, expected XCL per GH/s, pools)</td></tr>
+<tr><td>Pool tracker</td><td><a href="https://miningchamp.com/coin/project-excelsior" target="_blank" rel="noopener">MiningChamp</a> (independent: pools and hashrate)</td></tr>
 </table>
 """),
 

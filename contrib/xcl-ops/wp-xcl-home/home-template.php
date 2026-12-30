@@ -715,6 +715,7 @@ body.xclh p{margin:0}
       <a class="xh-brand" href="<?php echo esc_url(home_url('/')); ?>"><img src="<?php echo $xh_logo_small; ?>" alt="" width="30" height="30"><span class="xh-brand-text"><b>Project Excelsior</b><small>XCL &middot; scrypt proof-of-work</small></span></a>
       <p>The scrypt coin where your home miner still matters. 0% fee pool, no dev fee, open books.</p>
       <p class="xh-social"><a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram</a> &middot; <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord</a> &middot; <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">X</a> &middot; <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a></p>
+      <p class="xh-tracked" style="margin-top:14px"><a href="https://miningchamp.com/coin/project-excelsior" target="_blank" rel="noopener noreferrer" title="Tracked on MiningChamp"><img src="https://miningchamp.com/brand/badge-tracked-dark.svg" alt="Tracked on MiningChamp" height="44" style="height:44px;width:auto"></a></p>
     </div>
     <div>
       <h4>Learn</h4>
