@@ -29,7 +29,7 @@ Staged December 31, 2026 from legal's website handoff. **Nothing here goes live 
 ## Before publishing
 
 1. Agreement signed (Jason confirms).
-2. projectxcl.ai explanations: checked December 31, 2026. The site's must-use plugin forwards the request to the xcl-ai service on xclnode (`/opt/xcl-ai/server.js`, behind bridgecall.projectxcl.com), which calls OpenAI's API. Neither stores requests; the visitor's IP stays with the projectxcl.ai web server. Note for legal: this service, like the Android wallet's bridge calls, runs on the bridge server (xclnode).
+2. projectxcl.ai explanations: checked December 31, 2026. The site's must-use plugin forwards the request to the xcl-ai service on xclnode (`/opt/xcl-ai/server.js`, behind bridgecall.projectxcl.com), which calls OpenAI's API. Neither stores requests; the visitor's IP stays with the projectxcl.ai web server. This service and the snapshot run on xclnode, the same droplet as the MemeCoins bridge, and will stay there (Jason, December 31, 2026). When the bridge is retired, retire only the bridge services, not the droplet.
 3. Create the legal@projectxcl.com mailbox (Jason confirmed it should be used).
 4. Set log retention to match the text: `MaxRetentionSec=30day` in journald on xcl-pool (journals currently go back to December 5, 2026) and the other droplets.
 5. Texas attorney review of the Terms and Privacy (Jason: yes).
