@@ -29,7 +29,7 @@ Staged December 31, 2026 from legal's website handoff. **Nothing here goes live 
 ## Before publishing
 
 1. Agreement signed (Jason confirms).
-2. Fill in `[AI provider, to be confirmed]` for projectxcl.ai. Its code is the must-use plugin "ProjectXCL.ai Snapshot + Intelligence (MU)" in `wp-content/mu-plugins` on HostGator, which WordPress won't display.
+2. projectxcl.ai explanations: OpenAI's API (Jason confirmed in his OpenAI account, December 31, 2026). Still unknown: whether the must-use plugin logs requests or IP addresses; check `wp-content/mu-plugins` in cPanel before publishing.
 3. Create the legal@projectxcl.com mailbox (Jason confirmed it should be used).
 4. Set log retention to match the text: `MaxRetentionSec=30day` in journald on xcl-pool (journals currently go back to December 5, 2026) and the other droplets.
 5. Texas attorney review of the Terms and Privacy (Jason: yes).
