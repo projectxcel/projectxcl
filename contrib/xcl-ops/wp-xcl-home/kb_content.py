@@ -260,6 +260,8 @@ goto loop</pre>
 <h2>Run it yourself</h2>
 <p>Pay with XCL is open source and self-hosted: you run the service next to your own XCL node, so payments land in your own wallet. Follow the <a href="https://github.com/projectxcl/projectxcl/blob/master/contrib/xcl-ops/pay/SELF-HOSTING.md" target="_blank" rel="noopener">self-hosting guide</a>. Questions? Ask <a href="https://t.me/Projectxcldev" target="_blank" rel="noopener">@Projectxcldev</a>.</p>
 <p>Always confirm payments on your own server using the signed webhook or the invoice API. Never trust a "paid" message from the customer's browser.</p>
+
+<div class="xg-note">Pay with XCL is self-hosted, open-source software. You run it on your own server, and payments go directly to your own wallet. Project XCL, LLC never holds merchant or customer funds. <a href="https://projectxcl.com/?page_id=123">Terms</a> &middot; <a href="https://projectxcl.com/?page_id=3">Privacy</a></div>
 """),
 
 "bridge": ("Unwrap wXCL to XCL", "Bridge deposits are paused. Unwrapping wXCL to XCL 1:1 is guaranteed until April 4, 2027, and planned to continue after.", """
