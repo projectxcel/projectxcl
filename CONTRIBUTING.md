@@ -4,6 +4,7 @@ Contributing to XCL Core
 XCL is a small, community-run project, and every kind of help counts: code,
 testing, guides, translations, running nodes and pools, and good bug reports.
 Useful work can be paid from the [bounty board](https://community.projectxcl.com/#bounties).
+Bounties are paid in XCL only, after the work is merged and live. We don't pay in advance, for previews, or in other currencies.
 
 Ways to help
 ------------
