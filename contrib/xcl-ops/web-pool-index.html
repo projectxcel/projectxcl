@@ -198,9 +198,13 @@ async function loadPayments(){
     t.innerHTML='<tr><th>Address</th><th>Amount</th><th>Transaction</th><th>When</th></tr>'+p.map(x=>`<tr><td class="mono"><a href="${EXP}/address/${esc(x.address)}" target="_blank" rel="noopener">${esc(short(x.address))}</a></td><td>${num(x.amount,4)} XCL</td><td class="mono"><a href="${EXP}/tx/${esc(x.transactionConfirmationData)}" target="_blank" rel="noopener">${esc(short(x.transactionConfirmationData,8))}</a></td><td>${ago(x.created)}</td></tr>`).join('');
   }catch(e){t.innerHTML='<tr><td class="empty">Couldn\'t load payments.</td></tr>'}
 }
+let latestLookup=0;
 async function lookup(a){
-  a=a.trim(); if(!a)return; $('m-msg').textContent='Loading…';
+  a=a.trim(); if(!a)return;
+  const request=++latestLookup;
+  $('m-msg').textContent='Loading…';
   try{const m=await j(API+'/miners/'+encodeURIComponent(a));
+    if(request!==latestLookup)return;
     const w=(m.performance&&m.performance.workers)||{}; const names=Object.keys(w);
     const tot=names.reduce((s,n)=>s+(w[n].hashrate||0),0);
     $('m-hr').textContent=hr(tot); $('m-workers').textContent=names.length+' worker'+(names.length===1?'':'s')+' online';
@@ -210,7 +214,10 @@ async function lookup(a){
     $('mine').style.display='block'; $('m-msg').textContent='';
     try{localStorage.setItem('xclpool.addr',a)}catch(e){}
     history.replaceState(null,'','#lookup?a='+encodeURIComponent(a));
-  }catch(e){$('mine').style.display='none';$('m-msg').textContent='No shares from this address yet. Once your miner submits work, stats show up within a minute.'}
+  }catch(e){
+    if(request!==latestLookup)return;
+    $('mine').style.display='none';$('m-msg').textContent='No shares from this address yet. Once your miner submits work, stats show up within a minute.';
+  }
 }
 $('lookup-form').addEventListener('submit',e=>{e.preventDefault();lookup($('addr').value)});
 document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{const t=b.parentElement.innerText.replace(/^Copy\n?/,'');navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)})}));
