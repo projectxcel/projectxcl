@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MemeCoins, LLC · Operator of Project XCL and ChaosSnail</title>
+<title>MemeCoins, LLC · Infrastructure for small proof-of-work coins</title>
 <meta name="description" content="MemeCoins, LLC is the Wyoming company that builds and operates Project XCL, a scrypt proof-of-work coin, and ChaosSnail, its EVM sidechain.">
 <link rel="canonical" href="https://memecoinsllc.com/">
 <style>
@@ -38,6 +38,14 @@ h2{font-size:24px;margin:0 0 8px;letter-spacing:-.2px}
 .list li{padding-left:22px;position:relative;color:var(--muted)}
 .list li b{color:var(--text);font-weight:600}
 .list li:before{content:"";position:absolute;left:0;top:10px;width:8px;height:8px;border-radius:2px;background:var(--accent2)}
+.sub-h{margin:32px 0 14px;font-size:18px}
+ol.list{counter-reset:step}
+ol.list li{counter-increment:step;padding-left:30px}
+ol.list li:before{content:counter(step);top:1px;width:20px;height:20px;border-radius:50%;font-size:12px;font-weight:700;line-height:20px;text-align:center;color:var(--bg)}
+.grid + .sub-h{margin-top:36px}
+#services .list + .sub{margin-top:24px}
+#services .grid,#services ul.list{grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))}
+#services ol.list{grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
 .fact{border-left:2px solid var(--line);padding-left:14px}
 .fact .k{color:var(--dim);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
@@ -58,6 +66,7 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-betwe
   <div class="wrap bar">
     <a class="brand" href="/">MemeCoins, LLC <span>· Wyoming</span></a>
     <nav>
+      <a href="#services">Services</a>
       <a href="#operate">What we operate</a>
       <a href="#how">How we work</a>
       <a href="#company">Company</a>
@@ -69,14 +78,54 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-betwe
 <main>
   <div class="wrap hero">
     <p class="eyebrow">Operator of Project XCL and ChaosSnail</p>
-    <h1>We build and run open-source infrastructure for Project XCL.</h1>
-    <p class="lead">MemeCoins, LLC is the Wyoming company behind Project XCL (Project Excelsior), a scrypt proof-of-work coin built so home miners still matter, and ChaosSnail, its EVM sidechain. We maintain the code and operate the public services around it.</p>
+    <h1>We build and run the infrastructure small coins need.</h1>
+    <p class="lead">MemeCoins, LLC is the Wyoming company behind Project XCL (Project Excelsior), a scrypt proof-of-work coin built so home miners still matter, and ChaosSnail, its EVM sidechain. We built XCL's pool, explorer, faucet, wallets and DEX listings ourselves. Now we offer the same work to other meme coins and altcoins.</p>
   </div>
+
+  <section id="services">
+    <div class="wrap">
+      <h2>Services for coin teams</h2>
+      <p class="sub">Fixed-price work for meme coins and altcoins, quoted per project and paid in US dollars. Everything we offer is running on Project XCL today, so you can see it working before you ask.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Coin launch and revival</h3>
+          <p>A public mining pool, a refreshed block explorer, a faucet and listings on mining trackers. The full package adds SLIP-44 registration, DEX listing pull requests, an Android wallet build and a guide site.</p>
+        </div>
+        <div class="card">
+          <h3>Hosted mining pools</h3>
+          <p>A public pool for your scrypt or SHA-256 coin, run on our servers, with payouts, stats and a public status page. Priced monthly or as a pool fee.</p>
+        </div>
+        <div class="card">
+          <h3>Nodes and Electrum servers</h3>
+          <p>Public nodes and ElectrumX servers for your coin, so wallets and DEXs have reliable servers to connect to.</p>
+        </div>
+        <div class="card">
+          <h3>Self-hosted crypto payments</h3>
+          <p>Setup help and support for Pay with XCL, the open-source checkout that sends payments straight to your own wallet.</p>
+        </div>
+      </div>
+      <h3 class="sub-h">How it works</h3>
+      <ol class="list">
+        <li><b>Tell us about your coin.</b> Email us the chain, the code repository and what you need.</li>
+        <li><b>Get a fixed quote.</b> We reply with the scope, the price and a timeline.</li>
+        <li><b>Sign and pay.</b> A short written agreement, then an invoice in US dollars.</li>
+        <li><b>We build and hand over.</b> You get the running service, the logins it needs and a short guide.</li>
+      </ol>
+      <h3 class="sub-h">Who we work with</h3>
+      <ul class="list">
+        <li>Coins with a working chain and public source code.</li>
+        <li>No presales, no token sales on our behalf, and no forks of other projects without credit.</li>
+        <li>We build infrastructure only. We don't promote coins, support prices, guarantee listings or hold anyone's funds.</li>
+        <li>We turn down any project we wouldn't run ourselves.</li>
+      </ul>
+      <p class="sub">To start, email <a href="mailto:dev@projectxcl.com?subject=Services%20inquiry">dev@projectxcl.com</a> with "Services" in the subject.</p>
+    </div>
+  </section>
 
   <section id="operate">
     <div class="wrap">
       <h2>What we operate</h2>
-      <p class="sub">Every service below is run by MemeCoins, LLC. The code for each is public on GitHub.</p>
+      <p class="sub">Our own work, and the best example of what we offer. Every service below is run by MemeCoins, LLC, and the code for each is public on GitHub.</p>
       <div class="grid">
         <div class="card">
           <h3>Project XCL</h3>
@@ -100,7 +149,7 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-betwe
         </div>
         <div class="card">
           <h3>ChaosSnail</h3>
-          <p>An EVM sidechain for XCL, with a bridge for wXCL, an explorer and a gas faucet.</p>
+          <p>An EVM sidechain for XCL, with wXCL unwrapping, an explorer and a gas faucet.</p>
           <a href="https://chaossnail.com">chaossnail.com →</a>
         </div>
         <div class="card">
@@ -115,13 +164,14 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-betwe
   <section id="how">
     <div class="wrap">
       <h2>How we work</h2>
-      <p class="sub">The same rules apply to everything we run.</p>
+      <p class="sub">The same rules apply to everything we run, for us and for clients.</p>
       <ul class="list">
         <li><b>Open source.</b> The node, wallets, pool tools and websites are published on <a href="https://github.com/projectxcl">GitHub</a>.</li>
         <li><b>No dev fee.</b> Block rewards go entirely to miners.</li>
         <li><b>Published coin policy.</b> The team's holdings and the limits on selling them are public on the <a href="https://community.projectxcl.com">transparency page</a>.</li>
         <li><b>No price promises.</b> We don't predict prices, promise profits or announce listings before they happen.</li>
         <li><b>Signed releases.</b> XCL Core releases are signed with the Project Excelsior Developers PGP key.</li>
+        <li><b>No custody.</b> We never hold coins or money for anyone. Payments go straight to wallets their owners control.</li>
         <li><b>Responsible disclosure.</b> Security reports go through <a href="https://github.com/projectxcl/projectxcl/security">GitHub</a>, with a bounty for valid findings.</li>
       </ul>
     </div>
@@ -144,9 +194,9 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-betwe
   <section id="contact">
     <div class="wrap">
       <h2>Contact</h2>
-      <p class="sub">For business, listings and press, email <a href="mailto:dev@projectxcl.com">dev@projectxcl.com</a>. For help with mining or wallets, the community answers fastest on <a href="https://t.me/projectxcl">Telegram</a> and <a href="https://discord.gg/yc9zTTuB73">Discord</a>. We will never message you first or ask for your recovery words.</p>
+      <p class="sub">For services, business, listings and press, email <a href="mailto:dev@projectxcl.com">dev@projectxcl.com</a>. For help with mining or wallets, the community answers fastest on <a href="https://t.me/projectxcl">Telegram</a> and <a href="https://discord.gg/yc9zTTuB73">Discord</a>. We will never message you first or ask for your recovery words.</p>
       <p class="sub">Mail: MemeCoins, LLC, 1621 Central Ave #8137, Cheyenne, WY 82001</p>
-      <div class="note">XCL, wXCL and CHAOS are experimental, open-source software and digital assets. Nothing on this site or on the sites we operate is investment, financial or legal advice. Our software and services are provided as they are, without warranty. Their value can go to zero, so only use what you can afford to lose.</div>
+      <div class="note">XCL, wXCL and CHAOS are experimental, open-source software and digital assets. Nothing on this site or on the sites we operate is investment, financial or legal advice. Our open-source software is provided as it is, without warranty; client work is covered by its written agreement. Their value can go to zero, so only use what you can afford to lose.</div>
     </div>
   </section>
 </main>
