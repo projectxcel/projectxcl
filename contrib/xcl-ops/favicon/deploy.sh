@@ -2,7 +2,7 @@
 # Usage: bash deploy.sh <commit>
 set -euo pipefail
 C="${1:?commit}"
-BASE="https://raw.githubusercontent.com/projectxcel/projectxcl/$C/contrib/xcl-ops/favicon"
+BASE="https://raw.githubusercontent.com/projectxcl/projectxcl/$C/contrib/xcl-ops/favicon"
 TAGS='<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">'
 TMP=$(mktemp -d); BK="/root/favicon-backup-$(date +%Y%m%d)"; mkdir -p "$BK"
 for f in favicon.ico favicon-32.png icon-192.png apple-touch-icon.png; do curl -fsSL "$BASE/$f" -o "$TMP/$f"; done

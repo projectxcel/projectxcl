@@ -476,7 +476,7 @@ body.xclh p{margin:0}
           <p>A multi-coin pool run by The Miners Haven, not by Project XCL. PPLNS on theminershaven.org:3931 (3932 for large rigs), solo on port 3941 (3942 for large rigs). Test with a small amount first.</p>
           <span class="xh-card-cta">Open The Miners Haven &rarr;</span>
         </a>
-        <a class="xh-card" href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">
+        <a class="xh-card" href="https://github.com/projectxcl/projectxcl/releases/latest" target="_blank" rel="noopener">
           <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></span>
           <span class="xh-card-tag">Core v0.21.7.3</span>
           <h3>Wallet &amp; node</h3>
@@ -620,7 +620,7 @@ body.xclh p{margin:0}
             <tr><td>X (Twitter)</td><td><a href="https://x.com/ProjectXCL" target="_blank" rel="noopener"><b>@ProjectXCL</b></a></td></tr>
             <tr><td>Telegram tip bot</td><td><a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener"><b>@XCLTIPBOT</b></a></td></tr>
             <tr><td>Discord tip bot</td><td><b>XCL Tip Bot</b>, only inside the official Discord server</td></tr>
-            <tr><td>Code &amp; downloads</td><td><a href="https://github.com/projectxcel" target="_blank" rel="noopener">github.com/projectxcel</a></td></tr>
+            <tr><td>Code &amp; downloads</td><td><a href="https://github.com/projectxcl" target="_blank" rel="noopener">github.com/projectxcl</a></td></tr>
           </table>
           <ul class="xh-safe-rules">
             <li>No one from XCL will ever message you first or ask for your seed words, private keys or passwords. Not even @Projectxcldev.</li>
@@ -653,7 +653,7 @@ body.xclh p{margin:0}
           <p>Blocks, transactions and balances on the XCL chain. Confirm any payment yourself.</p>
           <span class="xh-card-cta">Open explorer &rarr;</span>
         </a>
-        <a class="xh-card" href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">
+        <a class="xh-card" href="https://github.com/projectxcl/projectxcl/releases/latest" target="_blank" rel="noopener">
           <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span>
           <span class="xh-card-tag">Core v0.21.7.3</span>
           <h3>XCL Wallets &amp; Node</h3>
@@ -714,7 +714,7 @@ body.xclh p{margin:0}
     <div class="xh-footer-brand">
       <a class="xh-brand" href="<?php echo esc_url(home_url('/')); ?>"><img src="<?php echo $xh_logo_small; ?>" alt="" width="30" height="30"><span class="xh-brand-text"><b>Project Excelsior</b><small>XCL &middot; scrypt proof-of-work</small></span></a>
       <p>The scrypt coin where your home miner still matters. 0% fee pool, no dev fee, open books.</p>
-      <p class="xh-social"><a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram</a> &middot; <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord</a> &middot; <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">X</a> &middot; <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a></p>
+      <p class="xh-social"><a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram</a> &middot; <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord</a> &middot; <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">X</a> &middot; <a href="https://github.com/projectxcl" target="_blank" rel="noopener">GitHub</a></p>
       <p class="xh-tracked" style="margin-top:14px"><a href="https://miningchamp.com/coin/project-excelsior" target="_blank" rel="noopener noreferrer" title="Tracked on MiningChamp"><img src="https://miningchamp.com/brand/badge-tracked-dark.svg" alt="Tracked on MiningChamp" height="44" style="height:44px;width:auto"></a></p>
     </div>
     <div>
@@ -729,7 +729,7 @@ body.xclh p{margin:0}
       <a href="https://pool.projectxcl.com/" target="_blank" rel="noopener">Mining pool</a>
       <a href="https://faucet.projectxcl.com/" target="_blank" rel="noopener">XCL faucet</a>
       <a href="https://community.projectxcl.com/#bounties" target="_blank" rel="noopener">Bounties</a>
-      <a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">Download XCL Core</a>
+      <a href="https://github.com/projectxcl/projectxcl/releases/latest" target="_blank" rel="noopener">Download XCL Core</a>
     </div>
     <div>
       <h4>Use XCL</h4>
@@ -743,7 +743,7 @@ body.xclh p{margin:0}
       <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">XCL Explorer</a>
       <a href="<?php echo esc_url(xclg_url('tip-bot')); ?>">Tip bot wind-down</a>
       <a href="<?php echo esc_url(xclg_url('bridge')); ?>">Unwrap wXCL</a>
-      <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/projectxcl" target="_blank" rel="noopener">GitHub</a>
       <a href="https://projectxcl.com/?page_id=123">Terms &amp; Disclaimer</a>
       <a href="https://projectxcl.com/?page_id=3">Privacy Policy</a>
       <a href="https://projectxcl.com/?page_id=211">Careers</a>

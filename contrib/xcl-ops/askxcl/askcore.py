@@ -31,7 +31,7 @@ OFFICIAL = """Official links (the only ones you may give):
 - Faucet (free XCL): https://faucet.projectxcl.com
 - Transparency page: https://community.projectxcl.com
 - XCL explorer: https://explorer.projectxcl.com
-- Wallets and code: https://github.com/projectxcel
+- Wallets and code: https://github.com/projectxcl
 - Pay with XCL: https://pay.projectxcl.com
 - ChaosSnail: https://chaossnail.com, explorer https://explorer.chaossnail.com, gas faucet https://faucet.chaossnail.com, DEX https://dex.chaossnail.com
 - Community: Telegram https://t.me/projectxcl, Discord https://discord.gg/yc9zTTuB73, X https://x.com/ProjectXCL

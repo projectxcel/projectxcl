@@ -8,7 +8,7 @@ Thank you for helping keep XCL and its users safe.
 
 Report privately in one of these ways:
 
-1. **GitHub (preferred):** open the [Security tab](https://github.com/projectxcel/projectxcl/security) of this repository and click **Report a vulnerability**. Only the maintainers can see the report.
+1. **GitHub (preferred):** open the [Security tab](https://github.com/projectxcl/projectxcl/security) of this repository and click **Report a vulnerability**. Only the maintainers can see the report.
 2. **Telegram:** message **@Projectxcldev** directly. Say you have a security report, without the details, and we'll agree on a private way to share them.
 
 Please include:
@@ -25,7 +25,7 @@ We aim to acknowledge a report within 3 days and to keep you updated until it's 
 In scope:
 
 - **XCL Core** (this repository): consensus, P2P, RPC, wallet
-- **XCL Wallet for Android** ([projectxcel/androidwallet](https://github.com/projectxcel/androidwallet))
+- **XCL Wallet for Android** ([projectxcel/androidwallet](https://github.com/projectxcl/androidwallet))
 - **Project services:** the mining pool, faucet, Telegram and Discord tip bots, Pay with XCL, the transparency page, the explorer and the bridge API (code in [contrib/xcl-ops](contrib/xcl-ops))
 - **The XCL ⇄ wXCL bridge** and its contracts on ChaosSnail, including the wXCL token `0xe0Bc89DD2236a8705CDb4D625961c498b0802AF0`
 - **Websites** on projectxcl.com and its subdomains, projectxcel.com and projectxcl.ai
@@ -52,4 +52,4 @@ Valid security reports can earn a bounty in XCL from the community wallet. The a
 
 ## Supported versions
 
-Security fixes go into the latest XCL Core release. Please upgrade to the [latest release](https://github.com/projectxcel/projectxcl/releases/latest) before reporting, and check that the problem still exists there.
+Security fixes go into the latest XCL Core release. Please upgrade to the [latest release](https://github.com/projectxcl/projectxcl/releases/latest) before reporting, and check that the problem still exists there.

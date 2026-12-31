@@ -26,7 +26,7 @@ FOOTER_GRID = """  <div class="xh-wrap xh-footer-grid">
     <div class="xh-footer-brand">
       <a class="xh-brand" href="<?php echo esc_url(home_url('/')); ?>"><img src="<?php echo $xh_logo_small; ?>" alt="" width="30" height="30"><span class="xh-brand-text"><b>Project Excelsior</b><small>XCL &middot; ChaosSnail L2</small></span></a>
       <p>A proof-of-work base chain anyone can mine, and a fast EVM Layer 2, connected by a 1:1 bridge.</p>
-      <p class="xh-social"><a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram</a> &middot; <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord</a> &middot; <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">X</a> &middot; <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a></p>
+      <p class="xh-social"><a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram</a> &middot; <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord</a> &middot; <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">X</a> &middot; <a href="https://github.com/projectxcl" target="_blank" rel="noopener">GitHub</a></p>
     </div>
     <div>
       <h4>Learn</h4>
@@ -40,7 +40,7 @@ FOOTER_GRID = """  <div class="xh-wrap xh-footer-grid">
       <a href="https://pool.projectxcl.com/" target="_blank" rel="noopener">Mining pool</a>
       <a href="https://faucet.projectxcl.com/" target="_blank" rel="noopener">XCL faucet</a>
       <a href="https://community.projectxcl.com/#bounties" target="_blank" rel="noopener">Bounties</a>
-      <a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">Download XCL Core</a>
+      <a href="https://github.com/projectxcl/projectxcl/releases/latest" target="_blank" rel="noopener">Download XCL Core</a>
     </div>
     <div>
       <h4>Use XCL</h4>
@@ -54,7 +54,7 @@ FOOTER_GRID = """  <div class="xh-wrap xh-footer-grid">
       <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">XCL Explorer</a>
       <a href="https://explorer.chaossnail.com" target="_blank" rel="noopener">ChaosSnail Explorer</a>
       <a href="https://projectxcl.com/?page_id=111">.chaos names</a>
-      <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/projectxcl" target="_blank" rel="noopener">GitHub</a>
       <a href="https://projectxcl.com/?page_id=123">Terms &amp; Disclaimer</a>
       <a href="https://projectxcl.com/?page_id=3">Privacy Policy</a>
       <a href="https://projectxcl.com/?page_id=211">Careers</a>
@@ -75,7 +75,7 @@ t = replace_once(t, '''      <a href="#ecosystem">Ecosystem</a>
       <a href="#how">How it works</a>
       <a href="#bridge">Bridge</a>
       <a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">Explorer</a>
-      <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/projectxcl" target="_blank" rel="noopener">GitHub</a>
       <a class="xh-btn xh-btn-sm" href="#bridge">Bridge XCL</a>''',
 NAV.replace('{H}', ''))
 
@@ -102,14 +102,14 @@ t = replace_once(t, '  <!-- ECOSYSTEM -->' if '  <!-- ECOSYSTEM -->' in t else '
 t = replace_once(t, '  <!-- HOW IT WORKS -->', payload['sec'].rstrip() + '\n\n  <!-- HOW IT WORKS -->')
 
 # 4. Ecosystem: point the core card at the downloads, add the XCL faucet and community cards
-t = replace_once(t, '''        <a class="xh-card" href="https://github.com/projectxcel" target="_blank" rel="noopener">
+t = replace_once(t, '''        <a class="xh-card" href="https://github.com/projectxcl" target="_blank" rel="noopener">
           <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span>
           <span class="xh-card-tag">Core</span>
           <h3>XCL Wallets &amp; Node</h3>
           <p>Official XCL core wallets for Windows and Linux, plus everything you need to run a node and mine.</p>
           <span class="xh-card-cta">View on GitHub &rarr;</span>
         </a>''',
-'''        <a class="xh-card" href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">
+'''        <a class="xh-card" href="https://github.com/projectxcl/projectxcl/releases/latest" target="_blank" rel="noopener">
           <span class="xh-icon"><svg viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span>
           <span class="xh-card-tag">Core v0.21.7.3</span>
           <h3>XCL Wallets &amp; Node</h3>

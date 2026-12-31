@@ -11,7 +11,7 @@ Ports: 50001 TCP, 50002 SSL, 50004 WSS (Komodo web wallet). Admin RPC on 127.0.0
 
 Install (as root, on a droplet with an XCL node, Docker and certbot):
 
-    curl -fsSL https://raw.githubusercontent.com/projectxcel/projectxcl/<commit>/contrib/xcl-ops/electrumx/setup.sh -o /root/electrumx-setup.sh
+    curl -fsSL https://raw.githubusercontent.com/projectxcl/projectxcl/<commit>/contrib/xcl-ops/electrumx/setup.sh -o /root/electrumx-setup.sh
     bash /root/electrumx-setup.sh <commit> electrum1.projectxcl.com /root/.projectxcl/projectxcl.conf
 
 ElectrumX doesn't ship an XCL definition, so the image appends `xcl_coin.py` (class `ProjectExcelsior`)

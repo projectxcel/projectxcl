@@ -1,8 +1,8 @@
 XCL Core (Project Excelsior)
 ============================
 
-[![Release builds](https://github.com/projectxcel/projectxcl/actions/workflows/release-builds.yml/badge.svg)](https://github.com/projectxcel/projectxcl/actions/workflows/release-builds.yml)
-[![Latest release](https://img.shields.io/github/v/release/projectxcel/projectxcl)](https://github.com/projectxcel/projectxcl/releases/latest)
+[![Release builds](https://github.com/projectxcl/projectxcl/actions/workflows/release-builds.yml/badge.svg)](https://github.com/projectxcl/projectxcl/actions/workflows/release-builds.yml)
+[![Latest release](https://img.shields.io/github/v/release/projectxcel/projectxcl)](https://github.com/projectxcl/projectxcl/releases/latest)
 
 XCL is a scrypt proof-of-work cryptocurrency with 1-minute blocks, based on
 Litecoin Core. This repository is **XCL Core**, the full node and desktop wallet.
@@ -16,9 +16,9 @@ Download
 --------
 
 Get the latest XCL Core for Windows, macOS 15 or later (Apple Silicon and Intel) and Linux from
-[Releases](https://github.com/projectxcel/projectxcl/releases/latest).
+[Releases](https://github.com/projectxcl/projectxcl/releases/latest).
 
-- **Android:** [XCL Wallet](https://github.com/projectxcel/androidwallet/releases), open source
+- **Android:** [XCL Wallet](https://github.com/projectxcl/androidwallet/releases), open source
 - **Release notes:** [doc/release-notes](doc/release-notes)
 
 Network facts
@@ -92,7 +92,7 @@ Official releases are built by GitHub Actions ([.github/workflows](.github/workf
 Contributing
 ------------
 
-- Bugs and ideas: [open an issue](https://github.com/projectxcel/projectxcl/issues). Useful bug reports can earn a bounty.
+- Bugs and ideas: [open an issue](https://github.com/projectxcl/projectxcl/issues). Useful bug reports can earn a bounty.
 - Code: pull requests against `master` are welcome. Please test changes, and add or update unit tests (`src/test`) and functional tests (`test/functional`) where they apply. Consensus changes need discussion in an issue first.
 - Paid work: the [bounty board](https://community.projectxcl.com/#bounties) pays for nodes, pools, guides, translations and bug reports.
 

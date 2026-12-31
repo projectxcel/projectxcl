@@ -298,7 +298,7 @@ class H(BaseHTTPRequestHandler):
             if w != 'owner':
                 return self.send(401, {'error': 'Owner key required.'})
             if not ALLOW_MERCHANTS:
-                return self.send(410, {'error': 'Hosted merchant accounts are discontinued. Run your own Pay with XCL server instead: https://github.com/projectxcel/projectxcl/blob/master/contrib/xcl-ops/pay/SELF-HOSTING.md'})
+                return self.send(410, {'error': 'Hosted merchant accounts are discontinued. Run your own Pay with XCL server instead: https://github.com/projectxcl/projectxcl/blob/master/contrib/xcl-ops/pay/SELF-HOSTING.md'})
             try:
                 b = self.body()
                 name = clean(b.get('name'), 80).strip()

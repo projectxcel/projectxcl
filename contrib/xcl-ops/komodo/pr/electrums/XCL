@@ -5,7 +5,7 @@
     "ws_url": "electrum1.projectxcl.com:50004",
     "contact": [
       {"email": "dev@projectxcl.com"},
-      {"github": "https://github.com/projectxcel/projectxcl"}
+      {"github": "https://github.com/projectxcl/projectxcl"}
     ]
   },
   {
@@ -14,7 +14,7 @@
     "ws_url": "electrum2.projectxcl.com:50004",
     "contact": [
       {"email": "dev@projectxcl.com"},
-      {"github": "https://github.com/projectxcel/projectxcl"}
+      {"github": "https://github.com/projectxcl/projectxcl"}
     ]
   }
 ]

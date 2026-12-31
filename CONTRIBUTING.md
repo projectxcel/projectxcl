@@ -8,11 +8,11 @@ Useful work can be paid from the [bounty board](https://community.projectxcl.com
 Ways to help
 ------------
 
-- **Run a node** with the [latest release](https://github.com/projectxcel/projectxcl/releases/latest). More nodes make the network stronger.
+- **Run a node** with the [latest release](https://github.com/projectxcl/projectxcl/releases/latest). More nodes make the network stronger.
 - **Mine** on the [public pool](https://pool.projectxcl.com) or solo, or run another public pool.
-- **Report bugs** in [Issues](https://github.com/projectxcel/projectxcl/issues). Search first, then include your version, OS and the steps to reproduce. Security problems go to [SECURITY.md](SECURITY.md), not to public issues.
+- **Report bugs** in [Issues](https://github.com/projectxcl/projectxcl/issues). Search first, then include your version, OS and the steps to reproduce. Security problems go to [SECURITY.md](SECURITY.md), not to public issues.
 - **Write guides or translations** for miners and new users. Ask in an issue or on Telegram first so work isn't duplicated.
-- **Write code** for XCL Core, the [Android wallet](https://github.com/projectxcel/androidwallet), or the project services in [contrib/xcl-ops](contrib/xcl-ops).
+- **Write code** for XCL Core, the [Android wallet](https://github.com/projectxcl/androidwallet), or the project services in [contrib/xcl-ops](contrib/xcl-ops).
 
 Where things live
 -----------------
@@ -23,7 +23,7 @@ Where things live
 | `src/test/`, `test/functional/` | Unit and functional tests |
 | `doc/` | Build guides and [release notes](doc/release-notes) |
 | `contrib/xcl-ops/` | Pool, faucet, tip bots, payments, transparency page, monitoring |
-| [projectxcel/androidwallet](https://github.com/projectxcel/androidwallet) | XCL Wallet for Android (Expo / React Native) |
+| [projectxcel/androidwallet](https://github.com/projectxcl/androidwallet) | XCL Wallet for Android (Expo / React Native) |
 
 Getting started
 ---------------
@@ -68,7 +68,7 @@ Getting help
 ------------
 
 - [Telegram](https://t.me/projectxcl) and [Discord](https://discord.gg/yc9zTTuB73) for questions and discussion
-- [Issues](https://github.com/projectxcel/projectxcl/issues) for bugs and feature requests
+- [Issues](https://github.com/projectxcl/projectxcl/issues) for bugs and feature requests
 
 License
 -------

@@ -10,7 +10,7 @@
 # - Opens 50001/50002/50004 in ufw if ufw is active.
 set -euo pipefail
 C="${1:?commit}"; HOST="${2:?hostname}"; CONF="${3:-/root/.projectxcl/projectxcl.conf}"; MODE="${4:-tls}"
-BASE="https://raw.githubusercontent.com/projectxcel/projectxcl/$C/contrib/xcl-ops/electrumx"
+BASE="https://raw.githubusercontent.com/projectxcl/projectxcl/$C/contrib/xcl-ops/electrumx"
 [ -f "$CONF" ] || { echo "node config not found: $CONF"; exit 1; }
 command -v docker >/dev/null || { echo "docker is required"; exit 1; }
 

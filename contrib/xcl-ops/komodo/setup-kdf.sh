@@ -6,7 +6,7 @@
 # Nothing here sends coins or places orders.
 set -euo pipefail
 C="${1:?commit}"
-BASE="https://raw.githubusercontent.com/projectxcel/projectxcl/$C/contrib/xcl-ops/komodo"
+BASE="https://raw.githubusercontent.com/projectxcl/projectxcl/$C/contrib/xcl-ops/komodo"
 K=/opt/kdf; mkdir -p "$K/bin"
 
 # Latest KDF Linux release

@@ -45,8 +45,8 @@ PAGES = {
 <h2>Choose a wallet</h2>
 <table>
 <tr><th>Wallet</th><th>Best for</th><th>Get it</th></tr>
-<tr><td><b>XCL Core</b> (Windows, Mac, Linux)</td><td>Full node, solo mining, the most control</td><td><a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">Download</a></td></tr>
-<tr><td><b>XCL Wallet</b> (Android)</td><td>Everyday use on your phone</td><td><a href="https://github.com/projectxcel/androidwallet/releases" target="_blank" rel="noopener">Download APK</a></td></tr>
+<tr><td><b>XCL Core</b> (Windows, Mac, Linux)</td><td>Full node, solo mining, the most control</td><td><a href="https://github.com/projectxcl/projectxcl/releases/latest" target="_blank" rel="noopener">Download</a></td></tr>
+<tr><td><b>XCL Wallet</b> (Android)</td><td>Everyday use on your phone</td><td><a href="https://github.com/projectxcl/androidwallet/releases" target="_blank" rel="noopener">Download APK</a></td></tr>
 </table>
 <p>XCL addresses start with <code>xcl1</code>. You can create as many as you like. They're free.</p>
 <h2>Back it up</h2>
@@ -140,8 +140,8 @@ PAGES = {
 <h2>Step 1: Get an XCL address</h2>
 <p>Your mining rewards are paid to this address, so it must be one whose wallet you control.</p>
 <ul>
-<li><b>On a computer:</b> install XCL Core from the <a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">releases page</a>. Open it, go to <b>Receive</b>, click <b>Create new receiving address</b> and copy the address. It starts with <code>xcl1</code>.</li>
-<li><b>On Android:</b> install the XCL Wallet from its <a href="https://github.com/projectxcel/androidwallet/releases" target="_blank" rel="noopener">releases page</a> and copy your receive address.</li>
+<li><b>On a computer:</b> install XCL Core from the <a href="https://github.com/projectxcl/projectxcl/releases/latest" target="_blank" rel="noopener">releases page</a>. Open it, go to <b>Receive</b>, click <b>Create new receiving address</b> and copy the address. It starts with <code>xcl1</code>.</li>
+<li><b>On Android:</b> install the XCL Wallet from its <a href="https://github.com/projectxcl/androidwallet/releases" target="_blank" rel="noopener">releases page</a> and copy your receive address.</li>
 </ul>
 <p>Write down your wallet's recovery words, or back up the wallet file, and keep it offline. See <a href="kb:wallets">Wallets and recovery phrases</a>.</p>
 
@@ -204,7 +204,7 @@ PAGES = {
 "solo-mining": ("Solo mining with XCL Core", "Run your own node and mine without the pool.", """
 <p class="xg-lead">Solo mining means your own node builds blocks, and you keep the whole 50 XCL reward when you find one. Payouts are less regular than on the pool.</p>
 <h2>1. Run a node</h2>
-<p>Install <a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">XCL Core</a> and let it sync. It finds other nodes on its own through <code>seed.projectxcl.com</code>. The network port is <code>9888</code>, so open it on your router if you want to help others sync.</p>
+<p>Install <a href="https://github.com/projectxcl/projectxcl/releases/latest" target="_blank" rel="noopener">XCL Core</a> and let it sync. It finds other nodes on its own through <code>seed.projectxcl.com</code>. The network port is <code>9888</code>, so open it on your router if you want to help others sync.</p>
 <h2>2. Mine from the console</h2>
 <p>In XCL Core, open <i>Window → Console</i> (or use <code>projectxcl-cli</code>) and run:</p>
 <pre>generatetoaddress 1 YOUR_XCL_ADDRESS</pre>
@@ -256,7 +256,7 @@ goto loop</pre>
 <li>The XCL goes straight to a wallet you control. No one else holds it.</li>
 </ol>
 <h2>Run it yourself</h2>
-<p>Pay with XCL is open source and self-hosted: you run the service next to your own XCL node, so payments land in your own wallet. Follow the <a href="https://github.com/projectxcel/projectxcl/blob/master/contrib/xcl-ops/pay/SELF-HOSTING.md" target="_blank" rel="noopener">self-hosting guide</a>. Questions? Ask <a href="https://t.me/Projectxcldev" target="_blank" rel="noopener">@Projectxcldev</a>.</p>
+<p>Pay with XCL is open source and self-hosted: you run the service next to your own XCL node, so payments land in your own wallet. Follow the <a href="https://github.com/projectxcl/projectxcl/blob/master/contrib/xcl-ops/pay/SELF-HOSTING.md" target="_blank" rel="noopener">self-hosting guide</a>. Questions? Ask <a href="https://t.me/Projectxcldev" target="_blank" rel="noopener">@Projectxcldev</a>.</p>
 <p>Always confirm payments on your own server using the signed webhook or the invoice API. Never trust a "paid" message from the customer's browser.</p>
 """),
 
@@ -331,7 +331,7 @@ goto loop</pre>
 <tr><td>Team on Telegram</td><td><a href="https://t.me/Projectxcldev" target="_blank" rel="noopener">@Projectxcldev</a></td></tr>
 <tr><td>Tip bot (withdraw-only until March 5, 2027)</td><td><a href="https://t.me/XCLTIPBOT" target="_blank" rel="noopener">@XCLTIPBOT</a></td></tr>
 <tr><td>X (Twitter)</td><td><a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a></td></tr>
-<tr><td>Code</td><td><a href="https://github.com/projectxcel" target="_blank" rel="noopener">github.com/projectxcel</a></td></tr>
+<tr><td>Code</td><td><a href="https://github.com/projectxcl" target="_blank" rel="noopener">github.com/projectxcl</a></td></tr>
 </table>
 Anything else using the XCL name, including look-alike usernames, is not us.</li>
 <li><b>Keep your XCL in your own wallet.</b> XCL is self-custody: you hold your keys, and no service needs to hold coins for you.</li>
@@ -355,7 +355,7 @@ Anything else using the XCL name, including look-alike usernames, is not us.</li
 <tr><td>Genesis block hash</td><td><code style="word-break:break-all">94e01e42b72f879cb8db253ce2d74b749c338e73e428aff2bf6dd75db6ddf316</code></td></tr>
 <tr><td>Network magic</td><td><code>c7 c8 c5 ad</code></td></tr>
 <tr><td>DNS seed</td><td><code>seed.projectxcl.com</code></td></tr>
-<tr><td>Current version</td><td><a href="https://github.com/projectxcel/projectxcl/releases/latest" target="_blank" rel="noopener">XCL Core 0.21.7.3</a></td></tr>
+<tr><td>Current version</td><td><a href="https://github.com/projectxcl/projectxcl/releases/latest" target="_blank" rel="noopener">XCL Core 0.21.7.3</a></td></tr>
 <tr><td>Explorer</td><td><a href="https://explorer.projectxcl.com/" target="_blank" rel="noopener">explorer.projectxcl.com</a></td></tr>
 <tr><td>Pools</td><td><a href="https://pool.projectxcl.com/" target="_blank" rel="noopener">pool.projectxcl.com</a> (official), <a href="https://koboldpool.com/xcl/" target="_blank" rel="noopener">Kobold Pool</a>, <a href="https://zalmex.online/" target="_blank" rel="noopener">Zalmex</a> and <a href="https://theminershaven.org/coins/xcl/" target="_blank" rel="noopener">The Miners Haven</a> (independent)</td></tr>
 <tr><td>Mining calculator</td><td><a href="https://kissmyhash.com/coins/xcl-project-excelsior" target="_blank" rel="noopener">Kiss My Hash</a> (independent: difficulty, expected XCL per GH/s, pools)</td></tr>
@@ -382,11 +382,11 @@ Anything else using the XCL name, including look-alike usernames, is not us.</li
 <h2>I mined on the pool but haven't been paid.</h2>
 <p>Block rewards need 100 confirmations, and payouts start once you reach 1 XCL. Check <i>My stats</i> on the pool site for your pending balance.</p>
 <h2>Is the code open source?</h2>
-<p>Yes. XCL Core, the services behind the pool, faucet and payments, and the Android wallet are all on <a href="https://github.com/projectxcel" target="_blank" rel="noopener">GitHub</a>.</p>
+<p>Yes. XCL Core, the services behind the pool, faucet and payments, and the Android wallet are all on <a href="https://github.com/projectxcl" target="_blank" rel="noopener">GitHub</a>.</p>
 <h2>Where can I ask questions?</h2>
 <p>Join the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">XCL Telegram group</a> or the <a href="https://discord.gg/yc9zTTuB73" target="_blank" rel="noopener">Discord server</a>, and follow <a href="https://x.com/ProjectXCL" target="_blank" rel="noopener">@ProjectXCL</a> on X for news.</p>
 <h2>Something's broken or I have an idea.</h2>
-<p>Open an issue on <a href="https://github.com/projectxcel/projectxcl/issues" target="_blank" rel="noopener">GitHub</a>. Useful bug reports can earn a bounty.</p>
+<p>Open an issue on <a href="https://github.com/projectxcl/projectxcl/issues" target="_blank" rel="noopener">GitHub</a>. Useful bug reports can earn a bounty.</p>
 """),
 }
 

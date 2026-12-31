@@ -7,7 +7,7 @@
 #   setsid nohup bash upgrade-core.sh 0.21.7 > /root/upgrade-core.log 2>&1 &
 set -euo pipefail
 V="${1:?version, e.g. 0.21.7}"
-URL="https://github.com/projectxcel/projectxcl/releases/download/v$V/projectxcl-$V-linux-x86_64.tar.gz"
+URL="https://github.com/projectxcl/projectxcl/releases/download/v$V/projectxcl-$V-linux-x86_64.tar.gz"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 

@@ -42,7 +42,7 @@ Faucet: https://faucet.projectxcl.com
 Transparency and community wallet: https://community.projectxcl.com
 Pay with XCL: https://pay.projectxcl.com
 Explorer: https://explorer.projectxcl.com
-GitHub: https://github.com/projectxcel
+GitHub: https://github.com/projectxcl
 Telegram group: https://t.me/projectxcl
 Discord invite: https://discord.gg/yc9zTTuB73
 Telegram dev: @Projectxcldev
@@ -71,7 +71,7 @@ LAYOUT = [
     ('BUILD', [
         ('chaossnail-and-bridge', TEXT, 'ChaosSnail L2, wXCL and the bridge.', False),
         ('bounties', TEXT, 'Earn XCL for useful work.', False),
-        ('dev', TEXT, 'Code, bug reports and ideas. Issues: https://github.com/projectxcel/projectxcl/issues', False),
+        ('dev', TEXT, 'Code, bug reports and ideas. Issues: https://github.com/projectxcl/projectxcl/issues', False),
     ]),
     ('SUPPORT', [
         ('support', TEXT, 'Ask for help here. Never share your seed words or private keys.', False),

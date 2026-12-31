@@ -6,7 +6,7 @@ wallet and never touch anyone else's.
 ## What you need
 
 - A Linux server (Ubuntu 22.04 or 24.04, 1 CPU / 2 GB RAM is plenty) with a domain pointing at it.
-- XCL Core 0.21.6 or newer. Download it from https://github.com/projectxcel/projectxcl/releases,
+- XCL Core 0.21.6 or newer. Download it from https://github.com/projectxcl/projectxcl/releases,
   or use the Docker image `ghcr.io/projectxcel/projectxcl`.
 
 ## 1. Run an XCL node
@@ -31,7 +31,7 @@ Wait until `projectxcl-cli getblockchaininfo` shows it is synced.
 
 ```
 mkdir -p /root/community /root/pay /var/www/pay
-B=https://raw.githubusercontent.com/projectxcel/projectxcl/master/contrib/xcl-ops
+B=https://raw.githubusercontent.com/projectxcl/projectxcl/master/contrib/xcl-ops
 curl -fsSL -o /root/community/common.py $B/community/common.py
 curl -fsSL -o /root/pay/pay.py         $B/pay/pay.py
 curl -fsSL -o /etc/systemd/system/xcl-pay.service $B/pay/xcl-pay.service
