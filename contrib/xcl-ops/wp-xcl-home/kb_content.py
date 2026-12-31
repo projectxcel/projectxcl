@@ -222,11 +222,13 @@ goto loop</pre>
 <p>See the current list, with rewards, on the <a href="https://community.projectxcl.com/#bounties" target="_blank" rel="noopener">bounty board</a>. Examples include running a public node for 30 days, writing a mining guide for a specific ASIC, recording a setup video, translating the pool or faucet page, and reporting bugs or security issues.</p>
 <h2>How it works</h2>
 <ol>
-<li>Pick an open bounty and do the work.</li>
-<li>Post your proof (a link, a node address, a report) in the <a href="https://t.me/projectxcl" target="_blank" rel="noopener">Telegram group</a> or send it to <a href="https://t.me/Projectxcldev" target="_blank" rel="noopener">@Projectxcldev</a>, along with the XCL address to pay.</li>
-<li>Once it's checked, the reward is sent and added to the <a href="https://community.projectxcl.com/#ledger" target="_blank" rel="noopener">public ledger</a>.</li>
+<li>Pick an open bounty. For translations, check the board for the languages that are still open.</li>
+<li>Open an issue on <a href="https://github.com/projectxcl/projectxcl/issues" target="_blank" rel="noopener">GitHub</a> to say what you plan to do, so work isn't duplicated. Read <a href="https://github.com/projectxcl/projectxcl/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a> first.</li>
+<li>Submit the work, usually as a pull request, with your XCL address.</li>
+<li>Once it's reviewed, merged and live, the reward is sent and added to the <a href="https://community.projectxcl.com/#ledger" target="_blank" rel="noopener">public ledger</a>.</li>
 </ol>
-<div class="xg-note">Security bugs: please report them privately to <a href="https://t.me/Projectxcldev" target="_blank" rel="noopener">@Projectxcldev</a> first, not in the group. The largest bounty is for responsible disclosure.</div>
+<p>Bounties are paid in XCL only, after the work is merged and live. We don't pay in advance, for previews, or in other currencies.</p>
+<div class="xg-note">Security bugs: please don't open a public issue. Report them privately through <a href="https://github.com/projectxcl/projectxcl/security" target="_blank" rel="noopener">GitHub's Security tab (Report a vulnerability)</a>, as described in <a href="https://github.com/projectxcl/projectxcl/blob/master/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a>. The largest bounty is for responsible disclosure.</div>
 """),
 
 "tip-bot": ("Tip bot: withdraw your balance", "The tip bot is withdraw-only until March 5, 2027. Move your XCL to your own wallet.", """
