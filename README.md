@@ -2,7 +2,7 @@ XCL Core (Project Excelsior)
 ============================
 
 [![Release builds](https://github.com/projectxcl/projectxcl/actions/workflows/release-builds.yml/badge.svg)](https://github.com/projectxcl/projectxcl/actions/workflows/release-builds.yml)
-[![Latest release](https://img.shields.io/github/v/release/projectxcel/projectxcl)](https://github.com/projectxcl/projectxcl/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/projectxcl/projectxcl)](https://github.com/projectxcl/projectxcl/releases/latest)
 
 XCL is a scrypt proof-of-work cryptocurrency with 1-minute blocks, based on
 Litecoin Core. This repository is **XCL Core**, the full node and desktop wallet.

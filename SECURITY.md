@@ -25,7 +25,7 @@ We aim to acknowledge a report within 3 days and to keep you updated until it's 
 In scope:
 
 - **XCL Core** (this repository): consensus, P2P, RPC, wallet
-- **XCL Wallet for Android** ([projectxcel/androidwallet](https://github.com/projectxcl/androidwallet))
+- **XCL Wallet for Android** ([projectxcl/androidwallet](https://github.com/projectxcl/androidwallet))
 - **Project services:** the mining pool, faucet, Telegram and Discord tip bots, Pay with XCL, the transparency page, the explorer and the bridge API (code in [contrib/xcl-ops](contrib/xcl-ops))
 - **The XCL ⇄ wXCL bridge** and its contracts on ChaosSnail, including the wXCL token `0xe0Bc89DD2236a8705CDb4D625961c498b0802AF0`
 - **Websites** on projectxcl.com and its subdomains, projectxcel.com and projectxcl.ai

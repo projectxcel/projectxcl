@@ -23,7 +23,7 @@ Where things live
 | `src/test/`, `test/functional/` | Unit and functional tests |
 | `doc/` | Build guides and [release notes](doc/release-notes) |
 | `contrib/xcl-ops/` | Pool, faucet, tip bots, payments, transparency page, monitoring |
-| [projectxcel/androidwallet](https://github.com/projectxcl/androidwallet) | XCL Wallet for Android (Expo / React Native) |
+| [projectxcl/androidwallet](https://github.com/projectxcl/androidwallet) | XCL Wallet for Android (Expo / React Native) |
 
 Getting started
 ---------------
