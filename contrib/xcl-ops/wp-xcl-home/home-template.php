@@ -750,7 +750,7 @@ body.xclh p{margin:0}
     </div>
   </div>
   <div class="xh-wrap xh-footer-bottom">
-    <span>&copy; <span id="year"></span> MemeCoins, LLC. Project Excelsior and ChaosSnail are operated by MemeCoins, LLC. All rights reserved.</span>
+    <span>&copy; <span id="year"></span> MemeCoins, LLC. Project XCL is operated by Project XCL, LLC under license. <a href="https://projectxcl.com/?page_id=123">Terms</a> &middot; <a href="https://projectxcl.com/?page_id=3">Privacy</a> &middot; <a href="mailto:legal@projectxcl.com">Contact</a></span>
     <a href="#top">Back to top &uarr;</a>
   </div>
 </footer>

@@ -441,7 +441,12 @@ body.xclh p{margin:0}
     </div>
   </div>
   <div class="xh-wrap xh-footer-bottom">
+<?php $xclh_winddown = $xg_post && in_array((int) $xg_post->ID, array(86, 147, 149), true); ?>
+<?php if ($xclh_winddown) : ?>
     <span>&copy; <span id="year"></span> MemeCoins, LLC. Project Excelsior and ChaosSnail are operated by MemeCoins, LLC. All rights reserved.</span>
+<?php else : ?>
+    <span>&copy; <span id="year"></span> MemeCoins, LLC. Project XCL is operated by Project XCL, LLC under license. <a href="https://projectxcl.com/?page_id=123">Terms</a> &middot; <a href="https://projectxcl.com/?page_id=3">Privacy</a> &middot; <a href="mailto:legal@projectxcl.com">Contact</a></span>
+<?php endif; ?>
     <a href="#top">Back to top &uarr;</a>
   </div>
 </footer>

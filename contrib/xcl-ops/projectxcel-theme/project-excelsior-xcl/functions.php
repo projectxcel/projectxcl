@@ -19,3 +19,17 @@ $home=get_page_by_path('xcl-home');if(!$home){$id=wp_insert_post(array('post_typ
 if(!is_wp_error($id)){update_option('show_on_front','page');update_option('page_on_front',$id);}
 }
 add_action('after_switch_theme','xcl_make_pages');
+
+/* Old 2023 legal pages (privacy, disclaimer, copyright, proprietary rights) now point to the current Terms and Privacy on projectxcl.com. */
+function xcl_old_legal_redirects(){
+  if (!is_page()) return;
+  $map = array(
+    'privacy-policy-2'   => 'https://projectxcl.com/?page_id=3',
+    'disclaimer'         => 'https://projectxcl.com/?page_id=123',
+    'copyright-notice'   => 'https://projectxcl.com/?page_id=123',
+    'proprietary-rights' => 'https://projectxcl.com/?page_id=123',
+  );
+  $slug = get_post_field('post_name', get_queried_object_id());
+  if (isset($map[$slug])) { wp_redirect($map[$slug], 301); exit; }
+}
+add_action('template_redirect','xcl_old_legal_redirects');
