@@ -443,9 +443,9 @@ body.xclh p{margin:0}
   <div class="xh-wrap xh-footer-bottom">
 <?php $xclh_winddown = $xg_post && in_array((int) $xg_post->ID, array(86, 147, 149), true); ?>
 <?php if ($xclh_winddown) : ?>
-    <span>&copy; <span id="year"></span> MemeCoins, LLC. Project Excelsior and ChaosSnail are operated by MemeCoins, LLC. All rights reserved.</span>
+    <span>&copy; <?php echo esc_html(wp_date('Y')); ?> MemeCoins, LLC. The tip bot and the XCL to wXCL bridge are operated by MemeCoins, LLC. <a href="https://projectxcl.com/?page_id=123">Terms</a> &middot; <a href="https://projectxcl.com/?page_id=3">Privacy</a></span>
 <?php else : ?>
-    <span>&copy; <span id="year"></span> MemeCoins, LLC. Project XCL is operated by Project XCL, LLC under license. <a href="https://projectxcl.com/?page_id=123">Terms</a> &middot; <a href="https://projectxcl.com/?page_id=3">Privacy</a> &middot; <a href="mailto:legal@projectxcl.com">Contact</a></span>
+    <span>&copy; <?php echo esc_html(wp_date('Y')); ?> MemeCoins, LLC. Project XCL is operated by Project XCL, LLC under license. <a href="https://projectxcl.com/?page_id=123">Terms</a> &middot; <a href="https://projectxcl.com/?page_id=3">Privacy</a> &middot; <a href="mailto:legal@projectxcl.com">Contact</a></span>
 <?php endif; ?>
     <a href="#top">Back to top &uarr;</a>
   </div>
@@ -453,7 +453,6 @@ body.xclh p{margin:0}
 
 <script>
 (function () {
-  var y = document.getElementById('year'); if (y) y.textContent = new Date().getFullYear();
   var btn = document.querySelector('.xh-menu-btn'), menu = document.getElementById('xh-menu');
   if (btn && menu) {
     btn.addEventListener('click', function () { var o = document.body.classList.toggle('xh-menu-open'); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); });

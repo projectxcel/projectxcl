@@ -29,7 +29,7 @@ XCL is a public blockchain. Addresses, balances, and transactions are visible to
 
 ## Cookies and browser storage
 
-We don't use advertising or analytics cookies, and we didn't find analytics trackers on our sites. Some pages save small settings in your own browser, such as the pool address lookup and the Pay with XCL API key. Those stay on your device. Our sites load fonts from Google Fonts, and the explorer loads some display libraries from public content delivery networks. When your browser loads these, those providers receive your IP address.
+We don't use advertising or analytics cookies or third-party analytics trackers. Some pages save small settings in your own browser, such as the pool address lookup and the Pay with XCL API key. Those stay on your device. Our sites load fonts from Google Fonts, and the explorer loads some display libraries from public content delivery networks. When your browser loads these, those providers receive your IP address.
 
 ## What we don't do
 

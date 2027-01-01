@@ -412,7 +412,7 @@ body.xclh p{margin:0}
         <p>For a long time, one person mined it, on one laptop.</p>
         <p>Then on December 8, 2026, something happened that no one planned. An ASIC miner nobody had invited found XCL on their own and pointed their machine at it. A week later we opened mining to everyone. Three days after that, a miner from our Discord made XCL&rsquo;s first trade on a decentralized exchange: a swap straight from one wallet to another, with no exchange in the middle.</p>
         <p>That&rsquo;s the whole idea. On the big scrypt coins, your home miner is a rounding error. <strong>On XCL, it&rsquo;s a real part of the network.</strong></p>
-        <p>We publish exactly who holds what. The founder can&rsquo;t sell until mid-March 2027, and after that sales are capped and announced in advance. Rewards go to the people who show up early and keep the lights on.</p>
+        <p>We publish exactly who holds what. The founder can&rsquo;t sell until mid-March 2027, and after that sales are capped and announced in advance. Early miners and contributors can earn community bonuses for their work.</p>
         <p class="xh-story-cta">If you&rsquo;ve got a scrypt miner gathering dust, or one that feels pointless on the big coins, come make it count.</p>
         <div class="xh-actions">
           <a class="xh-btn" href="#mine">Start mining</a>
@@ -750,15 +750,13 @@ body.xclh p{margin:0}
     </div>
   </div>
   <div class="xh-wrap xh-footer-bottom">
-    <span>&copy; <span id="year"></span> MemeCoins, LLC. Project XCL is operated by Project XCL, LLC under license. <a href="https://projectxcl.com/?page_id=123">Terms</a> &middot; <a href="https://projectxcl.com/?page_id=3">Privacy</a> &middot; <a href="mailto:legal@projectxcl.com">Contact</a></span>
+    <span>&copy; <?php echo esc_html(wp_date('Y')); ?> MemeCoins, LLC. Project XCL is operated by Project XCL, LLC under license. <a href="https://projectxcl.com/?page_id=123">Terms</a> &middot; <a href="https://projectxcl.com/?page_id=3">Privacy</a> &middot; <a href="mailto:legal@projectxcl.com">Contact</a></span>
     <a href="#top">Back to top &uarr;</a>
   </div>
 </footer>
 
 <script>
 (function () {
-  document.getElementById('year').textContent = new Date().getFullYear();
-
   // mobile menu
   var btn = document.querySelector('.xh-menu-btn'), menu = document.getElementById('xh-menu');
   btn.addEventListener('click', function () {

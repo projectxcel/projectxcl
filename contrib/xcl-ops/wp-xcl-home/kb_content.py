@@ -228,11 +228,13 @@ goto loop</pre>
 <li>Once it's reviewed, merged and live, the reward is sent and added to the <a href="https://community.projectxcl.com/#ledger" target="_blank" rel="noopener">public ledger</a>.</li>
 </ol>
 <p>Bounties are paid in XCL only, after the work is merged and live. We don't pay in advance, for previews, or in other currencies.</p>
+<h2>Who owns your work</h2>
+<p>Code you contribute is released under the MIT license, like the rest of the repository. For guides, videos, translations and other work that isn't code, you keep ownership and grant MemeCoins, LLC and its licensees a perpetual, worldwide, royalty-free license to use, copy, change and publish it.</p>
 <div class="xg-note">Security bugs: please don't open a public issue. Report them privately through <a href="https://github.com/projectxcl/projectxcl/security" target="_blank" rel="noopener">GitHub's Security tab (Report a vulnerability)</a>, as described in <a href="https://github.com/projectxcl/projectxcl/blob/master/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a>. The largest bounty is for responsible disclosure.</div>
 """),
 
 "tip-bot": ("Tip bot: withdraw your balance", "The tip bot is withdraw-only until March 5, 2027. Move your XCL to your own wallet.", """
-<p class="xg-lead">XCL itself is not shutting down, and your coins are safe. The tip bot held balances for its users, so we're retiring it to keep XCL fully self-custody. It is <b>withdraw-only until March 5, 2027</b>.</p>
+<p class="xg-lead">XCL itself is not shutting down, and your coins are safe. The tip bot is operated by MemeCoins, LLC. It held balances for its users, so we're retiring it to keep XCL fully self-custody. It is <b>withdraw-only until March 5, 2027</b>.</p>
 <h2>Withdraw your balance</h2>
 <ol>
 <li>Get an <code>xcl1…</code> address from your own wallet: <a href="kb:wallets">XCL Core or XCL Wallet for Android</a>.</li>
@@ -265,7 +267,7 @@ goto loop</pre>
 """),
 
 "bridge": ("Unwrap wXCL to XCL", "Bridge deposits are paused. Unwrapping wXCL to XCL 1:1 is guaranteed until April 4, 2027, and planned to continue after.", """
-<p class="xg-lead">XCL itself is not changing. New XCL → wXCL bridge deposits are paused, and every wXCL can still be unwrapped to XCL, one for one. Unwrapping is <b>guaranteed until April 4, 2027</b>, and we plan to keep it running after that while wXCL is outstanding. If it ever stops, you can unwrap by emailing <a href="mailto:dev@projectxcl.com">dev@projectxcl.com</a>.</p>
+<p class="xg-lead">XCL itself is not changing. The XCL to wXCL bridge and its unwrap service are operated by MemeCoins, LLC. New XCL → wXCL bridge deposits are paused, and every wXCL can still be unwrapped to XCL, one for one. Unwrapping is <b>guaranteed until April 4, 2027</b>, and we plan to keep it running after that while wXCL is outstanding. If it ever stops, you can unwrap by emailing <a href="mailto:dev@projectxcl.com">dev@projectxcl.com</a>.</p>
 <div class="xg-note"><b>Please don't send XCL to a bridge deposit address.</b> Nothing new is minted. If you already did, email <a href="mailto:dev@projectxcl.com">dev@projectxcl.com</a> with the transaction ID and we'll return it.</div>
 <h2>wXCL in a ChaosSwap pool?</h2>
 <p>Remove your liquidity first: open <a href="https://dex.chaossnail.com/" target="_blank" rel="noopener">dex.chaossnail.com</a>, connect the wallet you added liquidity from, open your position under <i>Pool</i> and remove 100%. Your wXCL and the other token come back to your wallet. You need a little CHAOS for gas.</p>
