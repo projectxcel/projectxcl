@@ -26,7 +26,7 @@
     },
     {
       "title": "Translate the pool or faucet page",
-      "details": "Faucet or pool page, one pull request per language, and one open translation per contributor at a time. Taken or done: Korean, Japanese, Simplified Chinese, Spanish, French, German. Still open: Portuguese, Russian. Any other language needs approval in a GitHub issue before you start.",
+      "details": "Faucet or pool page, one pull request per language, and one open translation per contributor at a time. Taken or done: Korean, Japanese, Simplified Chinese, Spanish, French, German, Portuguese. Still open: Russian. Any other language needs approval in a GitHub issue before you start.",
       "reward": 300,
       "status": "open"
     },
